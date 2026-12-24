@@ -1,0 +1,17 @@
+{
+  "tier.chromeware_plus.capacity.fragile": "Fragile",
+  "tier.chromeware_plus.capacity.standard": "Standard",
+  "tier.chromeware_plus.capacity.resilient": "Resilient",
+  "tier.chromeware_plus.capacity.superior": "Superior",
+  "tier.chromeware_plus.capacity.anomaly": "Anomaly",
+  "tier.chromeware_plus.resistance.unstable": "Unstable",
+  "tier.chromeware_plus.resistance.normal": "Normal",
+  "tier.chromeware_plus.resistance.tempered": "Tempered",
+  "tier.chromeware_plus.resistance.iron_willed": "Iron-Willed",
+  "tier.chromeware_plus.resistance.unyielding": "Unyielding",
+  "tier.chromeware_plus.hidden_psyche.fractured_mind": "Fractured Mind",
+  "tier.chromeware_plus.hidden_psyche.balanced_mind": "Balanced Mind",
+  "tier.chromeware_plus.hidden_psyche.steady_mind": "Steady Mind",
+  "tier.chromeware_plus.hidden_psyche.aberrant_calm": "Aberrant Calm",
+  "tier.chromeware_plus.hidden_psyche.void_anchor": "Void Anchor"
+}
