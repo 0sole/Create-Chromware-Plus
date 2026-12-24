@@ -33,6 +33,7 @@ Oyuncunun her yeni implantı takmadan önce durup şu soruyu sormasını sağlam
 | 04 | [04_HALLUCINATIONS_AND_EVENTS.md](docs/04_HALLUCINATIONS_AND_EVENTS.md) | Client/Server olay motoru, psikolojik senaryolar, istemsiz aksiyonlar ve MP/Voice Chat detayları |
 | 05 | [05_COMPATIBILITY_AND_OPTIMIZATION.md](docs/05_COMPATIBILITY_AND_OPTIMIZATION.md) | Create, TaCZ, Point Blank uyumluluğu ve Tekli/Çok Oyunculu optimizasyon kuralları |
 | 06 | [06_ROADMAP.md](docs/06_ROADMAP.md) | Faz bazlı geliştirme yol haritası ve öncelik sıralaması |
+| 07 | [07_WORLD_ECONOMY_AND_FIXERS_BACKLOG.md](docs/07_WORLD_ECONOMY_AND_FIXERS_BACKLOG.md) | *(Fikir Parkı)* Özel köyler, yapılar, görevler, para sistemi ve iş verenler (Fixers) |
 
 ---
 
