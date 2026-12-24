@@ -7,7 +7,10 @@ import com.chromewareplus.profile.NeuralProfileCalculator;
 import com.chromewareplus.profile.NeuralProfileData;
 import com.chromewareplus.profile.NeuralProfileEvents;
 import com.chromewareplus.profile.ResistanceTier;
+import com.chromewareplus.spark.SparkEventManager;
+import com.chromewareplus.spark.SparkEventType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -50,7 +53,48 @@ public final class ProfileCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("spark")
+                                .requires(src -> src.hasPermission(2))
+                                .then(Commands.literal("trigger")
+                                        .then(Commands.argument("target", EntityArgument.player())
+                                                .then(Commands.argument("event", StringArgumentType.word())
+                                                        .suggests((ctx, builder) -> {
+                                                            builder.suggest("random");
+                                                            for (SparkEventType t : SparkEventType.values()) {
+                                                                builder.suggest(t.serializedName());
+                                                            }
+                                                            return builder.buildFuture();
+                                                        })
+                                                        .executes(ctx -> triggerSpark(
+                                                                ctx,
+                                                                EntityArgument.getPlayer(ctx, "target"),
+                                                                StringArgumentType.getString(ctx, "event")
+                                                        ))
+                                                )
+                                        )
+                                )
+                        )
         );
+    }
+
+    private static int triggerSpark(CommandContext<CommandSourceStack> ctx, ServerPlayer target, String eventName) {
+        SparkEventType type;
+        if ("random".equalsIgnoreCase(eventName)) {
+            SparkEventType[] all = SparkEventType.values();
+            type = all[target.getRandom().nextInt(all.length)];
+        } else {
+            type = SparkEventType.byName(eventName);
+            if (type == null) {
+                ctx.getSource().sendFailure(Component.literal("Unknown spark event: " + eventName));
+                return 0;
+            }
+        }
+        SparkEventManager.trigger(target, type);
+        ctx.getSource().sendSuccess(
+                () -> Component.translatable("command.chromeware_plus.spark.triggered", type.serializedName(), target.getScoreboardName()),
+                true
+        );
+        return 1;
     }
 
     private static int showSelf(CommandContext<CommandSourceStack> ctx) {
