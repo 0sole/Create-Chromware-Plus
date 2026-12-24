@@ -1,0 +1,39 @@
+{
+  "tier.chromeware_plus.capacity.fragile": "Frágil",
+  "tier.chromeware_plus.capacity.standard": "Padrão",
+  "tier.chromeware_plus.capacity.resilient": "Resiliente",
+  "tier.chromeware_plus.capacity.superior": "Superior",
+  "tier.chromeware_plus.capacity.anomaly": "Anomalia",
+
+  "tier.chromeware_plus.resistance.unstable": "Instável",
+  "tier.chromeware_plus.resistance.normal": "Normal",
+  "tier.chromeware_plus.resistance.tempered": "Temperado",
+  "tier.chromeware_plus.resistance.iron_willed": "Vontade de Ferro",
+  "tier.chromeware_plus.resistance.unyielding": "Inabalável",
+
+  "tier.chromeware_plus.hidden_psyche.fractured_mind": "Mente Fraturada",
+  "tier.chromeware_plus.hidden_psyche.balanced_mind": "Mente Equilibrada",
+  "tier.chromeware_plus.hidden_psyche.steady_mind": "Mente Firme",
+  "tier.chromeware_plus.hidden_psyche.aberrant_calm": "Calma Aberrante",
+  "tier.chromeware_plus.hidden_psyche.void_anchor": "Âncora do Vazio",
+
+  "command.chromeware_plus.error.player_required": "Este comando deve ser executado por um jogador ou especificar um alvo.",
+  "command.chromeware_plus.error.not_initialized": "O jogador ainda não possui um perfil neural inicializado.",
+  "command.chromeware_plus.profile.info": "§b[Chromeware Plus]§r %s — Capacidade: §e%s§r (%s) | Perda de Humanidade: §e%s§r (%s)",
+  "command.chromeware_plus.profile.hidden_info": "[Admin / Psique Oculta] Classe: %s | Valor: %s / %s | Desgaste Oculto: %s",
+  "command.chromeware_plus.simulate.header": "=== Simulação de Perfil Neural (%s rolagens) ===",
+  "command.chromeware_plus.simulate.capacity_label": "Capacidade:",
+  "command.chromeware_plus.simulate.resistance_label": "Resistência:",
+  "command.chromeware_plus.simulate.hidden_label": "Psique Oculta:",
+
+  "advancement.chromeware_plus.root.title": "Acorde, Samurai",
+  "advancement.chromeware_plus.root.description": "Seu perfil neural inato foi calibrado. Bem-vindo ao limite do cromo.",
+  "advancement.chromeware_plus.built_different.title": "Um em um Milhão!",
+  "advancement.chromeware_plus.built_different.description": "Você tirou a classe raríssima Anomalia. Todo mundo acha que é especial... até o cromo cobrar o preço.",
+  "advancement.chromeware_plus.chrome_over_flesh.title": "96% Cromo",
+  "advancement.chromeware_plus.chrome_over_flesh.description": "Você tirou resistência Inabalável. Ou sua vontade é de aço, ou você já tinha pouca humanidade.",
+  "advancement.chromeware_plus.edge_of_the_blade.title": "No Fio da Navalha",
+  "advancement.chromeware_plus.edge_of_the_blade.description": "Você começou com capacidade Frágil. Cada implante instalado é uma aposta perigosa.",
+  "advancement.chromeware_plus.afterlife_legend.title": "Lenda do Afterlife",
+  "advancement.chromeware_plus.afterlife_legend.description": "Vão dar seu nome a um drinque, choom. Você nasceu com uma combinação neural impossível."
+}

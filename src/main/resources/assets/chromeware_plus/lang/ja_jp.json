@@ -1,0 +1,39 @@
+{
+  "tier.chromeware_plus.capacity.fragile": "脆弱",
+  "tier.chromeware_plus.capacity.standard": "標準",
+  "tier.chromeware_plus.capacity.resilient": "強靭",
+  "tier.chromeware_plus.capacity.superior": "優秀",
+  "tier.chromeware_plus.capacity.anomaly": "特異点",
+
+  "tier.chromeware_plus.resistance.unstable": "不安定",
+  "tier.chromeware_plus.resistance.normal": "通常",
+  "tier.chromeware_plus.resistance.tempered": "鍛錬",
+  "tier.chromeware_plus.resistance.iron_willed": "鉄の意志",
+  "tier.chromeware_plus.resistance.unyielding": "不屈",
+
+  "tier.chromeware_plus.hidden_psyche.fractured_mind": "ひび割れた精神",
+  "tier.chromeware_plus.hidden_psyche.balanced_mind": "均衡の精神",
+  "tier.chromeware_plus.hidden_psyche.steady_mind": "安定した精神",
+  "tier.chromeware_plus.hidden_psyche.aberrant_calm": "異常な冷静さ",
+  "tier.chromeware_plus.hidden_psyche.void_anchor": "虚無の錨",
+
+  "command.chromeware_plus.error.player_required": "このコマンドはプレイヤーが実行するか、対象を指定する必要があります。",
+  "command.chromeware_plus.error.not_initialized": "このプレイヤーのニューラルプロファイルはまだ初期化されていません。",
+  "command.chromeware_plus.profile.info": "§b[Chromeware Plus]§r %s — 容量: §e%s§r (%s) | 人間性消耗: §e%s§r (%s)",
+  "command.chromeware_plus.profile.hidden_info": "[管理者 / 隠し精神] 階級: %s | 数値: %s / %s | 隠し消耗率: %s",
+  "command.chromeware_plus.simulate.header": "=== ニューラルプロファイル試算 (%s 回) ===",
+  "command.chromeware_plus.simulate.capacity_label": "容量:",
+  "command.chromeware_plus.simulate.resistance_label": "耐性:",
+  "command.chromeware_plus.simulate.hidden_label": "隠し精神:",
+
+  "advancement.chromeware_plus.root.title": "起きろ、サムライ",
+  "advancement.chromeware_plus.root.description": "生まれ持ったニューラルプロファイルが測定された。クロームの境界へようこそ。",
+  "advancement.chromeware_plus.built_different.title": "百万人に一人！",
+  "advancement.chromeware_plus.built_different.description": "超希少な「特異点」容量を引き当てた。誰もが自分は特別だと思っている……クロームに代償を払わされるまでは。",
+  "advancement.chromeware_plus.chrome_over_flesh.title": "96% クローム",
+  "advancement.chromeware_plus.chrome_over_flesh.description": "「不屈」の人間性耐性を獲得。鋼の意志か、最初から人間性が薄かったのか。",
+  "advancement.chromeware_plus.edge_of_the_blade.title": "刃の縁で",
+  "advancement.chromeware_plus.edge_of_the_blade.description": "「脆弱」容量で開始した。インプラント1つ1つが命懸けの賭けになる。",
+  "advancement.chromeware_plus.afterlife_legend.title": "アフターライフの伝説",
+  "advancement.chromeware_plus.afterlife_legend.description": "お前の名を冠したカクテルが並ぶだろう、チューマ。あり得ない神経適性を持って生まれた。"
+}

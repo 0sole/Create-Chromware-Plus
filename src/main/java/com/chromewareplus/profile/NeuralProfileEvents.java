@@ -58,6 +58,7 @@ public final class NeuralProfileEvents {
     public static void applyProfile(ServerPlayer player, NeuralProfileData profile) {
         player.setData(NeuralProfileAttachments.NEURAL_PROFILE, profile);
         syncCapacityToChromeware(player, profile);
+        NeuralProfileAdvancements.grantForProfile(player, profile);
     }
 
     public static void syncCapacityToChromeware(ServerPlayer player, NeuralProfileData profile) {

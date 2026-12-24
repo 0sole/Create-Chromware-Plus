@@ -4,14 +4,36 @@
   "tier.chromeware_plus.capacity.resilient": "Dirençli",
   "tier.chromeware_plus.capacity.superior": "Üstün",
   "tier.chromeware_plus.capacity.anomaly": "Anomali",
+
   "tier.chromeware_plus.resistance.unstable": "Kırılgan",
   "tier.chromeware_plus.resistance.normal": "Normal",
   "tier.chromeware_plus.resistance.tempered": "Dayanıklı",
   "tier.chromeware_plus.resistance.iron_willed": "Çelik İrade",
   "tier.chromeware_plus.resistance.unyielding": "Sarsılmaz",
+
   "tier.chromeware_plus.hidden_psyche.fractured_mind": "Çatlak Zihin",
   "tier.chromeware_plus.hidden_psyche.balanced_mind": "Dengeli Zihin",
   "tier.chromeware_plus.hidden_psyche.steady_mind": "Sakin Zihin",
   "tier.chromeware_plus.hidden_psyche.aberrant_calm": "Soğukkanlı",
-  "tier.chromeware_plus.hidden_psyche.void_anchor": "Boşluk Çıpası"
+  "tier.chromeware_plus.hidden_psyche.void_anchor": "Boşluk Çıpası",
+
+  "command.chromeware_plus.error.player_required": "Bu komut bir oyuncu tarafından çalıştırılmalı veya hedef belirtilmelidir.",
+  "command.chromeware_plus.error.not_initialized": "Oyuncunun henüz başlatılmış bir sinirsel profili yok.",
+  "command.chromeware_plus.profile.info": "§b[Chromeware Plus]§r %s — Kapasite: §e%s§r (%s) | İnsanlık Kaybı: §e%s§r (%s)",
+  "command.chromeware_plus.profile.hidden_info": "[Admin / Gizli Zihin] Sınıf: %s | Değer: %s / %s | Gizli Yıpranma: %s",
+  "command.chromeware_plus.simulate.header": "=== Sinirsel Profil Simülasyonu (%s zar) ===",
+  "command.chromeware_plus.simulate.capacity_label": "Kapasite:",
+  "command.chromeware_plus.simulate.resistance_label": "Direnç:",
+  "command.chromeware_plus.simulate.hidden_label": "Gizli Zihin:",
+
+  "advancement.chromeware_plus.root.title": "Uyan, Samuray",
+  "advancement.chromeware_plus.root.description": "Doğuştan gelen sinirsel profilin belirlendi. Kromun sınırına hoş geldin.",
+  "advancement.chromeware_plus.built_different.title": "Milyonda Bir!",
+  "advancement.chromeware_plus.built_different.description": "Çok nadir Anomali kapasite sınıfını yakaladın. Herkes özel olduğunu sanır... ta ki krom bedelini alana kadar.",
+  "advancement.chromeware_plus.chrome_over_flesh.title": "%96 Krom",
+  "advancement.chromeware_plus.chrome_over_flesh.description": "Sarsılmaz insanlık direnciyle doğdun. Ya iraden çelikten, ya da baştan beri pek insan değildin.",
+  "advancement.chromeware_plus.edge_of_the_blade.title": "Bıçak Sırtında",
+  "advancement.chromeware_plus.edge_of_the_blade.description": "Hassas kapasite sınıfıyla başladın. Takacağın her implant büyük bir kumar.",
+  "advancement.chromeware_plus.afterlife_legend.title": "Afterlife Efsanesi",
+  "advancement.chromeware_plus.afterlife_legend.description": "Adına bir içki koyacaklar, choom. İmkansız bir sinirsel kombinasyonla doğdun."
 }
