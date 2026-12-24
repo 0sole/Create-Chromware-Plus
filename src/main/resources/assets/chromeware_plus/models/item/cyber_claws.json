@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "chromeware_plus:item/cyber_claws"
+  }
+}
