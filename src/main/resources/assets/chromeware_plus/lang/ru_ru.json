@@ -55,5 +55,19 @@
     "spark.chromeware_plus.motor_override":  "[СБОЙ МОТОРИКИ] НЕПРОИЗВОЛЬНЫЙ РЕФЛЕКС",
     "spark.chromeware_plus.whisper.1":  "...они ждут, пока ты отвернёшься...",
     "spark.chromeware_plus.whisper.2":  "...хром знает лучше твоей плоти...",
-    "spark.chromeware_plus.whisper.3":  "...оно действительно того стоило, чумба?..."
+    "spark.chromeware_plus.whisper.3":  "...оно действительно того стоило, чумба?...",
+    "tooltip.chromeware_plus.category.arms":  "Руки",
+    "tooltip.chromeware_plus.category.hands":  "Ладони",
+    "tooltip.chromeware_plus.category.shard":  "Чип данных",
+    "tooltip.chromeware_plus.capacity_label":  "Ёмкость:",
+    "tooltip.chromeware_plus.cyber_claws.speed":  "скорость атаки, высокий базовый урон",
+    "tooltip.chromeware_plus.cyber_claws.armor_pen":  "урон по тяжелобронированным целям",
+    "tooltip.chromeware_plus.cyber_claws.strain":  "нагрузка на человечность за удар",
+    "tooltip.chromeware_plus.smart_link.gun_bonus":  "урон оружия TaCZ и Point Blank",
+    "tooltip.chromeware_plus.smart_link.ranged_bonus":  "дальний урон (+8% по отмеченным)",
+    "tooltip.chromeware_plus.smart_link.install_hint":  "Shift + ПКМ — установить; ПКМ — сканировать",
+    "tooltip.chromeware_plus.overclock_shard.buffs":  "Скорость II, Спешка II, Сила I и Ночное зрение",
+    "message.chromeware_plus.installed":  "%s установлен.",
+    "message.chromeware_plus.already_installed":  "%s уже установлен",
+    "message.chromeware_plus.not_enough_capacity":  "Недостаточно ёмкости (%s / %s)"
 }

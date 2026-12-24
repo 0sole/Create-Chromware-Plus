@@ -55,5 +55,19 @@
     "spark.chromeware_plus.motor_override":  "[INTERVENÇÃO MOTORA] REFLEXO INVOLUNTÁRIO",
     "spark.chromeware_plus.whisper.1":  "...eles estão esperando você virar as costas...",
     "spark.chromeware_plus.whisper.2":  "...o cromo sabe mais do que a sua carne...",
-    "spark.chromeware_plus.whisper.3":  "...valeu mesmo a pena, choom?..."
+    "spark.chromeware_plus.whisper.3":  "...valeu mesmo a pena, choom?...",
+    "tooltip.chromeware_plus.category.arms":  "Braços",
+    "tooltip.chromeware_plus.category.hands":  "Mãos",
+    "tooltip.chromeware_plus.category.shard":  "Chip de Dados",
+    "tooltip.chromeware_plus.capacity_label":  "Capacidade:",
+    "tooltip.chromeware_plus.cyber_claws.speed":  "velocidade de ataque, alto dano bruto",
+    "tooltip.chromeware_plus.cyber_claws.armor_pen":  "dano contra alvos com armadura pesada",
+    "tooltip.chromeware_plus.cyber_claws.strain":  "desgaste de Humanidade por golpe",
+    "tooltip.chromeware_plus.smart_link.gun_bonus":  "dano de armas TaCZ e Point Blank",
+    "tooltip.chromeware_plus.smart_link.ranged_bonus":  "dano à distância (+8% em marcados)",
+    "tooltip.chromeware_plus.smart_link.install_hint":  "Shift + Clique dir. para instalar; Clique dir. para escanear",
+    "tooltip.chromeware_plus.overclock_shard.buffs":  "Velocidade II, Pressa II, Força I e Visão Noturna",
+    "message.chromeware_plus.installed":  "%s instalado.",
+    "message.chromeware_plus.already_installed":  "%s já está instalado",
+    "message.chromeware_plus.not_enough_capacity":  "Capacidade insuficiente (%s / %s)"
 }

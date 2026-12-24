@@ -1,18 +1,14 @@
 package com.chromewareplus.item;
 
+import com.chromeware.ChromewareTabs;
 import com.chromewareplus.ChromewarePlus;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ChromewarePlus.MOD_ID);
-    public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
-            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ChromewarePlus.MOD_ID);
 
     public static final DeferredItem<CyberClawsItem> CYBER_CLAWS = ITEMS.register(
             "cyber_claws",
@@ -29,18 +25,18 @@ public final class ModItems {
             () -> new OverclockShardItem(new Item.Properties().stacksTo(1))
     );
 
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB = CREATIVE_TABS.register(
-            "main",
-            () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.chromeware_plus"))
-                    .icon(() -> CYBER_CLAWS.get().getDefaultInstance())
-                    .displayItems((params, output) -> {
-                        output.accept(CYBER_CLAWS.get());
-                        output.accept(SMART_LINK.get());
-                        output.accept(OVERCLOCK_SHARD.get());
-                    })
-                    .build()
-    );
-
     private ModItems() {}
+
+    /**
+     * Injects all Plus items directly into Create: Chromeware's native creative tabs
+     * so they blend seamlessly without adding a separate tab.
+     */
+    public static void onBuildCreativeTabs(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey().equals(ChromewareTabs.IMPLANTS.getKey())) {
+            event.accept(CYBER_CLAWS.get());
+            event.accept(SMART_LINK.get());
+        } else if (event.getTabKey().equals(ChromewareTabs.NETRUNNING.getKey())) {
+            event.accept(OVERCLOCK_SHARD.get());
+        }
+    }
 }

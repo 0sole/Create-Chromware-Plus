@@ -23,5 +23,13 @@ public final class NeuralProfileAttachments {
                     .build()
     );
 
+    public static final Supplier<AttachmentType<PlusImplantLoadout>> PLUS_LOADOUT = ATTACHMENTS.register(
+            "plus_loadout",
+            () -> AttachmentType.builder(() -> PlusImplantLoadout.EMPTY)
+                    .serialize(PlusImplantLoadout.CODEC)
+                    .copyOnDeath()
+                    .build()
+    );
+
     private NeuralProfileAttachments() {}
 }
