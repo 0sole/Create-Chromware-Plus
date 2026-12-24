@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.chromewareplus.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "HumanityDrainMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
