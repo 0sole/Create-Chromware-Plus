@@ -8,7 +8,8 @@
     "CyberwareStatsMixin",
     "HumanityDrainMixin",
     "InstallingMixin",
-    "InventoryImplantsMixin"
+    "InventoryImplantsMixin",
+    "SurgeryMixin"
   ],
   "client": [
     "client.ImplantCreativeSectionsMixin"

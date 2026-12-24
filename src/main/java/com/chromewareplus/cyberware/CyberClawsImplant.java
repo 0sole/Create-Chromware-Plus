@@ -1,11 +1,11 @@
 package com.chromewareplus.cyberware;
 
+import com.chromeware.cyberware.ArmHardware;
 import com.chromeware.cyberware.ArmImplants;
 import com.chromeware.humanity.Humanity;
 import com.chromewareplus.item.ModItems;
 import com.chromewareplus.profile.NeuralProfileAttachments;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -62,23 +62,7 @@ public final class CyberClawsImplant {
     }
 
     public static boolean installHeld(Player player) {
-        ItemStack stack = is(player.getMainHandItem()) ? player.getMainHandItem() : player.getOffhandItem();
-        if (!is(stack)) {
-            return false;
-        }
-        HumanoidArm side = ArmImplants.installSide(player, stack);
-        if (side == null) {
-            return false;
-        }
-        ArmImplants.place(player, side, stack.copyWithCount(1));
-        if (!player.getAbilities().instabuild) {
-            stack.shrink(1);
-        }
-        player.displayClientMessage(
-                Component.translatable("message.chromeware.internal_installed", ModItems.CYBER_CLAWS.get().getDescription()),
-                true
-        );
-        return true;
+        return ArmHardware.installHeld(player, CyberClawsImplant::is, false);
     }
 
     public static void deploy(LivingEntity entity) {
