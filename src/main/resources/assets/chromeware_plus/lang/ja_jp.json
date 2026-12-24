@@ -69,5 +69,6 @@
     "tooltip.chromeware_plus.overclock_shard.buffs":  "移動速度II・採掘速度II・攻撃力I・暗視",
     "message.chromeware_plus.installed":  "%s を装着しました。",
     "message.chromeware_plus.already_installed":  "%s はすでに装着されています",
-    "message.chromeware_plus.not_enough_capacity":  "サイバーウェア容量不足 (%s / %s)"
+    "message.chromeware_plus.not_enough_capacity":  "サイバーウェア容量不足 (%s / %s)",
+    "tooltip.chromeware_plus.cyber_claws.controls":  "R: 展開 / 収納; 腕ボタン: 高速スラッシュ。"
 }

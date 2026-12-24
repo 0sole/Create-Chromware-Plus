@@ -69,5 +69,6 @@
     "tooltip.chromeware_plus.overclock_shard.buffs":  "速度II、急迫II、力量I与夜视",
     "message.chromeware_plus.installed":  "已安装 %s。",
     "message.chromeware_plus.already_installed":  "%s 已安装",
-    "message.chromeware_plus.not_enough_capacity":  "义体容量不足 (%s / %s)"
+    "message.chromeware_plus.not_enough_capacity":  "义体容量不足 (%s / %s)",
+    "tooltip.chromeware_plus.cyber_claws.controls":  "R：展开 / 收起；手臂按键：高速斩击。"
 }

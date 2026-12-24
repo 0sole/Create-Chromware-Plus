@@ -69,5 +69,6 @@
     "tooltip.chromeware_plus.overclock_shard.buffs":  "Velocidad II, Prisa II, Fuerza I y Visión Nocturna",
     "message.chromeware_plus.installed":  "%s instalado.",
     "message.chromeware_plus.already_installed":  "%s ya está instalado",
-    "message.chromeware_plus.not_enough_capacity":  "Capacidad insuficiente (%s / %s)"
+    "message.chromeware_plus.not_enough_capacity":  "Capacidad insuficiente (%s / %s)",
+    "tooltip.chromeware_plus.cyber_claws.controls":  "R: desplegar / retraer; botón de brazo: corte rápido."
 }

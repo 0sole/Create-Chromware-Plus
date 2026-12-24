@@ -69,5 +69,6 @@
     "tooltip.chromeware_plus.overclock_shard.buffs":  "Speed II, Haste II, Strength I \u0026 Night Vision",
     "message.chromeware_plus.installed":  "%s installed.",
     "message.chromeware_plus.already_installed":  "%s is already installed",
-    "message.chromeware_plus.not_enough_capacity":  "Not enough Cyberware Capacity (%s / %s)"
+    "message.chromeware_plus.not_enough_capacity":  "Not enough Cyberware Capacity (%s / %s)",
+    "tooltip.chromeware_plus.cyber_claws.controls":  "R: deploy / retract; arm button: rapid slash."
 }

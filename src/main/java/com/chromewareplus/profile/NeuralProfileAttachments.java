@@ -1,6 +1,7 @@
 package com.chromewareplus.profile;
 
 import com.chromewareplus.ChromewarePlus;
+import com.chromewareplus.cyberware.CyberClawsState;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -23,11 +24,14 @@ public final class NeuralProfileAttachments {
                     .build()
     );
 
-    public static final Supplier<AttachmentType<PlusImplantLoadout>> PLUS_LOADOUT = ATTACHMENTS.register(
-            "plus_loadout",
-            () -> AttachmentType.builder(() -> PlusImplantLoadout.EMPTY)
-                    .serialize(PlusImplantLoadout.CODEC)
-                    .copyOnDeath()
+    /**
+     * Deployed & cooldown state for Cyber Claws arm implants (synced to clients).
+     */
+    public static final Supplier<AttachmentType<CyberClawsState>> CLAWS_STATE = ATTACHMENTS.register(
+            "claws_state",
+            () -> AttachmentType.builder(() -> CyberClawsState.EMPTY)
+                    .serialize(CyberClawsState.CODEC)
+                    .sync(CyberClawsState.STREAM_CODEC)
                     .build()
     );
 

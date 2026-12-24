@@ -69,5 +69,6 @@
     "tooltip.chromeware_plus.overclock_shard.buffs":  "Скорость II, Спешка II, Сила I и Ночное зрение",
     "message.chromeware_plus.installed":  "%s установлен.",
     "message.chromeware_plus.already_installed":  "%s уже установлен",
-    "message.chromeware_plus.not_enough_capacity":  "Недостаточно ёмкости (%s / %s)"
+    "message.chromeware_plus.not_enough_capacity":  "Недостаточно ёмкости (%s / %s)",
+    "tooltip.chromeware_plus.cyber_claws.controls":  "R: выдвинуть / убрать; кнопка руки: быстрый удар."
 }
