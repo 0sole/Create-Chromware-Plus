@@ -26,7 +26,7 @@ public final class ChromewarePlus {
 
         NeuralProfileAttachments.ATTACHMENTS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
-        ModItems.CREATIVE_TABS.register(modEventBus);
+        modEventBus.addListener(ModItems::onBuildCreativeTabs);
         modEventBus.addListener(ModNetworking::onRegisterPayloads);
 
         NeoForge.EVENT_BUS.addListener(NeuralProfileEvents::onPlayerLogin);

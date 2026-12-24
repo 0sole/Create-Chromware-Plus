@@ -55,5 +55,19 @@
     "spark.chromeware_plus.motor_override":  "[運動制御介入] 無意識の武器反射",
     "spark.chromeware_plus.whisper.1":  "……あいつらはお前が背を向けるのを待っている……",
     "spark.chromeware_plus.whisper.2":  "……生身よりクロームの方が正しい……",
-    "spark.chromeware_plus.whisper.3":  "……本当にその価値はあったのか、チューマ？……"
+    "spark.chromeware_plus.whisper.3":  "……本当にその価値はあったのか、チューマ？……",
+    "tooltip.chromeware_plus.category.arms":  "腕部",
+    "tooltip.chromeware_plus.category.hands":  "手部",
+    "tooltip.chromeware_plus.category.shard":  "データシャード",
+    "tooltip.chromeware_plus.capacity_label":  "容量:",
+    "tooltip.chromeware_plus.cyber_claws.speed":  "攻撃速度、高い斬撃基礎ダメージ",
+    "tooltip.chromeware_plus.cyber_claws.armor_pen":  "重装甲の敵に対するダメージ",
+    "tooltip.chromeware_plus.cyber_claws.strain":  "命中ごとの人間性負荷",
+    "tooltip.chromeware_plus.smart_link.gun_bonus":  "TaCZおよびPoint Blank武器ダメージ",
+    "tooltip.chromeware_plus.smart_link.ranged_bonus":  "遠距離ダメージ（マーク対象に+8%）",
+    "tooltip.chromeware_plus.smart_link.install_hint":  "Shift+右クリックで装着 / 右クリックでスキャン",
+    "tooltip.chromeware_plus.overclock_shard.buffs":  "移動速度II・採掘速度II・攻撃力I・暗視",
+    "message.chromeware_plus.installed":  "%s を装着しました。",
+    "message.chromeware_plus.already_installed":  "%s はすでに装着されています",
+    "message.chromeware_plus.not_enough_capacity":  "サイバーウェア容量不足 (%s / %s)"
 }

@@ -55,5 +55,19 @@
     "spark.chromeware_plus.motor_override":  "[MOTOR OVERRIDE] INVOLUNTARY WEAPON REFLEX",
     "spark.chromeware_plus.whisper.1":  "...they are waiting for you to turn your back...",
     "spark.chromeware_plus.whisper.2":  "...the chrome knows better than your flesh...",
-    "spark.chromeware_plus.whisper.3":  "...was that really worth it, choom?..."
+    "spark.chromeware_plus.whisper.3":  "...was that really worth it, choom?...",
+    "tooltip.chromeware_plus.category.arms":  "Arms",
+    "tooltip.chromeware_plus.category.hands":  "Hands",
+    "tooltip.chromeware_plus.category.shard":  "Data Shard",
+    "tooltip.chromeware_plus.capacity_label":  "Capacity:",
+    "tooltip.chromeware_plus.cyber_claws.speed":  "attack speed, high raw slash damage",
+    "tooltip.chromeware_plus.cyber_claws.armor_pen":  "damage against heavily armored targets",
+    "tooltip.chromeware_plus.cyber_claws.strain":  "Humanity strain per hit",
+    "tooltip.chromeware_plus.smart_link.gun_bonus":  "TaCZ \u0026 Point Blank weapon damage",
+    "tooltip.chromeware_plus.smart_link.ranged_bonus":  "vanilla ranged damage (+8% vs marked)",
+    "tooltip.chromeware_plus.smart_link.install_hint":  "Shift + Right-click to install; Right-click to scan",
+    "tooltip.chromeware_plus.overclock_shard.buffs":  "Speed II, Haste II, Strength I \u0026 Night Vision",
+    "message.chromeware_plus.installed":  "%s installed.",
+    "message.chromeware_plus.already_installed":  "%s is already installed",
+    "message.chromeware_plus.not_enough_capacity":  "Not enough Cyberware Capacity (%s / %s)"
 }

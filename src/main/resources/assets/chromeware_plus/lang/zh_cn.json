@@ -55,5 +55,19 @@
     "spark.chromeware_plus.motor_override":  "[运动接管] 非自愿武器反射",
     "spark.chromeware_plus.whisper.1":  "……他们正等你转过身去……",
     "spark.chromeware_plus.whisper.2":  "……义体比你的血肉更懂怎么活下去……",
-    "spark.chromeware_plus.whisper.3":  "……真的值得吗，老兄？……"
+    "spark.chromeware_plus.whisper.3":  "……真的值得吗，老兄？……",
+    "tooltip.chromeware_plus.category.arms":  "手臂",
+    "tooltip.chromeware_plus.category.hands":  "手掌",
+    "tooltip.chromeware_plus.category.shard":  "数据芯片",
+    "tooltip.chromeware_plus.capacity_label":  "容量:",
+    "tooltip.chromeware_plus.cyber_claws.speed":  "攻击速度，高额基础斩击伤害",
+    "tooltip.chromeware_plus.cyber_claws.armor_pen":  "对重甲目标的伤害",
+    "tooltip.chromeware_plus.cyber_claws.strain":  "每次命中增加人性负荷",
+    "tooltip.chromeware_plus.smart_link.gun_bonus":  "TaCZ 与 Point Blank 武器伤害",
+    "tooltip.chromeware_plus.smart_link.ranged_bonus":  "远程武器伤害（标记目标额外+8%）",
+    "tooltip.chromeware_plus.smart_link.install_hint":  "Shift+右键安装；右键脉冲扫描",
+    "tooltip.chromeware_plus.overclock_shard.buffs":  "速度II、急迫II、力量I与夜视",
+    "message.chromeware_plus.installed":  "已安装 %s。",
+    "message.chromeware_plus.already_installed":  "%s 已安装",
+    "message.chromeware_plus.not_enough_capacity":  "义体容量不足 (%s / %s)"
 }

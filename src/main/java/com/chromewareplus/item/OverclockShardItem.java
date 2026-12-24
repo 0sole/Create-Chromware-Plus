@@ -23,7 +23,7 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /**
- * Two-faced Quickhack Shard: grants strong short-term combat buffs with no obvious penalty at first,
+ * Two-faced Data Shard: grants strong short-term combat buffs with no obvious penalty at first,
  * while silently eroding the player's Hidden Psyche until an unexpected backlash hits.
  */
 public class OverclockShardItem extends Item {
@@ -39,7 +39,6 @@ public class OverclockShardItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-            // Appears purely beneficial at first
             serverPlayer.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, BUFF_TICKS, 1, false, true));
             serverPlayer.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, BUFF_TICKS, 1, false, true));
             serverPlayer.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, BUFF_TICKS, 0, false, true));
@@ -48,7 +47,6 @@ public class OverclockShardItem extends Item {
             level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.7F, 1.6F);
             player.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
 
-            // Silently erode Hidden Psyche
             NeuralProfileData profile = serverPlayer.getData(NeuralProfileAttachments.NEURAL_PROFILE);
             if (profile.initialized()) {
                 double loss = HIDDEN_EROSION * profile.hiddenPsycheDrainMultiplier();
@@ -56,17 +54,18 @@ public class OverclockShardItem extends Item {
                 serverPlayer.setData(NeuralProfileAttachments.NEURAL_PROFILE, updated);
 
                 if (updated.hiddenPsycheRatio() <= 0.45D) {
-                    // Too late — the hidden cost surfaces as a sudden backlash
                     Humanity.strain(serverPlayer, 18.0D);
                     SparkEventManager.trigger(serverPlayer, SparkEventType.HUD_GLITCH);
                     SparkEventManager.trigger(serverPlayer, SparkEventType.PHANTOM_WHISPER);
                     serverPlayer.displayClientMessage(
-                            Component.translatable("message.chromeware_plus.overclock.backlash").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
+                            Component.translatable("message.chromeware_plus.overclock.backlash")
+                                    .withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
                             true
                     );
                 } else {
                     serverPlayer.displayClientMessage(
-                            Component.translatable("message.chromeware_plus.overclock.active").withStyle(ChatFormatting.GREEN),
+                            Component.translatable("message.chromeware_plus.overclock.active")
+                                    .withStyle(ChromewareStyleTooltips.GOOD),
                             true
                     );
                 }
@@ -77,7 +76,9 @@ public class OverclockShardItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.chromeware_plus.overclock_shard.line1").withStyle(ChatFormatting.GREEN));
-        tooltip.add(Component.translatable("tooltip.chromeware_plus.overclock_shard.line2").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+        ChromewareStyleTooltips.addCategory(tooltip, "tooltip.chromeware_plus.category.shard");
+        ChromewareStyleTooltips.addBlank(tooltip);
+        tooltip.add(ChromewareStyleTooltips.statLine("12s", ChromewareStyleTooltips.GOOD, "tooltip.chromeware_plus.overclock_shard.buffs"));
+        tooltip.add(Component.translatable("tooltip.chromeware_plus.overclock_shard.line2").withStyle(ChromewareStyleTooltips.CATEGORY));
     }
 }

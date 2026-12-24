@@ -1,7 +1,6 @@
 package com.chromewareplus.item;
 
 import com.chromeware.humanity.Humanity;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,7 +20,7 @@ import java.util.List;
  */
 public class CyberClawsItem extends Item {
     public static final double RAW_ATTACK_DAMAGE = 9.5D;
-    public static final double ATTACK_SPEED_MODIFIER = -1.2D; // 4.0 - 1.2 = 2.8 attacks/sec (very fast)
+    public static final double ATTACK_SPEED_MODIFIER = -1.2D; // 2.8 attacks/sec
     public static final double STRAIN_PER_HIT = 0.65D;
 
     public CyberClawsItem(Properties properties) {
@@ -53,8 +52,10 @@ public class CyberClawsItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.chromeware_plus.cyber_claws.line1").withStyle(ChatFormatting.AQUA));
-        tooltip.add(Component.translatable("tooltip.chromeware_plus.cyber_claws.line2").withStyle(ChatFormatting.RED));
-        tooltip.add(Component.translatable("tooltip.chromeware_plus.cyber_claws.line3").withStyle(ChatFormatting.DARK_GRAY));
+        ChromewareStyleTooltips.addCategory(tooltip, "tooltip.chromeware_plus.category.arms");
+        ChromewareStyleTooltips.addBlank(tooltip);
+        tooltip.add(ChromewareStyleTooltips.statLine("+2.8/s", ChromewareStyleTooltips.GOOD, "tooltip.chromeware_plus.cyber_claws.speed"));
+        tooltip.add(ChromewareStyleTooltips.statLine("-55%", ChromewareStyleTooltips.BAD, "tooltip.chromeware_plus.cyber_claws.armor_pen"));
+        tooltip.add(ChromewareStyleTooltips.statLine("+0.65", ChromewareStyleTooltips.NEUTRAL, "tooltip.chromeware_plus.cyber_claws.strain"));
     }
 }
