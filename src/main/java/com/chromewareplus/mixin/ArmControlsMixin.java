@@ -39,9 +39,20 @@ public final class ArmControlsMixin {
         }
     }
 
-    @Inject(method = "toggle", at = @At("TAIL"))
+    /**
+     * Inject strictly after GorillaCombat.deploy so early returns (retractAll, disabled, holdingGun)
+     * never re-deploy claws right after retracting them.
+     */
+    @Inject(
+            method = "toggle",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lcom/chromeware/cyberware/GorillaCombat;deploy(Lnet/minecraft/world/entity/LivingEntity;)V",
+                    shift = At.Shift.AFTER
+            )
+    )
     private static void chromewarePlus$toggleDeploy(Player player, CallbackInfo ci) {
-        if (!player.level().isClientSide() && CyberClawsImplant.installed(player) && !CyberClawsImplant.deployed(player)) {
+        if (!player.level().isClientSide() && CyberClawsImplant.installed(player)) {
             CyberClawsImplant.deploy(player);
         }
     }
