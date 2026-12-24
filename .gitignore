@@ -21,6 +21,7 @@ run-data/
 logs/
 crash-reports/
 
-# Local inspection artifacts
+# Local inspection artifacts & local dev test mods
 .inspect/
+local-test-mods.gradle
 *.log

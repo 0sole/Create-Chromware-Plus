@@ -88,16 +88,10 @@ dependencies {
     // Required base mod runtime dependencies (for runClient / runServer)
     localRuntime "maven.modrinth:create:${create_modrinth_version}"
     localRuntime "maven.modrinth:player-animation-library:${pal_modrinth_version}"
+}
 
-    // QoL & Performance test mods (localRuntime only - not bundled or required in release JAR)
-    localRuntime "maven.modrinth:jei:${jei_modrinth_version}"
-    localRuntime "maven.modrinth:sodium:${sodium_modrinth_version}"
-    localRuntime "maven.modrinth:lithium:${lithium_modrinth_version}"
-    localRuntime "maven.modrinth:ferrite-core:${ferritecore_modrinth_version}"
-    localRuntime "maven.modrinth:immediatelyfast:${immediatelyfast_modrinth_version}"
-    localRuntime "maven.modrinth:mouse-tweaks:${mousetweaks_modrinth_version}"
-    localRuntime "maven.modrinth:jade:${jade_modrinth_version}"
-    localRuntime "maven.modrinth:spark:${spark_modrinth_version}"
+if (file('local-test-mods.gradle').exists()) {
+    apply from: 'local-test-mods.gradle'
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
