@@ -45,7 +45,7 @@ public final class ChromewareStyleTooltips {
         addBlank(tooltip);
         tooltip.add(
                 Component.translatable("tooltip.chromeware_plus.capacity_label").withStyle(TEXT)
-                        .append(Component.literal(" " + capacityCost).withStyle(NEUTRAL))
+                        .append(Component.literal(" " + capacityCost).withStyle(BAD))
         );
     }
 }

@@ -69,5 +69,6 @@
     "tooltip.chromeware_plus.overclock_shard.buffs":  "Hız II, Acele II, Kuvvet I ve Gece Görüşü",
     "message.chromeware_plus.installed":  "%s takıldı.",
     "message.chromeware_plus.already_installed":  "%s zaten takılı",
-    "message.chromeware_plus.not_enough_capacity":  "Yetersiz Siber Kapasite (%s / %s)"
+    "message.chromeware_plus.not_enough_capacity":  "Yetersiz Siber Kapasite (%s / %s)",
+    "tooltip.chromeware_plus.cyber_claws.controls":  "R: aç / kapat; kol tuşu: hızlı pençe darbesi."
 }

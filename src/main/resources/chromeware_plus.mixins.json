@@ -3,8 +3,12 @@
   "package": "com.chromewareplus.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "CyberwareCapacityMixin",
-    "HumanityDrainMixin"
+    "ArmControlsMixin",
+    "ArmImplantsMixin",
+    "CyberwareStatsMixin",
+    "HumanityDrainMixin",
+    "InstallingMixin",
+    "InventoryImplantsMixin"
   ],
   "client": [
     "client.ImplantCreativeSectionsMixin"
