@@ -45,3 +45,8 @@ Proje, karmaşıklığı kontrol altında tutmak ve her aşamada oynanabilir/tes
 - [ ] Erişilebilirlik ayarları (fotosensitivite, ekran sarsıntısı yumuşatma)
 - [ ] Dil dosyaları (`tr_tr`, `en_us`) ve oyun içi rehber/dokümantasyon
 - [ ] Beta testi ve sürüm paketleme
+
+---
+
+## Faz 5+ — Fikir Parkı / Dünya & Ekonomi Genişletmesi *(Sonraya Ayrıldı)*
+- [ ] Özel köyler, yapılar, para sistemi, iş verenler (Fixers) ve özel görevler *(Detaylar: `docs/07_WORLD_ECONOMY_AND_FIXERS_BACKLOG.md`)*
