@@ -12,7 +12,8 @@
     "SurgeryMixin"
   ],
   "client": [
-    "client.ImplantCreativeSectionsMixin"
+    "client.ImplantCreativeSectionsMixin",
+    "client.PlayerHandClawsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
