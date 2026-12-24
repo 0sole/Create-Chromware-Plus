@@ -4,14 +4,36 @@
   "tier.chromeware_plus.capacity.resilient": "Resilient",
   "tier.chromeware_plus.capacity.superior": "Superior",
   "tier.chromeware_plus.capacity.anomaly": "Anomaly",
+
   "tier.chromeware_plus.resistance.unstable": "Unstable",
   "tier.chromeware_plus.resistance.normal": "Normal",
   "tier.chromeware_plus.resistance.tempered": "Tempered",
   "tier.chromeware_plus.resistance.iron_willed": "Iron-Willed",
   "tier.chromeware_plus.resistance.unyielding": "Unyielding",
+
   "tier.chromeware_plus.hidden_psyche.fractured_mind": "Fractured Mind",
   "tier.chromeware_plus.hidden_psyche.balanced_mind": "Balanced Mind",
   "tier.chromeware_plus.hidden_psyche.steady_mind": "Steady Mind",
   "tier.chromeware_plus.hidden_psyche.aberrant_calm": "Aberrant Calm",
-  "tier.chromeware_plus.hidden_psyche.void_anchor": "Void Anchor"
+  "tier.chromeware_plus.hidden_psyche.void_anchor": "Void Anchor",
+
+  "command.chromeware_plus.error.player_required": "This command must be run by a player or specify a target.",
+  "command.chromeware_plus.error.not_initialized": "Player has no initialized neural profile yet.",
+  "command.chromeware_plus.profile.info": "§b[Chromeware Plus]§r %s — Capacity: §e%s§r (%s) | Humanity Drain: §e%s§r (%s)",
+  "command.chromeware_plus.profile.hidden_info": "[Admin / Hidden Psyche] Tier: %s | Value: %s / %s | Hidden Drain: %s",
+  "command.chromeware_plus.simulate.header": "=== Neural Profile Simulation (%s rolls) ===",
+  "command.chromeware_plus.simulate.capacity_label": "Capacity:",
+  "command.chromeware_plus.simulate.resistance_label": "Resistance:",
+  "command.chromeware_plus.simulate.hidden_label": "Hidden Psyche:",
+
+  "advancement.chromeware_plus.root.title": "Wake Up, Samurai",
+  "advancement.chromeware_plus.root.description": "Your innate neural profile has been calibrated. Welcome to the edge of chrome.",
+  "advancement.chromeware_plus.built_different.title": "Built Different",
+  "advancement.chromeware_plus.built_different.description": "Roll the ultra-rare Anomaly capacity tier. Everyone thinks they're special... until the chrome takes its toll.",
+  "advancement.chromeware_plus.chrome_over_flesh.title": "96% Chrome",
+  "advancement.chromeware_plus.chrome_over_flesh.description": "Roll the Unyielding humanity resistance tier. Either your will is unbreakable, or you barely had humanity to begin with.",
+  "advancement.chromeware_plus.edge_of_the_blade.title": "Edge of the Blade",
+  "advancement.chromeware_plus.edge_of_the_blade.description": "Roll the Fragile capacity tier. Every single implant you install is a gamble.",
+  "advancement.chromeware_plus.afterlife_legend.title": "Legend of the Afterlife",
+  "advancement.chromeware_plus.afterlife_legend.description": "One in a million, choom. Born with an impossible neural combination."
 }

@@ -1,0 +1,23 @@
+{
+  "parent": "chromeware_plus:built_different",
+  "display": {
+    "icon": {
+      "id": "minecraft:dragon_head"
+    },
+    "title": {
+      "translate": "advancement.chromeware_plus.afterlife_legend.title"
+    },
+    "description": {
+      "translate": "advancement.chromeware_plus.afterlife_legend.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "legend_rolled": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

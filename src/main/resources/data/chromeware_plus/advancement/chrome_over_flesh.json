@@ -1,0 +1,23 @@
+{
+  "parent": "chromeware_plus:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_chestplate"
+    },
+    "title": {
+      "translate": "advancement.chromeware_plus.chrome_over_flesh.title"
+    },
+    "description": {
+      "translate": "advancement.chromeware_plus.chrome_over_flesh.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "unyielding_rolled": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

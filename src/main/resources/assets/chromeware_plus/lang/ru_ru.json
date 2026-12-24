@@ -1,0 +1,39 @@
+{
+  "tier.chromeware_plus.capacity.fragile": "Хрупкий",
+  "tier.chromeware_plus.capacity.standard": "Стандартный",
+  "tier.chromeware_plus.capacity.resilient": "Стойкий",
+  "tier.chromeware_plus.capacity.superior": "Превосходный",
+  "tier.chromeware_plus.capacity.anomaly": "Аномалия",
+
+  "tier.chromeware_plus.resistance.unstable": "Нестабильный",
+  "tier.chromeware_plus.resistance.normal": "Обычный",
+  "tier.chromeware_plus.resistance.tempered": "Закалённый",
+  "tier.chromeware_plus.resistance.iron_willed": "Железная воля",
+  "tier.chromeware_plus.resistance.unyielding": "Несгибаемый",
+
+  "tier.chromeware_plus.hidden_psyche.fractured_mind": "Надломленный разум",
+  "tier.chromeware_plus.hidden_psyche.balanced_mind": "Уравновешенный разум",
+  "tier.chromeware_plus.hidden_psyche.steady_mind": "Устойчивый разум",
+  "tier.chromeware_plus.hidden_psyche.aberrant_calm": "Ледяное спокойствие",
+  "tier.chromeware_plus.hidden_psyche.void_anchor": "Якорь пустоты",
+
+  "command.chromeware_plus.error.player_required": "Эту команду должен выполнить игрок или указать цель.",
+  "command.chromeware_plus.error.not_initialized": "У игрока ещё нет инициализированного нейропрофиля.",
+  "command.chromeware_plus.profile.info": "§b[Chromeware Plus]§r %s — Ёмкость: §e%s§r (%s) | Потеря человечности: §e%s§r (%s)",
+  "command.chromeware_plus.profile.hidden_info": "[Админ / Скрытая психика] Класс: %s | Значение: %s / %s | Скрытый износ: %s",
+  "command.chromeware_plus.simulate.header": "=== Симуляция нейропрофилей (%s бросков) ===",
+  "command.chromeware_plus.simulate.capacity_label": "Ёмкость:",
+  "command.chromeware_plus.simulate.resistance_label": "Стойкость:",
+  "command.chromeware_plus.simulate.hidden_label": "Скрытая психика:",
+
+  "advancement.chromeware_plus.root.title": "Проснись, самурай",
+  "advancement.chromeware_plus.root.description": "Твой врождённый нейропрофиль откалиброван. Добро пожаловать на грань хрома.",
+  "advancement.chromeware_plus.built_different.title": "Один на миллион!",
+  "advancement.chromeware_plus.built_different.description": "Выпал редчайший класс «Аномалия». Каждый думает, что он особенный... пока хром не возьмёт своё.",
+  "advancement.chromeware_plus.chrome_over_flesh.title": "96% хрома",
+  "advancement.chromeware_plus.chrome_over_flesh.description": "Выпала «Несгибаемая» стойкость. Либо твоя воля крепка как сталь, либо человечности в тебе и не было.",
+  "advancement.chromeware_plus.edge_of_the_blade.title": "По лезвию бритвы",
+  "advancement.chromeware_plus.edge_of_the_blade.description": "Выпал «Хрупкий» класс ёмкости. Каждый имплант для тебя — смертельный риск.",
+  "advancement.chromeware_plus.afterlife_legend.title": "Легенда «Посмертия»",
+  "advancement.chromeware_plus.afterlife_legend.description": "В твою честь назовут коктейль, чумба. Ты родился с невозможным нейропрофилем."
+}

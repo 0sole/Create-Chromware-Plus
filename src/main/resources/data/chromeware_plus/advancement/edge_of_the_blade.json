@@ -1,0 +1,23 @@
+{
+  "parent": "chromeware_plus:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "advancement.chromeware_plus.edge_of_the_blade.title"
+    },
+    "description": {
+      "translate": "advancement.chromeware_plus.edge_of_the_blade.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "fragile_rolled": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

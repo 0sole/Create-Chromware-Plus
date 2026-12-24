@@ -1,0 +1,23 @@
+{
+  "parent": "chromeware_plus:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancement.chromeware_plus.built_different.title"
+    },
+    "description": {
+      "translate": "advancement.chromeware_plus.built_different.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "anomaly_rolled": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -9,10 +9,12 @@ import com.chromewareplus.profile.NeuralProfileEvents;
 import com.chromewareplus.profile.ResistanceTier;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -29,7 +31,7 @@ public final class ProfileCommands {
                 Commands.literal("cwplus")
                         .then(Commands.literal("profile")
                                 .then(Commands.literal("info")
-                                        .executes(ctx -> showSelf(ctx))
+                                        .executes(ProfileCommands::showSelf)
                                         .then(Commands.argument("target", EntityArgument.player())
                                                 .requires(src -> src.hasPermission(2))
                                                 .executes(ctx -> showTarget(ctx, EntityArgument.getPlayer(ctx, "target"), true))
@@ -53,7 +55,7 @@ public final class ProfileCommands {
 
     private static int showSelf(CommandContext<CommandSourceStack> ctx) {
         if (!(ctx.getSource().getEntity() instanceof ServerPlayer player)) {
-            ctx.getSource().sendFailure(Component.literal("This command must be run by a player or specify a target."));
+            ctx.getSource().sendFailure(Component.translatable("command.chromeware_plus.error.player_required"));
             return 0;
         }
         boolean includeHidden = ctx.getSource().hasPermission(2);
@@ -63,29 +65,36 @@ public final class ProfileCommands {
     private static int showTarget(CommandContext<CommandSourceStack> ctx, ServerPlayer target, boolean includeHidden) {
         NeuralProfileData data = target.getData(NeuralProfileAttachments.NEURAL_PROFILE);
         if (!data.initialized()) {
-            ctx.getSource().sendFailure(Component.literal("Player has no initialized neural profile yet."));
+            ctx.getSource().sendFailure(Component.translatable("command.chromeware_plus.error.not_initialized"));
             return 0;
         }
 
-        ctx.getSource().sendSuccess(() -> Component.literal(String.format(
-                Locale.ROOT,
-                "§b[Chromeware Plus]§r %s — Capacity: §e%d§r (%s) | Humanity Drain: §e%.2fx§r (%s)",
+        Component capTierName = Component.translatable(data.capacityTier().translationKey());
+        Component resTierName = Component.translatable(data.resistanceTier().translationKey());
+        String drainFormatted = String.format(Locale.ROOT, "%.2fx", data.humanityDrainMultiplier());
+
+        ctx.getSource().sendSuccess(() -> Component.translatable(
+                "command.chromeware_plus.profile.info",
                 target.getScoreboardName(),
                 data.baseCapacity(),
-                data.capacityTier().getSerializedName(),
-                data.humanityDrainMultiplier(),
-                data.resistanceTier().getSerializedName()
-        )), false);
+                capTierName,
+                drainFormatted,
+                resTierName
+        ), false);
 
         if (includeHidden) {
-            ctx.getSource().sendSuccess(() -> Component.literal(String.format(
-                    Locale.ROOT,
-                    "§8[Admin / Hidden Psyche]§7 Tier: %s | Value: %.1f / %.1f | Hidden Drain: %.2fx",
-                    data.hiddenPsycheTier().getSerializedName(),
-                    data.hiddenPsycheCurrent(),
-                    data.hiddenPsycheMax(),
-                    data.hiddenPsycheDrainMultiplier()
-            )), false);
+            Component hiddenTierName = Component.translatable(data.hiddenPsycheTier().translationKey());
+            String curFormatted = String.format(Locale.ROOT, "%.1f", data.hiddenPsycheCurrent());
+            String maxFormatted = String.format(Locale.ROOT, "%.1f", data.hiddenPsycheMax());
+            String hidDrainFormatted = String.format(Locale.ROOT, "%.2fx", data.hiddenPsycheDrainMultiplier());
+
+            ctx.getSource().sendSuccess(() -> Component.translatable(
+                    "command.chromeware_plus.profile.hidden_info",
+                    hiddenTierName,
+                    curFormatted,
+                    maxFormatted,
+                    hidDrainFormatted
+            ).withStyle(ChatFormatting.GRAY), false);
         }
         return 1;
     }
@@ -112,23 +121,38 @@ public final class ProfileCommands {
             hidCounts.merge(p.hiddenPsycheTier(), 1, Integer::sum);
         }
 
-        StringBuilder capLine = new StringBuilder("§bCapacity:§r ");
+        MutableComponent capLine = Component.translatable("command.chromeware_plus.simulate.capacity_label")
+                .withStyle(ChatFormatting.AQUA);
         for (CapacityTier t : CapacityTier.values()) {
-            capLine.append(String.format(Locale.ROOT, "%s=%.1f%% ", t.getSerializedName(), capCounts.get(t) * 100.0D / count));
-        }
-        StringBuilder resLine = new StringBuilder("§aResistance:§r ");
-        for (ResistanceTier t : ResistanceTier.values()) {
-            resLine.append(String.format(Locale.ROOT, "%s=%.1f%% ", t.getSerializedName(), resCounts.get(t) * 100.0D / count));
-        }
-        StringBuilder hidLine = new StringBuilder("§dHiddenPsyche:§r ");
-        for (HiddenPsycheTier t : HiddenPsycheTier.values()) {
-            hidLine.append(String.format(Locale.ROOT, "%s=%.1f%% ", t.getSerializedName(), hidCounts.get(t) * 100.0D / count));
+            capLine.append(" ")
+                    .append(Component.translatable(t.translationKey()).withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal(String.format(Locale.ROOT, "=%.1f%%", capCounts.get(t) * 100.0D / count))
+                            .withStyle(ChatFormatting.GRAY));
         }
 
-        ctx.getSource().sendSuccess(() -> Component.literal("§e=== Neural Profile Simulation (" + count + " rolls) ==="), false);
-        ctx.getSource().sendSuccess(() -> Component.literal(capLine.toString()), false);
-        ctx.getSource().sendSuccess(() -> Component.literal(resLine.toString()), false);
-        ctx.getSource().sendSuccess(() -> Component.literal(hidLine.toString()), false);
+        MutableComponent resLine = Component.translatable("command.chromeware_plus.simulate.resistance_label")
+                .withStyle(ChatFormatting.GREEN);
+        for (ResistanceTier t : ResistanceTier.values()) {
+            resLine.append(" ")
+                    .append(Component.translatable(t.translationKey()).withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal(String.format(Locale.ROOT, "=%.1f%%", resCounts.get(t) * 100.0D / count))
+                            .withStyle(ChatFormatting.GRAY));
+        }
+
+        MutableComponent hidLine = Component.translatable("command.chromeware_plus.simulate.hidden_label")
+                .withStyle(ChatFormatting.LIGHT_PURPLE);
+        for (HiddenPsycheTier t : HiddenPsycheTier.values()) {
+            hidLine.append(" ")
+                    .append(Component.translatable(t.translationKey()).withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal(String.format(Locale.ROOT, "=%.1f%%", hidCounts.get(t) * 100.0D / count))
+                            .withStyle(ChatFormatting.GRAY));
+        }
+
+        ctx.getSource().sendSuccess(() -> Component.translatable("command.chromeware_plus.simulate.header", count)
+                .withStyle(ChatFormatting.YELLOW), false);
+        ctx.getSource().sendSuccess(() -> capLine, false);
+        ctx.getSource().sendSuccess(() -> resLine, false);
+        ctx.getSource().sendSuccess(() -> hidLine, false);
         return 1;
     }
 }
