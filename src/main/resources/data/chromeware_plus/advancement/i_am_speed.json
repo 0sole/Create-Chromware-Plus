@@ -1,0 +1,23 @@
+{
+  "parent": "chromeware_plus:root",
+  "display": {
+    "icon": {
+      "id": "chromeware:sandevistan_fast_forward"
+    },
+    "title": {
+      "translate": "advancement.chromeware_plus.i_am_speed.title"
+    },
+    "description": {
+      "translate": "advancement.chromeware_plus.i_am_speed.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "dodged_projectile": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

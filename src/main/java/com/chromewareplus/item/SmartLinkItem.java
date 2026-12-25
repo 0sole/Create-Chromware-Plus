@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * Smart Link Hands Implant item.
  * Installed into the Hands slot via Create: Chromeware's Surgery / Installing pipeline.
- * Passively boosts TaCZ, Point Blank, and vanilla ranged damage while installed.
+ * Steers fired arrows and supported gun bullets mid-air toward nearby targets in exchange for lower weapon damage.
  */
 public class SmartLinkItem extends Item {
     public static final int CAPACITY_COST = 10;
@@ -23,8 +23,8 @@ public class SmartLinkItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         ChromewareStyleTooltips.addCategory(tooltip, "tooltip.chromeware_plus.category.hands");
         ChromewareStyleTooltips.addBlank(tooltip);
-        tooltip.add(ChromewareStyleTooltips.statLine("+22%", ChromewareStyleTooltips.GOOD, "tooltip.chromeware_plus.smart_link.gun_bonus"));
-        tooltip.add(ChromewareStyleTooltips.statLine("+15%", ChromewareStyleTooltips.GOOD, "tooltip.chromeware_plus.smart_link.ranged_bonus"));
+        tooltip.add(ChromewareStyleTooltips.statLine("+", ChromewareStyleTooltips.GOOD, "tooltip.chromeware_plus.smart_link.homing"));
+        tooltip.add(ChromewareStyleTooltips.statLine("-20%", ChromewareStyleTooltips.BAD, "tooltip.chromeware_plus.smart_link.damage_penalty"));
         ChromewareStyleTooltips.addCapacity(tooltip, CAPACITY_COST);
     }
 }

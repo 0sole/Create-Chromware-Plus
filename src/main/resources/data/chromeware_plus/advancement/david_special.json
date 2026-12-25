@@ -1,0 +1,23 @@
+{
+  "parent": "chromeware_plus:root",
+  "display": {
+    "icon": {
+      "id": "chromeware:sandevistan_limitbreaker"
+    },
+    "title": {
+      "translate": "advancement.chromeware_plus.david_special.title"
+    },
+    "description": {
+      "translate": "advancement.chromeware_plus.david_special.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "survived_overdrive": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

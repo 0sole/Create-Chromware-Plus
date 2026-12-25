@@ -1,0 +1,23 @@
+{
+    "parent":  "chromeware_plus:root",
+    "display":  {
+                    "icon":  {
+                                 "id":  "minecraft:crossbow"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.chromeware_plus.back_shoot.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.chromeware_plus.back_shoot.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "shotgun_back_hit":  {
+                                              "trigger":  "minecraft:impossible"
+                                          }
+                 }
+}

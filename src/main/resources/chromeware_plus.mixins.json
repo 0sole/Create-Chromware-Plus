@@ -4,16 +4,38 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ArmControlsMixin",
+    "ArmHardwareMixin",
     "ArmImplantsMixin",
+    "ArmRechargeMixin",
+    "AugmentItemMixin",
     "CyberwareStatsMixin",
     "HumanityDrainMixin",
+    "HumanityRulesMixin",
+    "ImplantColorsMixin",
+    "ImplantDisplayMixin",
+    "ImplantSettingsMixin",
     "InstallingMixin",
     "InventoryImplantsMixin",
+    "OverdriveMixin",
+    "SecondHeartMixin",
     "SurgeryMixin"
   ],
   "client": [
+    "client.ArmFirstPersonMixin",
+    "client.ArmInputMixin",
+    "client.ArmRechargeHudMixin",
+    "client.AugmentsPageMixin",
+    "client.CustomizePageMixin",
+    "client.DevSkinMixin",
+    "client.GorillaAnimationMixin",
     "client.ImplantCreativeSectionsMixin",
-    "client.PlayerHandClawsMixin"
+    "client.ImplantTintMixin",
+    "client.LimbRenderContextMixin",
+    "client.MantisAnimationMixin",
+    "client.PsychoEyesSymptomMixin",
+    "client.SparkBetrayalItemMixin",
+    "client.SparkBetrayalModelMixin",
+    "client.SparkDeceptiveHudMixin"
   ],
   "injectors": {
     "defaultRequire": 1

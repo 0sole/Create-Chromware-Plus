@@ -28,7 +28,11 @@ neoForge {
     runs {
         client {
             client()
+            programArguments.addAll '--username', '0Sole', '--uuid', 'e7344a54-8f00-4f9a-93f1-7f9b859f1674'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // Work around Temurin 21 C2 JIT crash on heavily-mixined ServerChunkCache#tickChunks
+            jvmArgument '-XX:CompileCommand=exclude,net/minecraft/server/level/ServerChunkCache,tickChunks'
+            jvmArgument '-Xmx4G'
         }
 
         server {
@@ -85,9 +89,9 @@ dependencies {
     // Base mod: Create: Chromeware 1.5.1 (compile + runtime)
     implementation "curse.maven:cyberpunk2077-mod-${chromeware_cf_project}:${chromeware_cf_file}"
 
-    // Required base mod runtime dependencies (for runClient / runServer)
+    // Required base mod runtime/compile dependencies
+    implementation "maven.modrinth:player-animation-library:${pal_modrinth_version}"
     localRuntime "maven.modrinth:create:${create_modrinth_version}"
-    localRuntime "maven.modrinth:player-animation-library:${pal_modrinth_version}"
 }
 
 if (file('local-test-mods.gradle').exists()) {

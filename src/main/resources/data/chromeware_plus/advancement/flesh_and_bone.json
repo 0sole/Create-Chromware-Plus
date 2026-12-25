@@ -1,0 +1,23 @@
+{
+    "parent":  "chromeware_plus:chrome_beats_chrome",
+    "display":  {
+                    "icon":  {
+                                 "id":  "minecraft:iron_sword"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.chromeware_plus.flesh_and_bone.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.chromeware_plus.flesh_and_bone.description"
+                                    },
+                    "frame":  "challenge",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "killed_chromed_unchromed":  {
+                                                      "trigger":  "minecraft:impossible"
+                                                  }
+                 }
+}

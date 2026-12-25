@@ -1,0 +1,23 @@
+{
+  "parent": "chromeware_plus:root",
+  "display": {
+    "icon": {
+      "id": "chromeware:gorilla_arms"
+    },
+    "title": {
+      "translate": "advancement.chromeware_plus.chrome_beats_chrome.title"
+    },
+    "description": {
+      "translate": "advancement.chromeware_plus.chrome_beats_chrome.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed_chromed_foe": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

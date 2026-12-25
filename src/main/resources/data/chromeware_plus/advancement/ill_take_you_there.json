@@ -1,0 +1,23 @@
+{
+    "parent":  "chromeware_plus:over_the_edge",
+    "display":  {
+                    "icon":  {
+                                 "id":  "minecraft:shield"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.chromeware_plus.ill_take_you_there.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.chromeware_plus.ill_take_you_there.description"
+                                    },
+                    "frame":  "challenge",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  true
+                },
+    "criteria":  {
+                     "saved_ally_on_edge":  {
+                                                "trigger":  "minecraft:impossible"
+                                            }
+                 }
+}

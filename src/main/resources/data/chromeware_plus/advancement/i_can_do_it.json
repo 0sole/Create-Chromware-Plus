@@ -1,0 +1,23 @@
+{
+    "parent":  "chromeware_plus:i_am_speed",
+    "display":  {
+                    "icon":  {
+                                 "id":  "chromeware:sandevistan_fast_forward"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.chromeware_plus.i_can_do_it.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.chromeware_plus.i_can_do_it.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "inside_psycho_sandevistan":  {
+                                                       "trigger":  "minecraft:impossible"
+                                                   }
+                 }
+}

@@ -1,8 +1,11 @@
 package com.chromewareplus.network;
 
 import com.chromewareplus.ChromewarePlus;
+import com.chromewareplus.client.ArmInspectClient;
 import com.chromewareplus.client.SparkClientHandler;
+import com.chromewareplus.cyberware.ArmInspectManager;
 import com.chromewareplus.spark.SparkEventPayload;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
@@ -15,6 +18,20 @@ public final class ModNetworking {
                 SparkEventPayload.TYPE,
                 SparkEventPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> SparkClientHandler.handle(payload))
+        );
+        registrar.playToServer(
+                ArmInspectRequestPayload.TYPE,
+                ArmInspectRequestPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer sp) {
+                        ArmInspectManager.handleRequest(sp);
+                    }
+                })
+        );
+        registrar.playToClient(
+                ArmInspectBroadcastPayload.TYPE,
+                ArmInspectBroadcastPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ArmInspectClient.handleBroadcast(payload))
         );
     }
 }

@@ -13,7 +13,8 @@ public final class NeuralProfileEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        if (!ChromewarePlusConfig.SERVER.enableInnateProfile.get()) {
+        if (!ChromewarePlusConfig.SERVER_SPEC.isLoaded()
+                || !ChromewarePlusConfig.SERVER.enableInnateProfile.get()) {
             return;
         }
 
@@ -34,6 +35,8 @@ public final class NeuralProfileEvents {
             );
         } else {
             syncCapacityToChromeware(player, existing);
+            // Idempotently ensure root & innate tier advancements are present (e.g. after rename/save import)
+            NeuralProfileAdvancements.grantForProfile(player, existing);
         }
     }
 
@@ -41,7 +44,8 @@ public final class NeuralProfileEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        if (!ChromewarePlusConfig.SERVER.enableInnateProfile.get()) {
+        if (!ChromewarePlusConfig.SERVER_SPEC.isLoaded()
+                || !ChromewarePlusConfig.SERVER.enableInnateProfile.get()) {
             return;
         }
         if (event.isWasDeath() && ChromewarePlusConfig.SERVER.resetProfileOnDeath.get()) {

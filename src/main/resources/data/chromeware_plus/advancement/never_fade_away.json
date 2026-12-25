@@ -1,0 +1,23 @@
+{
+    "parent":  "chromeware_plus:root",
+    "display":  {
+                    "icon":  {
+                                 "id":  "minecraft:poppy"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.chromeware_plus.never_fade_away.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.chromeware_plus.never_fade_away.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  true
+                },
+    "criteria":  {
+                     "planted_memorial_flower":  {
+                                                     "trigger":  "minecraft:impossible"
+                                                 }
+                 }
+}

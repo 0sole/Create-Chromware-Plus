@@ -25,4 +25,9 @@ public final class ArmImplantsMixin {
     private static void chromewarePlus$retractClaws(LivingEntity entity, HumanoidArm arm, CallbackInfo ci) {
         CyberClawsImplant.retract(entity, arm);
     }
+
+    @Inject(method = "retractAll", at = @At("TAIL"))
+    private static void chromewarePlus$retractAllClaws(LivingEntity entity, CallbackInfo ci) {
+        CyberClawsImplant.retractAll(entity);
+    }
 }

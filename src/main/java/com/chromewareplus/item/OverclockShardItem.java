@@ -55,13 +55,7 @@ public class OverclockShardItem extends Item {
 
                 if (updated.hiddenPsycheRatio() <= 0.45D) {
                     Humanity.strain(serverPlayer, 18.0D);
-                    SparkEventManager.trigger(serverPlayer, SparkEventType.HUD_GLITCH);
-                    SparkEventManager.trigger(serverPlayer, SparkEventType.PHANTOM_WHISPER);
-                    serverPlayer.displayClientMessage(
-                            Component.translatable("message.chromeware_plus.overclock.backlash")
-                                    .withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
-                            true
-                    );
+                    SparkEventManager.trigger(serverPlayer, SparkEventType.MICRO_BLACKOUT);
                 } else {
                     serverPlayer.displayClientMessage(
                             Component.translatable("message.chromeware_plus.overclock.active")
