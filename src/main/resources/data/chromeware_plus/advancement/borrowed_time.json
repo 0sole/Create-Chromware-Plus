@@ -1,0 +1,23 @@
+{
+    "parent":  "chromeware_plus:root",
+    "display":  {
+                    "icon":  {
+                                 "id":  "chromeware:second_heart"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.chromeware_plus.borrowed_time.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.chromeware_plus.borrowed_time.description"
+                                    },
+                    "frame":  "challenge",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "second_heart_revenge":  {
+                                                  "trigger":  "minecraft:impossible"
+                                              }
+                 }
+}

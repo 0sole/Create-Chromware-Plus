@@ -1,0 +1,23 @@
+{
+    "parent":  "chromeware_plus:i_can_do_it",
+    "display":  {
+                    "icon":  {
+                                 "id":  "chromeware:sandevistan_fast_forward"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.chromeware_plus.rudimentary_implant.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.chromeware_plus.rudimentary_implant.description"
+                                    },
+                    "frame":  "challenge",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "dual_sandevistan":  {
+                                              "trigger":  "minecraft:impossible"
+                                          }
+                 }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "chromeware_plus:root",
+  "display": {
+    "icon": {
+      "id": "chromeware:relic"
+    },
+    "title": {
+      "translate": "advancement.chromeware_plus.major_leagues.title"
+    },
+    "description": {
+      "translate": "advancement.chromeware_plus.major_leagues.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "coop_chrome_install": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

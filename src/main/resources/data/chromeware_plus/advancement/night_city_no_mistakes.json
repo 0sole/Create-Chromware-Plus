@@ -1,0 +1,23 @@
+{
+    "parent":  "chromeware_plus:chrome_beats_chrome",
+    "display":  {
+                    "icon":  {
+                                 "id":  "minecraft:wither_skeleton_skull"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.chromeware_plus.night_city_no_mistakes.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.chromeware_plus.night_city_no_mistakes.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "slain_by_psycho_fast":  {
+                                                  "trigger":  "minecraft:impossible"
+                                              }
+                 }
+}

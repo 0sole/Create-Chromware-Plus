@@ -1,0 +1,334 @@
+package com.chromewareplus.client;
+
+import com.chromeware.client.cyberware.CyberwareRig;
+import com.chromeware.client.monowire.MonowireFirstPerson;
+import com.chromeware.client.sandevistan.PaceClient;
+import com.chromeware.cyberware.ArmHardware;
+import com.chromewareplus.ChromewarePlus;
+import com.chromewareplus.cyberware.CyberClawsImplant;
+import com.chromewareplus.cyberware.CyberClawsState;
+import com.chromewareplus.network.ArmInspectBroadcastPayload;
+import com.chromewareplus.profile.NeuralProfileAttachments;
+import com.zigythebird.playeranim.animation.PlayerAnimResources;
+import com.zigythebird.playeranim.animation.PlayerAnimationController;
+import com.zigythebird.playeranim.animation.PlayerRawAnimationBuilder;
+import com.zigythebird.playeranim.api.PlayerAnimationAccess;
+import com.zigythebird.playeranim.api.PlayerAnimationFactory;
+import com.zigythebird.playeranimcore.animation.Animation;
+import com.zigythebird.playeranimcore.animation.RawAnimation;
+import com.zigythebird.playeranimcore.animation.layered.IAnimation;
+import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
+import com.zigythebird.playeranimcore.animation.layered.modifier.MirrorModifier;
+import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonConfiguration;
+import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonMode;
+import com.zigythebird.playeranimcore.bones.PlayerAnimBone;
+import com.zigythebird.playeranimcore.easing.EasingType;
+import com.zigythebird.playeranimcore.enums.PlayState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
+import org.joml.Vector3f;
+
+/**
+ * PlayerAnimationLib controller for Cyber Claws (modeled on Create: Chromeware's {@code GorillaAnimation}).
+ * Drives 1st-person and 3rd-person deploy, low-wide predatory guard, alternating 3-hit slash combos,
+ * coiled hold-to-charge windup, heavy Predatory Lunge-Rend release, off-arm yield, and smooth retract —
+ * including full Sandevistan time-dilation support via {@code PaceClient}.
+ */
+public final class CyberClawsAnimation extends PlayerAnimationController {
+    private static final ResourceLocation LEFT_ID = id("cyber_claws_left");
+    private static final ResourceLocation RIGHT_ID = id("cyber_claws_right");
+
+    private static final String[] SLASHES = {"claws_slash_1", "claws_slash_2", "claws_slash_3"};
+    private static final int[] SLASH_TICKS = {7, 7, 8};
+    private static final int HEAVY_TICKS = 9;
+    private static final int DEPLOY_TICKS = 40;  // 2.00s custom user deploy clip (60 FPS backOut)
+    private static final int RETRACT_TICKS = 28; // 1.40s custom user retract clip
+
+    private final HumanoidArm side;
+    private final MirrorModifier mirror;
+    private boolean deployed;
+    private boolean charging;
+    private boolean rear;
+    private boolean atRest;
+    private boolean yielding;
+    private int transitionTicks;
+    private int retractTicks;
+    private int sequence;
+    private int otherSeq;
+    private int otherStrike;
+    private int lastInspectSeq;
+    private int lastEntityTick = Integer.MIN_VALUE;
+
+    private CyberClawsAnimation(AbstractClientPlayer player, HumanoidArm side) {
+        super(player, (controller, state, setter) -> PlayState.CONTINUE);
+        this.side = side;
+        setFirstPersonMode(FirstPersonMode.THIRD_PERSON_MODEL);
+        setFirstPersonFollowsCamera(false);
+        setFirstPersonConfiguration(new FirstPersonConfiguration()
+                .setShowLeftArm(true)
+                .setShowRightArm(true)
+                .setShowLeftItem(false)
+                .setShowRightItem(false));
+        if (side == HumanoidArm.RIGHT) {
+            this.mirror = new MirrorModifier();
+            this.mirror.enabled = true;
+            addModifierLast(this.mirror);
+        } else {
+            this.mirror = null;
+        }
+    }
+
+    @Override
+    public void registerBones() {
+        super.registerBones();
+        registerPlayerAnimBone("claws_camera");
+        registerPlayerAnimBone("claws_morph");
+    }
+
+    public static void registerFactories() {
+        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(
+                LEFT_ID, 1003, player -> new CyberClawsAnimation(player, HumanoidArm.LEFT)
+        );
+        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(
+                RIGHT_ID, 1006, player -> new CyberClawsAnimation(player, HumanoidArm.RIGHT)
+        );
+    }
+
+    public static void tickAll() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.isPaused()) {
+            return;
+        }
+        for (AbstractClientPlayer player : mc.level.players()) {
+            if (!PaceClient.extra() || player == mc.player) {
+                update(player);
+            }
+        }
+    }
+
+    public static void update(AbstractClientPlayer player) {
+        for (HumanoidArm arm : HumanoidArm.values()) {
+            CyberClawsAnimation ctrl = controller(player, arm);
+            if (ctrl != null && ctrl.lastEntityTick != player.tickCount) {
+                ctrl.lastEntityTick = player.tickCount;
+                ctrl.updateState();
+            }
+        }
+    }
+
+    public static boolean rendering(AbstractClientPlayer player) {
+        return rendering(player, HumanoidArm.LEFT) || rendering(player, HumanoidArm.RIGHT);
+    }
+
+    public static boolean rendering(AbstractClientPlayer player, HumanoidArm arm) {
+        CyberClawsAnimation ctrl = controller(player, arm);
+        return ctrl != null && ctrl.isActive();
+    }
+
+    public static void cameraArm(AbstractClientPlayer player, HumanoidArm arm, ModelPart armPart) {
+        CyberClawsAnimation ctrl = controller(player, arm);
+        if (ctrl == null || !ctrl.isActive()) {
+            return;
+        }
+        // Use get3DTransform (NOT get3DTransformRaw) so 1st-person camera position & wrist rotation
+        // smoothly pass through AbstractFadeModifier AND MirrorModifier instead of hard-snapping on clip changes!
+        PlayerAnimBone bone = ctrl.get3DTransform(new PlayerAnimBone("claws_camera"));
+        CyberwareRig.Transform transform = new CyberwareRig.Transform(
+                new Vector3f(bone.positionX / 16.0F, -bone.positionY / 16.0F, bone.positionZ / 16.0F),
+                new Vector3f(bone.rotX, bone.rotY, bone.rotZ),
+                new Vector3f(1.0F)
+        );
+        MonowireFirstPerson.cameraArm(armPart, transform);
+    }
+
+    /**
+     * Reads optional animation-driven claw extension from a {@code claws_morph} bone (positionY 0..16 -> 0..1).
+     * Returns {@link Float#NaN} if the currently playing clip does not animate {@code claws_morph}, letting
+     * {@link CyberClawsClientRenderer} fall back to its high-precision morph timer seamlessly.
+     */
+    public static float animatedMorph(AbstractClientPlayer player, HumanoidArm arm) {
+        CyberClawsAnimation ctrl = controller(player, arm);
+        if (ctrl == null || !ctrl.isActive()) {
+            return Float.NaN;
+        }
+        Animation current = ctrl.getCurrentAnimationInstance();
+        if (current == null || current.getBone("claws_morph") == null) {
+            return Float.NaN;
+        }
+        PlayerAnimBone bone = ctrl.get3DTransform(new PlayerAnimBone("claws_morph"));
+        return Mth.clamp(bone.positionY / 16.0F, 0.0F, 1.0F);
+    }
+
+    private static CyberClawsAnimation controller(AbstractClientPlayer player, HumanoidArm arm) {
+        IAnimation layer = PlayerAnimationAccess.getPlayerAnimationLayer(
+                player, arm == HumanoidArm.LEFT ? LEFT_ID : RIGHT_ID
+        );
+        return (layer instanceof CyberClawsAnimation anim) ? anim : null;
+    }
+
+    private void updateState() {
+        if (transitionTicks > 0) {
+            transitionTicks--;
+        }
+        if (retractTicks > 0) {
+            retractTicks--;
+        }
+
+        CyberClawsState state = player.getData(NeuralProfileAttachments.CLAWS_STATE);
+        int seq = state.sequence(side);
+        HumanoidArm opposite = side.getOpposite();
+        int oppSeq = state.sequence(opposite);
+
+        boolean functional = CyberClawsImplant.hasHardware(player, side);
+        if (!functional) {
+            stop();
+            deployed = false;
+            charging = false;
+            transitionTicks = 0;
+            retractTicks = 0;
+            sequence = seq;
+            otherSeq = oppSeq;
+            return;
+        }
+        if (!PlayerAnimResources.hasAnimation(id("claws_guard"))) {
+            return;
+        }
+
+        boolean shouldBeRear = (side == player.getMainArm());
+        if (rear != shouldBeRear) {
+            rear = shouldBeRear;
+            atRest = false;
+        }
+
+        boolean isDeployed = state.isDeployed(side);
+        boolean isCharging = isDeployed && state.isCharging(side);
+        boolean otherSlashed = (oppSeq != otherSeq) || ArmHardware.striking(player, opposite);
+
+        if (isDeployed != deployed) {
+            String clipName = clip(isDeployed ? "claws_deploy" : "claws_retract");
+            int dur = clipTicks(clipName, isDeployed ? DEPLOY_TICKS : RETRACT_TICKS);
+            playClip(clipName, hold(clipName), 4, EasingType.EASE_IN_OUT_SINE);
+            transitionTicks = dur;
+            retractTicks = isDeployed ? 0 : dur;
+            yielding = false;
+            atRest = false;
+        } else if (isDeployed && seq != sequence) {
+            if (state.lastHeavy(side)) {
+                String clipName = clip("claws_heavy");
+                playClip(clipName, hold(clipName), 2, EasingType.EASE_OUT_SINE);
+                transitionTicks = clipTicks(clipName, HEAVY_TICKS);
+            } else {
+                int idx = Math.floorMod(seq - 1, SLASHES.length);
+                String clipName = clip(SLASHES[idx]);
+                playClip(clipName, hold(clipName), 2, EasingType.EASE_OUT_SINE);
+                transitionTicks = clipTicks(clipName, SLASH_TICKS[idx]);
+            }
+            yielding = false;
+            atRest = false;
+        } else if (isCharging && !charging) {
+            String clipName = clip("claws_charge");
+            playClip(clipName, hold(clipName), 3, EasingType.EASE_OUT_SINE);
+            transitionTicks = 0;
+            yielding = false;
+            atRest = false;
+        } else if (isCharging) {
+            // Hold coiled predator windup while charging
+            atRest = false;
+        } else if (isDeployed && transitionTicks == 0 && otherSlashed
+                && (!yielding || oppSeq != otherSeq || ArmHardware.strike(player, opposite) != otherStrike)) {
+            String clipName = clip("claws_yield");
+            playClip(clipName, hold(clipName), 2, EasingType.EASE_OUT_SINE);
+            yielding = true;
+            atRest = false;
+        } else if (isDeployed && transitionTicks == 0 && !otherSlashed && !atRest) {
+            String clipName = clip("claws_guard");
+            RawAnimation loop = PlayerRawAnimationBuilder.begin()
+                    .thenLoop(id(clipName))
+                    .build();
+            playClip(clipName, loop, 4, EasingType.EASE_IN_OUT_SINE);
+            yielding = false;
+            atRest = true;
+        }
+
+        // H-key Cyber Claws inspect (automatically active as soon as a "claws_inspect" clip exists!)
+        int nextInspect = ArmInspectClient.pollInspectSeq(
+                player, ArmInspectBroadcastPayload.KIND_CLAWS, lastInspectSeq
+        );
+        if (nextInspect != lastInspectSeq) {
+            lastInspectSeq = nextInspect;
+            String inspectClip = clip("claws_inspect");
+            if (isDeployed && !isCharging && retractTicks == 0 && PlayerAnimResources.hasAnimation(id(inspectClip))) {
+                playClip(inspectClip, hold(inspectClip), 4, EasingType.EASE_IN_OUT_SINE);
+                transitionTicks = clipTicks(inspectClip, 44);
+                yielding = false;
+                atRest = false;
+            }
+        }
+
+        if (!isDeployed && retractTicks == 0) {
+            stop();
+        }
+
+        deployed = isDeployed;
+        charging = isCharging;
+        sequence = seq;
+        otherSeq = oppSeq;
+        otherStrike = ArmHardware.strike(player, opposite);
+    }
+
+    private String clip(String base) {
+        if (side == HumanoidArm.RIGHT) {
+            String rightSpecific = base + "_right";
+            if (PlayerAnimResources.hasAnimation(id(rightSpecific))) {
+                return rightSpecific;
+            }
+        }
+        String rearName = base + "_rear";
+        if (rear && PlayerAnimResources.hasAnimation(id(rearName))) {
+            return rearName;
+        }
+        return base;
+    }
+
+    private void playClip(String clipName, RawAnimation animation, int fadeTicks, EasingType easing) {
+        boolean mirrorFlipped = false;
+        if (mirror != null) {
+            Animation targetAnim = PlayerAnimResources.getAnimation(id(clipName));
+            boolean explicitRightArmOnly = targetAnim != null
+                    && targetAnim.getBone("right_arm") != null
+                    && targetAnim.getBone("left_arm") == null;
+            boolean wantMirror = !explicitRightArmOnly;
+            if (mirror.enabled != wantMirror) {
+                mirror.enabled = wantMirror;
+                mirrorFlipped = true;
+            }
+        }
+        if (isActive() && !mirrorFlipped && fadeTicks > 0) {
+            replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(fadeTicks, easing), animation, false);
+        } else {
+            triggerAnimation(animation);
+        }
+    }
+
+    private static int clipTicks(String clipName, int fallbackTicks) {
+        Animation anim = PlayerAnimResources.getAnimation(id(clipName));
+        if (anim != null && anim.length() > 0.0F) {
+            return Math.max(1, Math.round(anim.length()));
+        }
+        return fallbackTicks;
+    }
+
+    private static RawAnimation hold(String name) {
+        return PlayerRawAnimationBuilder.begin()
+                .thenPlayAndHold(id(name))
+                .build();
+    }
+
+    private static ResourceLocation id(String name) {
+        return ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, name);
+    }
+}

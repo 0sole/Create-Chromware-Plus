@@ -57,6 +57,10 @@ public record NeuralProfileData(
         );
     }
 
+    public NeuralProfileData withHiddenPsycheDelta(double delta) {
+        return withHiddenPsycheCurrent(hiddenPsycheCurrent + delta);
+    }
+
     public double hiddenPsycheRatio() {
         if (hiddenPsycheMax <= 0.0D) {
             return 0.0D;

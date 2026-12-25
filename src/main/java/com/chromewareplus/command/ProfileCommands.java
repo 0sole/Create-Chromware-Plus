@@ -1,7 +1,12 @@
 package com.chromewareplus.command;
 
+import com.chromeware.cyberware.CyberwareItems;
+import com.chromeware.mob.ChromedMobs;
+import com.chromeware.surgery.Sockets;
+import com.chromeware.surgery.Surgery;
 import com.chromewareplus.profile.CapacityTier;
 import com.chromewareplus.profile.HiddenPsycheTier;
+import com.chromewareplus.profile.HiddenTraumaData;
 import com.chromewareplus.profile.NeuralProfileAttachments;
 import com.chromewareplus.profile.NeuralProfileCalculator;
 import com.chromewareplus.profile.NeuralProfileData;
@@ -18,11 +23,19 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Vindicator;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
+import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -55,6 +68,9 @@ public final class ProfileCommands {
                         )
                         .then(Commands.literal("spark")
                                 .requires(src -> src.hasPermission(2))
+                                .then(Commands.literal("list")
+                                        .executes(ProfileCommands::listSparks)
+                                )
                                 .then(Commands.literal("trigger")
                                         .then(Commands.argument("target", EntityArgument.player())
                                                 .then(Commands.argument("event", StringArgumentType.word())
@@ -74,7 +90,88 @@ public final class ProfileCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("test")
+                                .requires(src -> src.hasPermission(2))
+                                .then(Commands.literal("spawn_psycho")
+                                        .executes(ProfileCommands::spawnCyberpsycho)
+                                )
+                                .then(Commands.literal("make_psycho")
+                                        .executes(ProfileCommands::makeNearestPsycho)
+                                )
+                        )
         );
+    }
+
+    private static int spawnCyberpsycho(CommandContext<CommandSourceStack> ctx) {
+        if (!(ctx.getSource().getEntity() instanceof ServerPlayer player)) {
+            ctx.getSource().sendFailure(Component.translatable("command.chromeware_plus.error.player_required"));
+            return 0;
+        }
+        ServerLevel level = player.serverLevel();
+        Vindicator mob = EntityType.VINDICATOR.create(level);
+        if (mob == null) {
+            return 0;
+        }
+        Vec3 look = player.getLookAngle();
+        Vec3 spawnPos = player.position().add(look.x * 5.0D, 0.0D, look.z * 5.0D);
+        mob.moveTo(spawnPos.x, player.getY(), spawnPos.z, player.getYRot() + 180.0F, 0.0F);
+        level.addFreshEntity(mob);
+
+        // Install genuine Create: Chromeware Sandevistan + Mantis Blades + Cyberpsycho flag
+        ItemStack sandy = CyberwareItems.SANDEVISTAN.toStack();
+        for (Surgery.Removal slot : Sockets.fitting(sandy)) {
+            Sockets.install(mob, sandy.copy(), slot);
+            break;
+        }
+        ItemStack mantis = CyberwareItems.MANTIS_BLADES.toStack();
+        for (Surgery.Removal slot : Sockets.fitting(mantis)) {
+            Sockets.install(mob, mantis.copy(), slot);
+        }
+        mob.setData(ChromedMobs.CYBERPSYCHO, true);
+        ChromedMobs.refit(mob);
+        mob.setCustomName(Component.literal("Cyberpsycho"));
+
+        ctx.getSource().sendSuccess(
+                () -> Component.literal("§c[Chromeware Plus]§r Spawned Cyberpsycho Vindicator (Sandevistan + Mantis Blades)."),
+                true
+        );
+        return 1;
+    }
+
+    private static int makeNearestPsycho(CommandContext<CommandSourceStack> ctx) {
+        if (!(ctx.getSource().getEntity() instanceof ServerPlayer player)) {
+            ctx.getSource().sendFailure(Component.translatable("command.chromeware_plus.error.player_required"));
+            return 0;
+        }
+        List<Mob> mobs = player.serverLevel().getEntitiesOfClass(
+                Mob.class, player.getBoundingBox().inflate(12.0D), Mob::isAlive
+        );
+        Mob nearest = mobs.stream().min(Comparator.comparingDouble(m -> m.distanceToSqr(player))).orElse(null);
+        if (nearest == null) {
+            ctx.getSource().sendFailure(Component.literal("No living mob found within 12 blocks."));
+            return 0;
+        }
+        nearest.setData(ChromedMobs.CYBERPSYCHO, true);
+        ChromedMobs.refit(nearest);
+        ctx.getSource().sendSuccess(
+                () -> Component.literal("§c[Chromeware Plus]§r Converted " + nearest.getDisplayName().getString() + " into a permanent Cyberpsycho!"),
+                true
+        );
+        return 1;
+    }
+
+    private static int listSparks(CommandContext<CommandSourceStack> ctx) {
+        StringBuilder sb = new StringBuilder();
+        SparkEventType[] all = SparkEventType.values();
+        for (int i = 0; i < all.length; i++) {
+            if (i > 0) sb.append(", ");
+            sb.append(all[i].serializedName());
+        }
+        ctx.getSource().sendSuccess(
+                () -> Component.literal("§b[Chromeware Plus]§r Spark Events (" + all.length + "): §7" + sb),
+                false
+        );
+        return all.length;
     }
 
     private static int triggerSpark(CommandContext<CommandSourceStack> ctx, ServerPlayer target, String eventName) {
@@ -131,6 +228,9 @@ public final class ProfileCommands {
             String curFormatted = String.format(Locale.ROOT, "%.1f", data.hiddenPsycheCurrent());
             String maxFormatted = String.format(Locale.ROOT, "%.1f", data.hiddenPsycheMax());
             String hidDrainFormatted = String.format(Locale.ROOT, "%.2fx", data.hiddenPsycheDrainMultiplier());
+            HiddenTraumaData trauma = target.getData(NeuralProfileAttachments.HIDDEN_TRAUMA);
+            String latentFormatted = String.format(Locale.ROOT, "%.1f", trauma.latentTrauma());
+            String depStatus = trauma.medicationDependent() ? "DEPENDENT" : "OK";
 
             ctx.getSource().sendSuccess(() -> Component.translatable(
                     "command.chromeware_plus.profile.hidden_info",
@@ -138,7 +238,8 @@ public final class ProfileCommands {
                     curFormatted,
                     maxFormatted,
                     hidDrainFormatted
-            ).withStyle(ChatFormatting.GRAY), false);
+            ).append(Component.literal(" | Latent: " + latentFormatted + " | Meds: " + depStatus))
+                    .withStyle(ChatFormatting.GRAY), false);
         }
         return 1;
     }

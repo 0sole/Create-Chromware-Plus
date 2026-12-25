@@ -1,0 +1,23 @@
+{
+  "parent": "chromeware_plus:root",
+  "display": {
+    "icon": {
+      "id": "chromeware_plus:cyber_claws"
+    },
+    "title": {
+      "translate": "advancement.chromeware_plus.built_to_bleed.title"
+    },
+    "description": {
+      "translate": "advancement.chromeware_plus.built_to_bleed.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "claws_deployed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+    "parent":  "chromeware_plus:over_the_edge",
+    "display":  {
+                    "icon":  {
+                                 "id":  "chromeware:standard_grade_immunosuppressant"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.chromeware_plus.one_more_dose.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.chromeware_plus.one_more_dose.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "five_doses":  {
+                                        "trigger":  "minecraft:impossible"
+                                    }
+                 }
+}

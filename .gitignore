@@ -25,3 +25,9 @@ crash-reports/
 .inspect/
 local-test-mods.gradle
 *.log
+
+# Python & Blender auto-backups
+__pycache__/
+*.pyc
+*.blend1
+*.blend2

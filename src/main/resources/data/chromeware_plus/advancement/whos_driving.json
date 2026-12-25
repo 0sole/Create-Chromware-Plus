@@ -1,0 +1,23 @@
+{
+  "parent": "chromeware_plus:phantom_mind",
+  "display": {
+    "icon": {
+      "id": "chromeware:sandevistan"
+    },
+    "title": {
+      "translate": "advancement.chromeware_plus.whos_driving.title"
+    },
+    "description": {
+      "translate": "advancement.chromeware_plus.whos_driving.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "involuntary_reflex": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

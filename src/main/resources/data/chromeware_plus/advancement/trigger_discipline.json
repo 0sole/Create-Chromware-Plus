@@ -1,0 +1,23 @@
+{
+  "parent": "chromeware_plus:over_the_edge",
+  "display": {
+    "icon": {
+      "id": "minecraft:poppy"
+    },
+    "title": {
+      "translate": "advancement.chromeware_plus.trigger_discipline.title"
+    },
+    "description": {
+      "translate": "advancement.chromeware_plus.trigger_discipline.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "resisted_betrayal": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

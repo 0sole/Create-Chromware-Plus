@@ -1,6 +1,7 @@
 package com.chromewareplus.mixin;
 
 import com.chromeware.cyberware.ArmControls;
+import com.chromeware.cyberware.DisabledNotice;
 import com.chromewareplus.cyberware.CyberClawsImplant;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Integrates Cyber Claws directly into Create: Chromeware's R-key deploy/retract
- * and arm-button attack pipeline.
+ * and arm-button tap/hold/release/cancel combat pipeline.
  */
 @Mixin(value = ArmControls.class, remap = false)
 public final class ArmControlsMixin {
@@ -59,9 +60,32 @@ public final class ArmControlsMixin {
 
     @Inject(method = "act", at = @At("HEAD"), cancellable = true)
     private static void chromewarePlus$actSlash(Player player, HumanoidArm arm, CallbackInfo ci) {
-        if (!player.level().isClientSide() && CyberClawsImplant.deployed(player, arm)) {
+        if (!player.level().isClientSide() && !DisabledNotice.blocked(player, arm) && CyberClawsImplant.deployed(player, arm)) {
             CyberClawsImplant.slash(player, arm);
             ci.cancel();
+        }
+    }
+
+    @Inject(method = "charge", at = @At("HEAD"), cancellable = true)
+    private static void chromewarePlus$chargeClaws(Player player, HumanoidArm arm, CallbackInfo ci) {
+        if (!player.level().isClientSide() && !DisabledNotice.blocked(player, arm) && CyberClawsImplant.deployed(player, arm)) {
+            CyberClawsImplant.startCharge(player, arm);
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "release", at = @At("HEAD"), cancellable = true)
+    private static void chromewarePlus$releaseClaws(Player player, HumanoidArm arm, CallbackInfo ci) {
+        if (!player.level().isClientSide() && !DisabledNotice.blocked(player, arm) && CyberClawsImplant.deployed(player, arm)) {
+            CyberClawsImplant.releaseCharge(player, arm);
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "cancel", at = @At("TAIL"))
+    private static void chromewarePlus$cancelClaws(Player player, HumanoidArm arm, CallbackInfo ci) {
+        if (!player.level().isClientSide()) {
+            CyberClawsImplant.cancelCharge(player, arm);
         }
     }
 }

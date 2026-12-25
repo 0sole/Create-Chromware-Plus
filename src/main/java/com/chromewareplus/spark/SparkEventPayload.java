@@ -9,12 +9,14 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Lightweight server->client packet sent ONLY to the affected player.
+ * Carries entity IDs (never chat text) so the client stages genuine 3D illusions and sensory shifts.
  */
 public record SparkEventPayload(
         int eventId,
         int durationTicks,
         int auxSlot,
-        String subjectName
+        int subjectEntityId,
+        int aimTargetEntityId
 ) implements CustomPacketPayload {
 
     public static final Type<SparkEventPayload> TYPE =
@@ -24,7 +26,8 @@ public record SparkEventPayload(
             ByteBufCodecs.VAR_INT, SparkEventPayload::eventId,
             ByteBufCodecs.VAR_INT, SparkEventPayload::durationTicks,
             ByteBufCodecs.VAR_INT, SparkEventPayload::auxSlot,
-            ByteBufCodecs.STRING_UTF8, SparkEventPayload::subjectName,
+            ByteBufCodecs.VAR_INT, SparkEventPayload::subjectEntityId,
+            ByteBufCodecs.VAR_INT, SparkEventPayload::aimTargetEntityId,
             SparkEventPayload::new
     );
 

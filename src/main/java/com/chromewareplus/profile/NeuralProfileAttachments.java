@@ -25,6 +25,17 @@ public final class NeuralProfileAttachments {
     );
 
     /**
+     * Server-side delayed mental trauma & medication dependency pool (never synced to clients).
+     */
+    public static final Supplier<AttachmentType<HiddenTraumaData>> HIDDEN_TRAUMA = ATTACHMENTS.register(
+            "hidden_trauma",
+            () -> AttachmentType.builder(() -> HiddenTraumaData.EMPTY)
+                    .serialize(HiddenTraumaData.CODEC)
+                    .copyOnDeath()
+                    .build()
+    );
+
+    /**
      * Deployed & cooldown state for Cyber Claws arm implants (synced to clients).
      */
     public static final Supplier<AttachmentType<CyberClawsState>> CLAWS_STATE = ATTACHMENTS.register(

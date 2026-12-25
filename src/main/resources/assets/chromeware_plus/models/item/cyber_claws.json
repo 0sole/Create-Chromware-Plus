@@ -1,6 +1,55 @@
 {
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "chromeware_plus:item/cyber_claws"
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "minecraft:builtin/entity",
+    "textures": {
+      "particle": "chromeware_plus:item/cyber_claws"
+    },
+    "display": {
+      "gui": {
+        "rotation": [20, 145, 0],
+        "translation": [0.3, -2.5, -0.7],
+        "scale": [2.0, 2.0, 2.0]
+      },
+      "ground": {
+        "rotation": [22, 0, -28],
+        "translation": [0, 3.6, 0],
+        "scale": [0.72, 0.72, 0.72]
+      },
+      "fixed": {
+        "rotation": [0, 180, 32],
+        "translation": [0, 0, 0],
+        "scale": [0.85, 0.85, 0.85]
+      },
+      "firstperson_righthand": {
+        "rotation": [0, -30, 0],
+        "translation": [0, 1.0, 0],
+        "scale": [0.58, 0.58, 0.58]
+      },
+      "firstperson_lefthand": {
+        "rotation": [0, 30, 0],
+        "translation": [0, 1.0, 0],
+        "scale": [0.58, 0.58, 0.58]
+      },
+      "thirdperson_righthand": {
+        "rotation": [15, -35, 0],
+        "translation": [0, 1.5, 0.5],
+        "scale": [0.52, 0.52, 0.52]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [15, 35, 0],
+        "translation": [0, 1.5, 0.5],
+        "scale": [0.52, 0.52, 0.52]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "chromeware_plus:item/cyber_claws"
+      }
+    }
   }
 }

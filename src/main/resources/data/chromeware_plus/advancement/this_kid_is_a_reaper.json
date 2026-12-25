@@ -1,0 +1,23 @@
+{
+  "parent": "chromeware_plus:i_am_speed",
+  "display": {
+    "icon": {
+      "id": "chromeware:mantis_blades"
+    },
+    "title": {
+      "translate": "advancement.chromeware_plus.this_kid_is_a_reaper.title"
+    },
+    "description": {
+      "translate": "advancement.chromeware_plus.this_kid_is_a_reaper.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "mantis_sandy_ten_kills": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
