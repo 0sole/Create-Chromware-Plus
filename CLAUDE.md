@@ -8,10 +8,11 @@ This file is the single source of truth for every AI agent working on **Create: 
 - **Language:** Always communicate with the user in concise, natural **Turkish (`tr_tr`)** unless asked otherwise.
 - **Core Quality Rule ("Sırıtmama Kuralı" — Native Feel):** The user's #1 priority is that every model, texture, icon, tooltip, sound, animation, and mechanic feels **100% native to `Create: Chromeware 1.5.5`** — never bolted-on, never "AI-slop", never parallel hacks.
 - **Never Overwrite User-Authored Animations/Models Blindly:** Inspect existing clips in `player_animations/*.json` and `.blend` files in `animations/` & `tools/blender/` first. When adding new clips, preserve existing user-authored clips untouched.
+- **Nothing of Create: Chromeware in the Repo:** It is closed source (All Rights Reserved). Never commit its code, clips, meshes, textures, colour tables or renders of its models. `.blend` files, `tools/claw_animator.html`, the two lineup renders, `chromeware-api-map.md`, `chromeware-155-verified-palettes.md` and `indirilen-skiller/` are local only (gitignored). `client/BaseMotions` reads base motions from the installed mod.
 - **Scope Discipline:** Do **NOT** modify base `Create: Chromeware` crafting recipes (explicitly cancelled by user). Do **NOT** implement `v1.1+` deferred backlog features until asked.
 - **Workspace Skills (Read When Relevant):**
   - `.agents/skills/mc-neoforge-chromeware-dev/SKILL.md` — NeoForge 1.21.1 + Chromeware 1.5.5 hooks, mixins, recipes, crash debugging.
-  - `.agents/skills/mc-anti-slop-modeling/SKILL.md` + `references/chromeware-155-verified-palettes.md` — **Mandatory** before designing/editing any 3D model, texture, or 16×16 item icon (10–20 discrete verified palette colors, zero procedural gradients/noise, 1:1 texel density).
+  - `.agents/skills/mc-anti-slop-modeling/SKILL.md` + `references/chromeware-155-verified-palettes.md` (local only) — **Mandatory** before designing/editing any 3D model, texture, or 16×16 item icon (10–20 discrete verified palette colors, zero procedural gradients/noise, 1:1 texel density).
   - `.agents/skills/mc-chromeware-modeling-art/SKILL.md` — Format-2 arm meshes, Blockbench/CyberwareRig, UV maps, `ImplantTint`.
   - `.agents/skills/mc-chromeware-animation/SKILL.md` — `player_animations` clips, `pose_*` `BodyMotion` bones, `claws_morph`, inspect timing.
 
@@ -126,15 +127,15 @@ The user explicitly set **Animations as #1 Priority** (most visible in-game) bef
 ### Existing Animation Files in This Mod (`src/main/resources/assets/chromeware_plus/player_animations/`)
 | File | Clips | Mixin / Controller | 1st-Person State | 3rd-Person State & Known Gaps |
 |---|---|---|---|---|
-| `gorilla_arms.json` | **38 clips** (ALL base Chromeware Gorilla clips: `deploy`, `retract`, `guard`, `jab`, `hook`, `uppercut`, `yield`, `charge`, `charged`, `smash`, `barrage_*`, `block*`, `grab`, `grip`, `throw` + `_rear`) | `GorillaAnimationMixin.redirectGorillaClips` redirects all 38 base lookups to `chromeware_plus:*` | Fully custom (`gorilla_camera`) | Preserves base `pose_*` `BodyMotion` bones. **Needs normal punch rework (`jab`/`hook`/`uppercut`/`yield`)!** |
-| `arm_inspect.json` | `gorilla_inspect`, `gorilla_inspect_right` (`1.733s`), `mantis_inspect_left`, `mantis_inspect_right` (`5.317s`, 28 bones) | `GorillaAnimationMixin`, `MantisAnimationMixin`, `ArmFirstPersonMixin` | Custom & polished | **Gap:** `left_arm` (Gorilla inspect) and `left_arm`/`right_arm` (Mantis inspect) are frozen on 1 static pose in 3rd person (Mantis's 26 blade bones DO animate). |
+| `gorilla_arms.json` | **38 clips** (ALL base Chromeware Gorilla clips: `deploy`, `retract`, `guard`, `jab`, `hook`, `uppercut`, `yield`, `charge`, `charged`, `smash`, `barrage_*`, `block*`, `grab`, `grip`, `throw` + `_rear`) | `GorillaAnimationMixin.redirectGorillaClips` redirects all 38 base lookups to `chromeware_plus:*` | Fully custom (`gorilla_camera`) | The base `pose_*` `BodyMotion` bones are not in the file; `client/BaseMotions` adds them from the installed Chromeware at load time. **Needs normal punch rework (`jab`/`hook`/`uppercut`/`yield`)!** |
+| `arm_inspect.json` | `gorilla_inspect`, `gorilla_inspect_right` (`1.733s`), `mantis_inspect_left`, `mantis_inspect_right` (`5.317s`, 28 bones) | `GorillaAnimationMixin`, `MantisAnimationMixin`, `ArmFirstPersonMixin` | Custom & polished | **Gap:** `left_arm` (Gorilla inspect) and `left_arm`/`right_arm` (Mantis inspect) are frozen on 1 static pose in 3rd person (Mantis's blade bones DO animate: the file holds only our open/close curve `mantis_open`, `BaseMotions` turns it into blade motion). |
 | `cyber_claws.json` | **20 clips:** `guard`, `deploy`, `retract`, `slash_1/2/3`, `charge`, `heavy`, `yield` (+ `_rear`) + `claws_inspect` / `claws_inspect_right` (`2.80s`, `claws_morph`) | `CyberClawsAnimation`, `ArmFirstPersonMixin` | Custom (`claws_camera` + `claws_morph`); **needs V8 review/tuning** | All 20 clips have `pose_*` (`BodyMotion`) bones, fed in by `GorillaAnimationMixin` (`playing` → `CyberClawsAnimation.playing`). Tune the values after an in-game look. |
 | *(Monowire)* | **None yet** (base Chromeware `monowire.json` untouched: 16 clips using `right_arm`, `left_arm`, `wire_view`, `offhand_view`, `monowire_gate`, `pose_*`) | *(Needs `MonowireAnimationMixin` + `MonowireClientMixin`)* | Base mod | **Needs inspect (`monowire_inspect`) + procedural glowing Heart (`♡`) wire curve!** |
 
-### User's Authoring Tools in Repo
-- `animations/` — User's working Blender files (`gorilla_arms_idle.blend`, `gorilla_arms_R_use.blend`, `gorilla_arms_normal_punch_R_L_1.blend`, `gorilla_arms_inspect.blend`, `mantis_blades_inspect_1.blend`).
-- `tools/blender/` — Studio rigs (`gorilla_arms_studio.blend`, `mantis_blades_studio.blend`, `cyber_claws_studio.blend`, `chromeware_animator_addon.py`, `open_*.bat`). *(No `monowire_studio.blend` yet — can be generated if user wants to author Monowire inspect in Blender.)*
-- `tools/claw_animator.html` — Offline interactive 3D keyframe studio for Cyber Claws.
+### User's Authoring Tools
+- `animations/` — User's working Blender files, local only (`gorilla_arms_idle.blend`, `gorilla_arms_R_use.blend`, `gorilla_arms_normal_punch_R_L_1.blend`, `gorilla_arms_inspect.blend`, `mantis_blades_inspect_1.blend`).
+- `tools/blender/` — Studio rigs; the `.blend` files are local only (`gorilla_arms_studio.blend`, `mantis_blades_studio.blend`, `cyber_claws_studio.blend`, `chromeware_animator_addon.py`, `open_*.bat`). *(No `monowire_studio.blend` yet — can be generated if user wants to author Monowire inspect in Blender.)*
+- `tools/claw_animator.html` (local only) — Offline interactive 3D keyframe studio for Cyber Claws.
 
 ---
 
@@ -145,7 +146,7 @@ The user explicitly set **Animations as #1 Priority** (most visible in-game) bef
    - **Done:** `pose_*` body motion on all 20 `cyber_claws.json` clips; the hook is `GorillaAnimationMixin#playing` → `CyberClawsAnimation.playing`.
    - Tune 1st-person Cyber Claws clips alongside user feedback on the new V8 model.
 2. **Gorilla Arms Normal Punch Rework:**
-   - Overhaul `gorilla_jab`, `gorilla_hook`, `gorilla_uppercut` (+ `_rear`, optionally `gorilla_yield`) in `gorilla_arms.json` (preserving 3rd-person `pose_*` bones) with user's revised `.blend` punches.
+   - Overhaul `gorilla_jab`, `gorilla_hook`, `gorilla_uppercut` (+ `_rear`, optionally `gorilla_yield`) in `gorilla_arms.json` (3rd-person `pose_*` bones come from the installed Chromeware through `BaseMotions`) with user's revised `.blend` punches.
    - Optional polish: add 3rd-person `left_arm`/`right_arm` movement to `gorilla_inspect` and `mantis_inspect_*` so arms aren't frozen in 3rd-person MP.
 3. **Monowire (Nano Kablo) Inspect Animation — Glowing Heart (`♡`):**
    - Verified in `chromeware-1.5.5.jar`: `MonowireClient.snapshot(...)` / `MonowireClient.currentWires(...)` feeds a procedural `Vec3[]` curve to `MonowireCableRenderer.curve(...)` (with `MonowireCableRenderer.color(entity)` respecting user's `Customize` tint!).

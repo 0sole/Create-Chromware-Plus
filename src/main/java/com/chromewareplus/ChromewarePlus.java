@@ -25,6 +25,8 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
+// Selam breen, normalde AI kullanmak istemezdim ama eh, fazla tembelim, naparsın. -sole
+// (Hi breen, I normally wouldn't have used AI, but eh, I'm too lazy, what can you do. -sole)
 @Mod(ChromewarePlus.MOD_ID)
 public final class ChromewarePlus {
     public static final String MOD_ID = "chromeware_plus";

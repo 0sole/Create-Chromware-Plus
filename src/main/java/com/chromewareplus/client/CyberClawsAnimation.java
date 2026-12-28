@@ -1,8 +1,6 @@
 package com.chromewareplus.client;
 
 import com.chromeware.client.cyberware.BodyMotion;
-import com.chromeware.client.cyberware.CyberwareRig;
-import com.chromeware.client.monowire.MonowireFirstPerson;
 import com.chromeware.client.sandevistan.FrozenPlayerAnimation;
 import com.chromeware.client.sandevistan.PaceClient;
 import com.chromeware.cyberware.ArmHardware;
@@ -32,7 +30,6 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
-import org.joml.Vector3f;
 
 /**
  * PlayerAnimationLib controller for Cyber Claws (modeled on Create: Chromeware's {@code GorillaAnimation}).
@@ -71,20 +68,24 @@ public abstract class CyberClawsAnimation extends PlayerAnimationController {
     private CyberClawsAnimation(AbstractClientPlayer player, HumanoidArm side) {
         super(player, (controller, state, setter) -> PlayState.CONTINUE);
         this.side = side;
-        setFirstPersonMode(FirstPersonMode.THIRD_PERSON_MODEL);
-        setFirstPersonFollowsCamera(false);
-        setFirstPersonConfiguration(new FirstPersonConfiguration()
-                .setShowLeftArm(true)
-                .setShowRightArm(true)
-                .setShowLeftItem(false)
-                .setShowRightItem(false));
-        if (side == HumanoidArm.RIGHT) {
-            this.mirror = new MirrorModifier();
-            this.mirror.enabled = true;
-            addModifierLast(this.mirror);
-        } else {
-            this.mirror = null;
+        // The clips are made for the left arm; playClip switches this off for clips made for the right one
+        this.mirror = side == HumanoidArm.RIGHT ? new MirrorModifier() : null;
+        if (mirror != null) {
+            mirror.enabled = true;
+            addModifierLast(mirror);
         }
+        showBareArmsInFirstPerson();
+    }
+
+    private void showBareArmsInFirstPerson() {
+        FirstPersonConfiguration arms = new FirstPersonConfiguration();
+        arms.setShowLeftItem(false);
+        arms.setShowRightItem(false);
+        arms.setShowLeftArm(true);
+        arms.setShowRightArm(true);
+        setFirstPersonConfiguration(arms);
+        setFirstPersonFollowsCamera(false);
+        setFirstPersonMode(FirstPersonMode.THIRD_PERSON_MODEL);
     }
 
     @Override
@@ -147,19 +148,9 @@ public abstract class CyberClawsAnimation extends PlayerAnimationController {
     }
 
     public static void cameraArm(AbstractClientPlayer player, HumanoidArm arm, ModelPart armPart) {
-        CyberClawsAnimation ctrl = controller(player, arm);
-        if (ctrl == null || !ctrl.isActive()) {
-            return;
+        if (rendering(player, arm)) {
+            ArmCamera.place(controller(player, arm), "claws_camera", armPart);
         }
-        // Use get3DTransform (NOT get3DTransformRaw) so 1st-person camera position & wrist rotation
-        // smoothly pass through AbstractFadeModifier AND MirrorModifier instead of hard-snapping on clip changes!
-        PlayerAnimBone bone = ctrl.get3DTransform(new PlayerAnimBone("claws_camera"));
-        CyberwareRig.Transform transform = new CyberwareRig.Transform(
-                new Vector3f(bone.positionX / 16.0F, -bone.positionY / 16.0F, bone.positionZ / 16.0F),
-                new Vector3f(bone.rotX, bone.rotY, bone.rotZ),
-                new Vector3f(1.0F)
-        );
-        MonowireFirstPerson.cameraArm(armPart, transform);
     }
 
     /**

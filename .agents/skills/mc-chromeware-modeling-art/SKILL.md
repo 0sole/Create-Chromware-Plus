@@ -12,7 +12,7 @@ description: >-
 
 Use this skill whenever creating, fixing, or critiquing **3D cyberware models**, **entity/item textures**, **UV maps**, **Blockbench exports**, or **PlayerAnimationLib animations** so they look 100% native to Minecraft, Create, and Create: Chromeware 1.5.5.
 
-For exact player-skin UV tables (Steve/Alex, left/right, skin/sleeve), read [chromeware-palette-and-uvs.md](./references/chromeware-palette-and-uvs.md). For colors, use only [chromeware-155-verified-palettes.md](../mc-anti-slop-modeling/references/chromeware-155-verified-palettes.md).
+For exact player-skin UV tables (Steve/Alex, left/right, skin/sleeve), read [chromeware-palette-and-uvs.md](./references/chromeware-palette-and-uvs.md). For colors, use only [chromeware-155-verified-palettes.md](../mc-anti-slop-modeling/references/chromeware-155-verified-palettes.md) (local only; if it is missing, sample the installed mod).
 
 ## 1. The 5 Golden Rules (Why Addon Models Stick Out & How to Prevent It)
 

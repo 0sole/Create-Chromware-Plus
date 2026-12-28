@@ -1863,7 +1863,7 @@ def import_clip_into_rig(context, spec):
             if cand in bones:
                 cam_bone = bones[cand]
                 break
-        morph_bone = bones.get("claws_morph", {})
+        morph_bone = bones.get("claws_morph") or bones.get("mantis_open", {})
         return (
             read_bone_track(arm_bone, "rotation"),
             read_bone_track(cam_bone, "rotation"),
@@ -1925,7 +1925,6 @@ def sample_rig_to_tracks(scene, rig, is_left, mirror_into_left_convention, rear_
     rest_head = rig.pose.bones[f"FP_Arm_{side}"].bone.head_local.copy()
 
     arm_rot_map, cam_rot_map, cam_pos_map, morph_pos_map, mantis_tracks = {}, {}, {}, {}, {}
-    deploy_data = load_mantis_deploy_data(root) if include_mantis else None
     mantis_prefix = "mantis_left_" if is_left else "mantis_right_"
 
     prev_arm_deg = None
@@ -1973,29 +1972,11 @@ def sample_rig_to_tracks(scene, rig, is_left, mirror_into_left_convention, rear_
         if include_morph:
             morph_pos_map[t_key] = {"vector": [0.0, r3(morph * 16.0), 0.0]}
 
-        if include_mantis and deploy_data:
-            side_tracks = deploy_data["tracks"].get(side, {})
-            for suffix, tr in side_tracks.items():
-                full_name = mantis_prefix + suffix
-                if full_name not in mantis_tracks:
-                    mantis_tracks[full_name] = {}
-                p_px, r_deg = sample_mantis_bone_mc(deploy_data, suffix, morph, is_left)
-                if tr["rot"]:
-                    mantis_tracks[full_name].setdefault("rotation", {})[t_key] = {
-                        "vector": [r3(r_deg[0]), r3(r_deg[1]), r3(r_deg[2])]
-                    }
-                if tr["pos"]:
-                    mantis_tracks[full_name].setdefault("position", {})[t_key] = {
-                        "vector": [r3(p_px[0]), r3(p_px[1]), r3(p_px[2])]
-                    }
-            tip_pos, _ = sample_mantis_bone_mc(deploy_data, "tip", morph, is_left)
-            ratio = abs(tip_pos[1]) / 2.65 if abs(tip_pos[1]) > 1e-4 else 0.0
-            long_y = r3(MANTIS_LONG_BASE_Y * min(1.0, ratio))
-            for lb in MANTIS_LONG_BONES:
-                full_name = mantis_prefix + lb
-                mantis_tracks.setdefault(full_name, {}).setdefault("position", {})[t_key] = {
-                    "vector": [0.0, long_y, 0.0]
-                }
+        if include_mantis:
+            # Only our open/close curve: the mod takes the blade motion itself from the installed Chromeware (BaseMotions.java)
+            mantis_tracks.setdefault("mantis_open", {}).setdefault("position", {})[t_key] = {
+                "vector": [0.0, round(morph * 16.0, 4), 0.0]
+            }
 
     scene.frame_set(saved_frame)
     return length_sec, arm_rot_map, cam_rot_map, cam_pos_map, morph_pos_map, mantis_tracks
@@ -2052,9 +2033,6 @@ def export_animation_to_mod(context):
                 view_bone_key: {"rotation": cr, "position": cp},
             }
             bones.update(m_tracks)
-            mp = "mantis_left_" if is_left else "mantis_right_"
-            for empty_b in ("frame", "forearm", "hand", "plate_guide_mount", "plate_guide_head"):
-                bones.setdefault(mp + empty_b, {})
             out_name = base + suffix
             doc["animations"][out_name] = {"loop": loop, "animation_length": r3(ln), "bones": bones}
             written_names.append(out_name)

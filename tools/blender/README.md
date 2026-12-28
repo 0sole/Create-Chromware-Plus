@@ -2,6 +2,8 @@
 
 Bu klasör, **Siber Pençe (Cyber Claws)**, **Gorilla Arms** ve **Mantis Blades** animasyonlarını doğrudan **Blender 3.6 LTS** (veya 4.x/5.x) içinde **tam teşekküllü `Animation` sekmesi + çift ekran (1P | 3P) + fiziksel 3D mekanizma kemikleri + akıcı 60 FPS Bezier eğrileri** ile yapıp tek tıkla moda (`player_animations/*.json`) aktarman için hazırlandı.
 
+> **Not:** `.blend` dosyaları orijinal modun modellerini içerdiği için depoda yoktur, yalnızca geliştiricide durur. `build_blend.py` bunları kurulu Chromeware jar'ından yeniden oluşturur. Mantis dışa aktarımı yalnızca bizim açılma eğrimizi (`mantis_open`) yazar.
+
 ---
 
 ## 3 Ayrı Hazır Stüdyo & Başlatıcılar

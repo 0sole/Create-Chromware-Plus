@@ -86,6 +86,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *       heals Hidden Psyche and clears dependency.</li>
  * </ul>
  */
+// Gizli akıl sağlığı adı üstünde gizli. Sayıları görmek yerine hissetmek daha güzel. -sole
+// (Hidden sanity is hidden for a reason. It's better felt than read. -sole)
 public final class HiddenSanityManager {
     private static final int ENV_CHECK_INTERVAL = 40;        // 2s
     private static final int SETTLE_CHECK_INTERVAL = 200;    // 10s slow settlement wave

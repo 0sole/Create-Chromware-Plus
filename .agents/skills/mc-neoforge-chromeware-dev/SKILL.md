@@ -29,7 +29,7 @@ Use this skill for all code, mixin, recipe, and debugging work on **Create: Chro
   $z = [System.IO.Compression.ZipFile]::OpenRead("$PWD\.inspect\chromeware-1.5.5.jar")
   $e = $z.GetEntry("assets/chromeware/lang/en_us.json")
   ```
-- For the verified Create: Chromeware 1.5.5 class & method map, read [chromeware-api-map.md](./references/chromeware-api-map.md).
+- For the verified Create: Chromeware 1.5.5 class & method map, read [chromeware-api-map.md](./references/chromeware-api-map.md) (local only, not in the repo; if it is missing, use `javap` on the jar).
 
 ## 2. Mixin Rules for Create: Chromeware Addons
 

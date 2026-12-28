@@ -1,9 +1,8 @@
 package com.chromewareplus.mixin.client;
 
-import com.chromeware.client.cyberware.CyberwareRig;
 import com.chromeware.client.cyberware.GorillaAnimation;
-import com.chromeware.client.monowire.MonowireFirstPerson;
 import com.chromewareplus.ChromewarePlus;
+import com.chromewareplus.client.ArmCamera;
 import com.chromewareplus.client.ArmInspectClient;
 import com.chromewareplus.client.CyberClawsAnimation;
 import com.chromewareplus.network.ArmInspectBroadcastPayload;
@@ -13,14 +12,12 @@ import com.zigythebird.playeranim.animation.PlayerRawAnimationBuilder;
 import com.zigythebird.playeranimcore.animation.RawAnimation;
 import com.zigythebird.playeranimcore.animation.layered.IAnimation;
 import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
-import com.zigythebird.playeranimcore.bones.PlayerAnimBone;
 import com.zigythebird.playeranimcore.easing.EasingType;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.HumanoidArm;
-import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -131,13 +128,7 @@ public abstract class GorillaAnimationMixin extends PlayerAnimationController {
             ci.cancel();
             return;
         }
-        PlayerAnimBone bone = ctrl.get3DTransform(new PlayerAnimBone("gorilla_camera"));
-        CyberwareRig.Transform transform = new CyberwareRig.Transform(
-                new Vector3f(bone.positionX / 16.0F, -bone.positionY / 16.0F, bone.positionZ / 16.0F),
-                new Vector3f(bone.rotX, bone.rotY, bone.rotZ),
-                new Vector3f(1.0F)
-        );
-        MonowireFirstPerson.cameraArm(armPart, transform);
+        ArmCamera.place((PlayerAnimationController) (Object) ctrl, "gorilla_camera", armPart);
         ci.cancel();
     }
 

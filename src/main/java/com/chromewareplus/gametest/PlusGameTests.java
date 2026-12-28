@@ -9,6 +9,7 @@ import com.chromeware.cyberware.PlayerData;
 import com.chromeware.humanity.Humanity;
 import com.chromeware.surgery.Sockets;
 import com.chromewareplus.ChromewarePlus;
+import com.chromewareplus.client.BaseMotions;
 import com.chromewareplus.combat.ArmorShred;
 import com.chromewareplus.combat.CombatEvents;
 import com.chromewareplus.combat.ScannerSight;
@@ -21,6 +22,8 @@ import com.chromewareplus.profile.NeuralProfileAttachments;
 import com.chromewareplus.profile.NeuralProfileCalculator;
 import com.chromewareplus.profile.NeuralProfileData;
 import com.chromewareplus.profile.NeuralProfileEvents;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -46,6 +49,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -562,6 +569,48 @@ public final class PlusGameTests {
                 "Expected capacity " + expected + " but was " + CyberwareStats.get(claws).capacity());
         helper.assertTrue(!AugmentItem.fit(claws, ModItems.CLAWS_BLOODLUST.toStack()), "A third augment must not fit");
         helper.succeed();
+    }
+
+    /** Create: Chromeware's motions must come from the installed mod, never from our own files. */
+    @GameTest(template = EMPTY)
+    public static void clipsTakeBaseMotionsFromChromeware(GameTestHelper helper) throws IOException {
+        JsonObject gorilla = clips(ChromewarePlus.MOD_ID, "gorilla_arms");
+        for (String clip : gorilla.getAsJsonObject("animations").keySet()) {
+            helper.assertTrue(bones(gorilla, clip).keySet().stream().noneMatch(bone -> bone.startsWith("pose_")),
+                    clip + " ships body motions of Create: Chromeware");
+        }
+        helper.assertTrue(BaseMotions.addBodyPoses(gorilla, clips("chromeware", "gorilla_arms")).isEmpty(),
+                "Every Gorilla clip should find its body motion");
+        helper.assertTrue(bones(gorilla, "gorilla_jab").has("pose_chest"), "The jab should move the chest");
+
+        JsonObject inspect = clips(ChromewarePlus.MOD_ID, "arm_inspect");
+        JsonObject withoutBase = inspect.deepCopy();
+        for (String side : List.of("left", "right")) {
+            helper.assertTrue(bones(inspect, "mantis_inspect_" + side).keySet().stream()
+                            .noneMatch(bone -> bone.startsWith("mantis_" + side) && !bone.endsWith("_view")),
+                    "The Mantis inspect ships blade motions of Create: Chromeware");
+        }
+        helper.assertTrue(BaseMotions.addBlades(inspect, clips("chromeware", "mantis_blades")).isEmpty(),
+                "Both Mantis inspects should find the blade motion");
+        for (String side : List.of("left", "right")) {
+            JsonObject bones = bones(inspect, "mantis_inspect_" + side);
+            helper.assertTrue(bones.has("mantis_" + side + "_blade") && !bones.has("mantis_open"), "The blades should move");
+            helper.assertTrue(bones.getAsJsonObject("mantis_" + side + "_view").has("rotation"), "Our own view must stay");
+        }
+        helper.assertTrue(BaseMotions.addBlades(withoutBase, new JsonObject()).size() == 2,
+                "Without the base clip both inspects are reported, not broken");
+        helper.succeed();
+    }
+
+    private static JsonObject clips(String namespace, String file) throws IOException {
+        String path = "/assets/" + namespace + "/player_animations/" + file + ".json";
+        try (InputStream in = (namespace.equals(ChromewarePlus.MOD_ID) ? ChromewarePlus.class : Humanity.class).getResourceAsStream(path)) {
+            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+        }
+    }
+
+    private static JsonObject bones(JsonObject clips, String clip) {
+        return clips.getAsJsonObject("animations").getAsJsonObject(clip).getAsJsonObject("bones");
     }
 
     private static double useLossFromOneUse(ServerPlayer player) {

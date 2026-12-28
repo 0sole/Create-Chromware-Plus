@@ -5,6 +5,25 @@ Minecraft `1.21.1` · NeoForge `21.1.268` · Temel Mod: `Create: Chromeware 1.5.
 
 ---
 
+## Nasıl yapıldı
+
+- **Kod:** Tamamı yapay zekâ ile yazıldı (Gemini Neon 4 ve Claude Opus 5.6). Fikirler, tasarım kararları ve oyun içi testler sole'a ait.
+- **Modeller:** Yarısı sole, yarısı Gemini Neon.
+- **Animasyonlar:** %80'i sole, kalanı yapay zekâ.
+
+---
+
+## Depoda bilerek olmayanlar
+
+Create: Chromeware kapalı kaynaklıdır ve hakları breenihilation'a aittir. Bu yüzden ona ait hiçbir şeyi burada paylaşmıyoruz:
+- Gorilla kollarının gövde hareketleri ve Mantis bıçaklarının hareketi: oyun açılırken senin kurulu Chromeware'inden okunur.
+- Çalıştığımız Blender dosyaları, pençe animasyon aracı ve bazı görseller: içlerinde orijinal model ve dokular olduğu için yalnızca geliştiricide durur.
+- Orijinal modun iç yapısını ayrıntılı anlatan notlarımız ve renk tablolarımız.
+
+Buradaki her şey bizim yazdığımız kısımdır. Mod, Create: Chromeware kurulu olmadan çalışmaz.
+
+---
+
 ## Neden Böyle Bir Mod?
 
 `Create: Chromeware` zaten tek başına çok keyifli bir mod, ama bir süre oynadıktan sonra neredeyse her slota implant doldurup durdurulamaz bir makineye dönüşmek biraz fazla kolaylaşıyor. **Create: Chromeware Plus** oyunu sırf zor olsun diye cezalandırmak yerine, krom takmayı yeniden gerilimli, derin ve anlamlı hale getirmeyi amaçlıyor.
@@ -102,6 +121,23 @@ Tüm tasarım notları, mimari dokümanlar ve yol haritası `docs/` klasöründe
 <summary><strong>English Summary</strong></summary>
 
 **Create: Chromeware Plus** is a `Minecraft 1.21.1` (`NeoForge 21.1.268`) addon for **Create: Chromeware 1.5.5** that shifts cyberware from effortless power stacking into a tense risk-reward experience.
+
+## How it was made
+
+- **Code:** Written entirely with AI (Gemini Neon 4 and Claude Opus 5.6). Ideas, design decisions and in-game testing by sole.
+- **Models:** Half by sole, half by Gemini Neon.
+- **Animations:** 80% by sole, the rest by AI.
+
+## Left out on purpose
+
+Create: Chromeware is closed source and belongs to breenihilation, so nothing of it is shared here:
+- Gorilla Arms body motions and the Mantis blade motion are read from your installed Chromeware when the game starts.
+- Our Blender files, the claw animation tool and some renders contain original models and textures, so they stay with the developer.
+- Our detailed notes and colour tables on how the original mod works inside.
+
+Everything here is the part we made. The mod does not run without Create: Chromeware.
+
+## What it adds
 
 - **Innate Neural Profiles:** Every player rolls a capacity, humanity resistance, and hidden psyche tier — from fragile to rare Anomalies.
 - **Usage-Driven Humanity & Balance:** Installing chrome looks manageable at first, while actively pushing implants in combat burns humanity much faster. Includes optional config-gated balance tuning for outlier base Chromeware implants and speed-scaled `Sandevistan Limitbreaker` heating.

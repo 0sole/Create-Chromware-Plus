@@ -33,3 +33,12 @@ __pycache__/
 *.pyc
 *.blend1
 *.blend2
+
+# Local only: contains models, textures or notes of the closed-source Create: Chromeware
+*.blend
+tools/claw_animator.html
+tools/blockbench/renders/01_chromeware_lineup.png
+tools/blockbench/renders_v8/v8_01_lineup_vs_v7.png
+.agents/skills/mc-neoforge-chromeware-dev/references/chromeware-api-map.md
+.agents/skills/mc-anti-slop-modeling/references/chromeware-155-verified-palettes.md
+indirilen-skiller/

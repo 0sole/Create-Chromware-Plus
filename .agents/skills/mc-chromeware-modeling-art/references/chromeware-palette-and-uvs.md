@@ -1,6 +1,6 @@
 # Player Skin UV & Reference File Guide
 
-Colors live in [chromeware-155-verified-palettes.md](../../mc-anti-slop-modeling/references/chromeware-155-verified-palettes.md).
+Colors live in [chromeware-155-verified-palettes.md](../../mc-anti-slop-modeling/references/chromeware-155-verified-palettes.md) (local only, not in the repo).
 
 ---
 
