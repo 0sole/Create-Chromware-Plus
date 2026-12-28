@@ -6,6 +6,8 @@ import com.chromeware.mantis.MantisImplant;
 import com.chromewareplus.network.ArmInspectBroadcastPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.HumanoidArm;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Map;
@@ -13,7 +15,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Server-side coordinator for deployed arm implant inspect animations (H key).
+ * Server-side coordinator for deployed arm implant inspect animations (J key by default).
  * Validates state and cooldown, then broadcasts to tracking players &amp; self so both
  * 1st-person and 3rd-person multiplayer observers see and hear the inspect animation.
  */
@@ -93,7 +95,12 @@ public final class ArmInspectManager {
         return 0;
     }
 
-    public static void clearPlayer(UUID uuid) {
-        NEXT_ALLOWED_TICK.remove(uuid);
+    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        NEXT_ALLOWED_TICK.remove(event.getEntity().getUUID());
+    }
+
+    /** Cooldowns are stored in world game time, so they must never leak into the next world. */
+    public static void onServerStopped(ServerStoppedEvent event) {
+        NEXT_ALLOWED_TICK.clear();
     }
 }

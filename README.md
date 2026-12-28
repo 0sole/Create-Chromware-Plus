@@ -48,10 +48,12 @@ Hepsi doğrudan `Create: Chromeware 1.5.5`'in kendi menülerine, kol sistemine, 
 
 - **Siber Pençeler (`cyber_claws`):** `R` tuşuyla açılıp kapanan, 3 aşamalı menteşeli önkol yuvasına ve dahili bileme taşı tasarımına sahip, çift kola takılabilen yakın dövüş kol implantı. Tıklayınca hızlı 3'lü pençe kombosu, basılı tutunca **Yırtıcı Atılım** ile ileri fırlayıp düşmanları yarar. `Customize` ekranından 4 bölge ayrı boyanabilir. *(Create 3×6 Mekanik Zanaatkar ile 2 adet üretilir.)*
 - **Kan Hırsı (`claws_bloodlust`):** Siber Pençeler eklentisi. Normal kesmelerde garanti kanama uygular, Yırtıcı Atılım ile hedef indirince bekleme süresini anında sıfırlar. *(Create 2 döngülü Sıralı Montaj ile üretilir.)*
-- **Akıllı Bağlantı (`smart_link`):** El slotuna takılır. Saf bakış kilidi (1.2 sn siper arkası hafızası + Kiroshi hedef vurgusu) ile okları, arbalet oklarını, üç dişli mızrakları ve desteklenen silah modlarındaki (`TaCZ`, `Vic's Point Blank`, `Scorched`, `Superb`) mermileri görünür şekilde yavaşlatılmış, parlayan **falsolu kavisli** izlerle hedefe yönlendirir. Karşılığında menzilli hasarından `-%20` feragat edersin. *(3×3 Çalışma Masası tarifi.)*
+- **Zırh Yırtıcı (`claws_armor_ripper`):** Siber Pençeler eklentisi. Zırha karşı hasar cezasını yarıya indirir ve her vuruşta hedefin zırhını geçici olarak çatlatır.
+- **Biyo-Sifon (`claws_bio_siphon`):** Siber Pençeler eklentisi. Kanayan düşmanlara vurunca ve pençeyle düşman öldürünce can kazandırır.
+- **Akıllı Bağlantı (`smart_link`):** El slotuna takılır. Saf bakış kilidi (1.2 sn siper arkası hafızası + Kiroshi hedef vurgusu) ile okları, arbalet oklarını, üç dişli mızrakları ve desteklenen silah modlarındaki (`TaCZ`, `Scorched`, `Superb`) mermileri görünür şekilde yavaşlatılmış, parlayan **falsolu kavisli** izlerle hedefe yönlendirir. Göz tarayıcısı açıkken optiğin duvar arkasında gösterdiği hedeflere de kilitlenir ve atış siperin etrafından dolaşır; kapalıyken yalnızca doğrudan görülen hedefler geçerlidir. Karşılığında menzilli hasarından `-%20` feragat edersin. *(3×3 Çalışma Masası tarifi.)*
 
-### Kol İmplantlarını İnceleme (`H` Tuşu)
-`Gorilla Arms`, `Mantis Blades` veya `Siber Pençeler` açıkken **`H`** tuşuna basarak özel inceleme animasyonlarını oynatabilirsin (Siber Pençeler dahili bileme taşında 2 kademeli bileme ve kıvılcımlı fırlama yapar). Metal sesleri ve kıvılcım efektleriyle hem 1. şahısta hem çok oyunculuda senkronize çalışır.
+### Kol İmplantlarını İnceleme (`J` Tuşu)
+`Gorilla Arms`, `Mantis Blades` veya `Siber Pençeler` açıkken **`J`** tuşuna basarak özel inceleme animasyonlarını oynatabilirsin (Siber Pençeler dahili bileme taşında 2 kademeli bileme ve kıvılcımlı fırlama yapar). Metal sesleri ve kıvılcım efektleriyle hem 1. şahısta hem çok oyunculuda senkronize çalışır.
 
 ### 35 Adet Cyberpunk & Edgerunners Başarımı
 Oynayış tarzına, aldığın risklere, dostlarınla aynı anda krom taktırmana, Delilik ve siberpsikoz krizlerinden sağ çıkmana ya da kromlarını bırakıp sakin bir gece geçirmene tepki veren (bazıları gizli) 35 özel başarım.
@@ -87,12 +89,12 @@ Test ve sunucu yönetimi komutları:
 
 ## Geliştirme Durumu (`0.1.0-alpha`)
 
-Çekirdek sistemlerin, tariflerin, Delilik mekaniğinin, Gizli Akıl Sağlığı ↔ Spark bağlantısının, Smart Link v3'ün ve Cyber Claws V8 + `H` incelemenin tamamı eklendi. Sıradaki aktif hedefler:
+Çekirdek sistemlerin, tariflerin, Delilik mekaniğinin, Gizli Akıl Sağlığı ↔ Spark bağlantısının, Smart Link v3'ün ve Cyber Claws V8 + kol incelemenin tamamı eklendi. Sıradaki aktif hedefler:
 
-- **Animasyon Önceliği:** Siber Pençeler 3. şahıs tam vücut (`BodyMotion`) & V8 animasyon ince ayarı, Gorilla Arms düz vuruş rework'ü, Nano Kablo (Monowire) `H` inceleme & parlayan **Kalp (`♡`)** kablo animasyonu
-- **Mekanik & Cila:** Sandevistan Blink hız + zıplamadan blok çıkma düzeltmesi, 35 başarım metin/UI temizliği, Siber Pençeler max 2 augment yuvası + 2 yeni augment (`Zırh Yırtıcı` & `Biyo-Sifon`), son SP/MP + `Sodium` / `Iris` / `ImmediatelyFast` QA testi
+- **Animasyon Önceliği:** Siber Pençeler 3. şahıs tam vücut (`BodyMotion`) & V8 animasyon ince ayarı, Gorilla Arms düz vuruş rework'ü, Nano Kablo (Monowire) inceleme & parlayan **Kalp (`♡`)** kablo animasyonu
+- **Mekanik & Cila:** Sandevistan Blink hız + zıplamadan blok çıkma düzeltmesi, 35 başarım metin/UI temizliği, Siber Pençeler için 2 yeni augment (`Zırh Yırtıcı` & `Biyo-Sifon`), son SP/MP + `Sodium` / `Iris` / `ImmediatelyFast` QA testi
 
-Tüm tasarım notları, mimari dokümanlar ve yol haritası `docs/` klasöründe, AI geliştirme rehberleri ise [CLAUDE.md](CLAUDE.md) ve [AGENTS.md](AGENTS.md) dosyalarında yer alıyor.
+Tüm tasarım notları, mimari dokümanlar ve yol haritası `docs/` klasöründe, AI geliştirme rehberi ise [CLAUDE.md](CLAUDE.md) dosyasında yer alıyor.
 
 ---
 
@@ -105,8 +107,8 @@ Tüm tasarım notları, mimari dokümanlar ve yol haritası `docs/` klasöründe
 - **Usage-Driven Humanity & Balance:** Installing chrome looks manageable at first, while actively pushing implants in combat burns humanity much faster. Includes optional config-gated balance tuning for outlier base Chromeware implants and speed-scaled `Sandevistan Limitbreaker` heating.
 - **Delayed Hidden Sanity & Trauma-Shaped Hallucinations:** Violence, darkness/isolation, and chrome overuse build unseen trauma that settles in waves and organically shapes which of the 13 native **Spark** perceptual events surface, with immunosuppressant calm relief and chrome-stripping recovery.
 - **Standalone Madness (Edgerunner Fury) Mechanic:** Separate from 0%-Humanity Cyberpsychosis — kills below 60% Humanity can ignite a timed golden-amber combat frenzy (`8s` base, `+4s` per kill) with distant manic laughter, zero hallucinations, full control, combat/speed/cooldown/strain buffs, a post-fury comedown, and the *Fly High, Fall Hard* advancement.
-- **New Cyberware, Create Recipes & Native Tooltips:** Dual-arm **Cyber Claws v8** (3-stage articulated forearm bay, 3-hit combos, Predatory Lunge-Rend, 4-zone `Customize` tinting, Create mechanical crafting), **Bloodlust** augment (Create sequenced assembly), gaze-locked curving-shot **Smart Link v3** (vanilla + `TaCZ` / `Point Blank` / `Scorched` / `Superb`, `-20%` ranged damage trade-off, red cinder-flour lens icon), **H-key arm inspect animations** for Gorilla Arms / Mantis Blades / Cyber Claws, **client accessibility config**, and **35 Cyberpunk advancements** in English and Turkish.
+- **New Cyberware, Create Recipes & Native Tooltips:** Dual-arm **Cyber Claws v8** (3-stage articulated forearm bay, 3-hit combos, Predatory Lunge-Rend, 4-zone `Customize` tinting, Create mechanical crafting), **Bloodlust**, **Armor Ripper** and **Bio-Siphon** augments (Create sequenced assembly), gaze-locked curving-shot **Smart Link v3** (vanilla + `TaCZ` / `Point Blank` / `Scorched` / `Superb`, `-20%` ranged damage trade-off, red cinder-flour lens icon), **J-key arm inspect animations** for Gorilla Arms / Mantis Blades / Cyber Claws, **client accessibility config**, and **35 Cyberpunk advancements** in English and Turkish.
 
-Active next steps: Cyber Claws 3rd-person `BodyMotion` & animation tuning, Gorilla Arms normal punch rework, Monowire `H` heart-cable inspect, Sandevistan Blink auto-step/speed fix, advancement text polish, Cyber Claws 2-slot cap + `Armor Ripper` & `Bio-Siphon` augments, and final SP/MP QA.
+Active next steps: Cyber Claws 3rd-person `BodyMotion` & animation tuning, Gorilla Arms normal punch rework, Monowire heart-cable inspect, Sandevistan Blink auto-step/speed fix, advancement text polish, new Cyber Claws augments `Armor Ripper` & `Bio-Siphon` augments, and final SP/MP QA.
 
 </details>

@@ -1,0 +1,65 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "minecraft:iron_axe"
+  },
+  "loops": 2,
+  "results": [
+    {
+      "id": "chromeware_plus:claws_armor_ripper"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "chromeware:incomplete_augment"
+        },
+        {
+          "item": "create:sturdy_sheet"
+        }
+      ],
+      "results": [
+        {
+          "id": "chromeware:incomplete_augment"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "chromeware:incomplete_augment"
+        },
+        {
+          "item": "minecraft:diamond"
+        }
+      ],
+      "results": [
+        {
+          "id": "chromeware:incomplete_augment"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "chromeware:incomplete_augment"
+        },
+        {
+          "item": "create:precision_mechanism"
+        }
+      ],
+      "results": [
+        {
+          "id": "chromeware:incomplete_augment"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "chromeware:incomplete_augment"
+  }
+}

@@ -29,7 +29,7 @@ description='''${mod_description}'''
 [[dependencies.${mod_id}]]
     modId="chromeware"
     type="required"
-    versionRange="[1.5.5,)"
+    versionRange="[1.5.5,1.6)"
     ordering="AFTER"
     side="BOTH"
 

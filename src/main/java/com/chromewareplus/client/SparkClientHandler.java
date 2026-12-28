@@ -122,6 +122,7 @@ public final class SparkClientHandler {
     private static boolean phantomHolocallLine2Sent = false;
 
     private static ItemStack loadedCrossbowCache;
+    private static ItemStack emptyCrossbowCache;
 
     private record PendingStep(int playAtTick, SoundEvent sound, double x, double y, double z, float volume, float pitch) {}
     private record SavedEntityPose(float yBodyRot, float yBodyRotO, float yHeadRot, float yHeadRotO, float xRot, float xRotO) {}
@@ -144,6 +145,7 @@ public final class SparkClientHandler {
                 betrayalTicks = Math.max(betrayalTicks, payload.durationTicks());
                 betrayalSubjectId = payload.subjectEntityId();
                 betrayalAimTargetId = payload.aimTargetEntityId();
+                BetrayalScene.start(betrayalTicks);
                 pulseNativePsychosis(0.34F, 0, false);
                 player.playSound(HumanitySounds.HEARTBEAT, 0.72F, 1.15F);
                 highlightEntityNative(mc, betrayalSubjectId, payload.durationTicks() * 50L);
@@ -233,6 +235,7 @@ public final class SparkClientHandler {
         }
 
         // 1. Betrayal Spark
+        BetrayalScene.tick(player, betrayalTicks > 0 ? mc.level.getEntity(betrayalSubjectId) : null);
         if (betrayalTicks > 0) {
             betrayalTicks--;
             if (betrayalTicks == 0) {
@@ -479,6 +482,7 @@ public final class SparkClientHandler {
     }
 
     public static void clear() {
+        BetrayalScene.clear();
         betrayalTicks = 0;
         betrayalSubjectId = -1;
         betrayalAimTargetId = -1;
@@ -659,6 +663,10 @@ public final class SparkClientHandler {
      * Uncanny Stare (Pre): smoothly turns BOTH body AND head of every living creature within 64 blocks straight at you!
      */
     public static void onRenderLivingPre(RenderLivingEvent.Pre<?, ?> event) {
+        if (isBetrayalSubject(event.getEntity())) {
+            turnBetrayalSubject(event.getEntity(), event.getPartialTick());
+            return;
+        }
         if (!uncannyStareActive) {
             return;
         }
@@ -698,6 +706,24 @@ public final class SparkClientHandler {
         entity.yHeadRotO = blendedHead;
         entity.setXRot(blendedPitch);
         entity.xRotO = blendedPitch;
+    }
+
+    /** Squares the shooter's body up to its target. {@link #onRenderLivingPost} puts the real rotation back. */
+    private static void turnBetrayalSubject(LivingEntity entity, float partialTick) {
+        Entity target = betrayalAimTarget();
+        if (target == null || target == entity) {
+            return;
+        }
+        SAVED_POSES.put(entity.getId(), new SavedEntityPose(
+                entity.yBodyRot, entity.yBodyRotO,
+                entity.yHeadRot, entity.yHeadRotO,
+                entity.getXRot(), entity.xRotO
+        ));
+        Vec3 diff = target.getEyePosition().subtract(entity.getEyePosition());
+        float targetYaw = (float) (Mth.atan2(diff.z, diff.x) * (180.0D / Math.PI)) - 90.0F;
+        float bodyYaw = Mth.rotLerp(BetrayalScene.focus(partialTick), Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot), targetYaw);
+        entity.yBodyRot = bodyYaw;
+        entity.yBodyRotO = bodyYaw;
     }
 
     public static void onRenderLivingPost(RenderLivingEvent.Post<?, ?> event) {
@@ -830,7 +856,7 @@ public final class SparkClientHandler {
         }
     }
 
-    private static void pulseNativePsychosis(float intensity, int attackTicks, boolean spacing) {
+    static void pulseNativePsychosis(float intensity, int attackTicks, boolean spacing) {
         float shaderScale = ChromewarePlusConfig.sparkShaderIntensity();
         if (shaderScale <= 0.01F) {
             return;
@@ -877,6 +903,21 @@ public final class SparkClientHandler {
         return target != null ? target : mc.player;
     }
 
+    /** Head yaw and pitch (radians, relative to the body) that look at the aim target, or null without a target. */
+    public static float[] betrayalHeadAngles(LivingEntity subject) {
+        Entity target = betrayalAimTarget();
+        if (target == null || target == subject) {
+            return null;
+        }
+        Vec3 diff = target.getEyePosition().subtract(subject.getEyePosition());
+        double horiz = Math.max(1.0E-4D, Math.sqrt(diff.x * diff.x + diff.z * diff.z));
+        float worldYawDeg = (float) (Mth.atan2(diff.z, diff.x) * (180.0D / Math.PI)) - 90.0F;
+        return new float[] {
+                Mth.clamp(Mth.wrapDegrees(worldYawDeg - subject.yBodyRot) * Mth.DEG_TO_RAD, -1.25F, 1.25F),
+                Mth.clamp((float) -Mth.atan2(diff.y, horiz), -0.95F, 0.95F)
+        };
+    }
+
     public static ItemStack betrayalWeaponStack(LivingEntity subject) {
         if (GunCompatBridge.isGunStack(subject.getMainHandItem())) {
             return subject.getMainHandItem();
@@ -889,6 +930,12 @@ public final class SparkClientHandler {
                     return found;
                 }
             }
+        }
+        if (!BetrayalScene.isCrossbowCharged()) {
+            if (emptyCrossbowCache == null) {
+                emptyCrossbowCache = new ItemStack(Items.CROSSBOW);
+            }
+            return emptyCrossbowCache;
         }
         if (loadedCrossbowCache == null) {
             loadedCrossbowCache = new ItemStack(Items.CROSSBOW);

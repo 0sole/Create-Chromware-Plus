@@ -15,9 +15,9 @@ Proje fazlara bölünerek ilerlemiştir; çekirdek sistemlerin tamamı uygulanm�
 - [x] **Doğuştan Sinirsel Profil:** Ağırlıklı kapasite, direnç ve gizli zihin sınıfları, kalıcı Attachment kaydı, config ve `/cwplus profile` komutları
 - [x] **Base Mod Denge Revizyonu:** Kullanım odaklı Humanity ekonomisi, hareket hızına duyarlı Limitbreaker ve aykırı base implant dengelemeleri
 - [x] **Siber Pençeler (`cyber_claws`) + Kan Hırsı (`claws_bloodlust`):** Mantis standardında 3D içi oyuk önkol, 3 aşamalı animasyon, saldırı komboları, Yırtıcı Atılım, boyama ve eklenti
-- [x] **Akıllı Bağlantı (`smart_link`):** Saf bakış kilidi + Kiroshi hedef işareti + yavaşlatılmış görünür uçuş + falsolu kavisli iz + vanilla/TaCZ/Point Blank/Scorched/Superb desteği + `-%20` hasar dengesi + yeni 16×16 kırmızı cürüf lensli Create tarzı ikon
+- [x] **Akıllı Bağlantı (`smart_link`):** Saf bakış kilidi + Kiroshi hedef işareti + yavaşlatılmış görünür uçuş + falsolu kavisli iz + vanilla/TaCZ/Scorched/Superb desteği + `-%20` hasar dengesi + yeni 16×16 kırmızı cürüf lensli Create tarzı ikon
 - [x] **Yerel İsim & Açıklama Uyumu (`ImplantTooltipsMixin`):** Tüm eşyalar (`Siber Pençeler`, `Kan Hırsı`, `Akıllı Bağlantı`) base Chromeware 1.5.5 `ImplantTooltips` düzeni, 42 karakter satır kaydırma ve canlı stat satırlarıyla birebir uyumlu hale getirildi
-- [x] **Kol İnceleme (`H`):** Gorilla Arms, Mantis Blades & Cyber Claws (iç bileme taşı bileme döngüsü + `claws_morph` bıçak çek-fırlat) animasyon, ses ve kıvılcım efektleri
+- [x] **Kol İnceleme (varsayılan `J`):** Gorilla Arms, Mantis Blades & Cyber Claws (iç bileme taşı bileme döngüsü + `claws_morph` bıçak çek-fırlat) animasyon, ses ve kıvılcım efektleri
 - [x] **Create Üretim Tarifleri:** `cyber_claws` (3×6 Mekanik Zanaatkar, 2'li çıkış), `claws_bloodlust` (2 döngülü Sıralı Montaj) ve `smart_link` (3×3 Çalışma Masası)
 - [x] **Overclock Shard Temizliği:** Tasarım diliyle uyumsuz basit buff eşyası projeden tamamen kaldırıldı
 
@@ -36,16 +36,18 @@ Proje fazlara bölünerek ilerlemiştir; çekirdek sistemlerin tamamı uygulanm�
 - [x] `smart_link` 16×16 Create tarzı ikon yeniden çizimi *(D silüeti + kırmızı cürüf lensi)*
 - [x] **Cyber Claws v8 Görsel & Animasyon Temeli:**
   - [x] Siber Pençeler V8 anti-slop model/texture revizyonu (100% sağlam yumruk, `24°` menteşeli kapaklar, `+17°` dışa açılı 3 kemik-çelik pençe, 12 yerel Chromeware rengi, 3 aşamalı `opening_t=0.35` morph)
-  - [x] Siber Pençeler kol inceleme (`H`) animasyonu (`claws_inspect` + `claws_inspect_right`, 2.80s 50Hz iç bileme taşı döngüsü, senkron bileme taşı/piston sesleri ve kol yuvası kıvılcımları)
+  - [x] Siber Pençeler kol inceleme animasyonu (`claws_inspect` + `claws_inspect_right`, 2.80s 50Hz iç bileme taşı döngüsü, senkron bileme taşı/piston sesleri ve kol yuvası kıvılcımları)
 - [ ] **[Öncelik 1 — Animasyon] Siber Pençeler 3. Şahıs (`BodyMotion`) & V8 Animasyon Ayarı:**
-  - [ ] Mantis/Gorilla `pose_*` tam vücut 3. şahıs kemiklerinin `cyber_claws.json`'a uyarlanması + `BodyMotionMixin`
+  - [x] Mantis/Gorilla `pose_*` tam vücut 3. şahıs kemiklerinin `cyber_claws.json`'a uyarlanması (kanca `GorillaAnimationMixin` içinde)
   - [ ] V8 modeline göre 1. şahıs pençe kliplerinin ince ayarı
 - [ ] **[Öncelik 1 — Animasyon] Gorilla Arms Düz Vuruş Rework'ü:** `gorilla_jab`, `gorilla_hook`, `gorilla_uppercut` (+ `_rear`, opsiyonel `gorilla_yield`) yenilemesi + opsiyonel `gorilla_inspect` / `mantis_inspect_*` 3. şahıs kol hareketi
-- [ ] **[Öncelik 1 — Animasyon] Nano Kablo (Monowire) `H` İnceleme Animasyonu:** Kullanıcı el/kol animasyonunu hazırlayacak + prosedürel kablo (`MonowireClient` / `MonowireCableRenderer`) inceleme sırasında parlayan **Kalp (`♡`)** şeklini alacak
-- [ ] **[Öncelik 2 — Mekanik] Ana Mod Sandevistan Blink Düzeltmesi:** Blink augmenti aktifken hafif hareket hızı bonusu + zıplamadan blok çıkma (`STEP_HEIGHT`, normal Sandevistan gibi)
-- [ ] **[Öncelik 2 — Cila] Başarım Metinleri & UI Temizliği:** Tüm 35 başarımdaki yazım hatalarının giderilmesi, daha doğal Türkçe/İngilizce yeniden yazımı ve ekrandan taşan satırların düzeltilmesi
-- [ ] **[Öncelik 2 — Mekanik] Siber Pençeler Max 2 Augment Yuvası + 2 Yeni Augment:**
-  - [ ] Pençelere **maksimum 2 augment yuvası** sınırı (`AugmentItem.slots`) + `Kan Hırsı` yanına 2 yeni augment (toplam 3 seçenekten 2'si takılabilir):
+- [ ] **[Öncelik 1 — Animasyon] Nano Kablo (Monowire) İnceleme Animasyonu:** Kullanıcı el/kol animasyonunu hazırlayacak + prosedürel kablo (`MonowireClient` / `MonowireCableRenderer`) inceleme sırasında parlayan **Kalp (`♡`)** şeklini alacak
+- [x] **[Öncelik 2 — Mekanik] Ana Mod Sandevistan Blink Düzeltmesi:** Blink augmenti aktifken hafif hareket hızı bonusu + zıplamadan blok çıkma (`STEP_HEIGHT`, normal Sandevistan gibi)
+- [x] **[Öncelik 2 — Cila] Başarım Metinleri & UI Temizliği:** Tüm 35 başarımdaki yazım hatalarının giderilmesi, daha doğal Türkçe/İngilizce yeniden yazımı ve ekrandan taşan satırların düzeltilmesi
+- [x] **[Öncelik 2 — Mekanik] Siber Pençeler İçin 2 Yeni Augment:**
+  - [x] Maksimum 2 augment yuvası sınırı (`AugmentItemMixin`)
+  - [x] `CyberwareStatsMixin` kapasite hesabının tüm augmentleri sayması
+  - [x] `Kan Hırsı` yanına 2 yeni augment (toplam 3 seçenekten 2'si takılabilir):
     - **`Zırh Yırtıcı` (`Armor Ripper`):** Ağır zırh hasar cezasını azaltır + ardışık vuruşlarla hedef zırhını geçici olarak çatlatır
     - **`Biyo-Sifon` (`Bio-Siphon`):** Kanayan hedeflere vurunca az miktarda can çeker + pençeyle öldürmede küçük can/emilim kazandırır
 - [ ] **[Öncelik 3 — QA] Son Testler & Cila:**

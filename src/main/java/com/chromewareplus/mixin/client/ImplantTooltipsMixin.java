@@ -2,6 +2,7 @@ package com.chromewareplus.mixin.client;
 
 import com.chromeware.augment.AugmentItem;
 import com.chromeware.client.cyberware.ImplantTooltips;
+import com.chromewareplus.cyberware.CyberClawsImplant;
 import com.chromewareplus.item.ChromewareStyleTooltips;
 import com.chromewareplus.item.ModItems;
 import net.minecraft.network.chat.Component;
@@ -14,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.List;
 
 /**
- * Plugs Cyber Claws, Smart Link, and Bloodlust directly into Create: Chromeware 1.5.5's
+ * Plugs Cyber Claws, their augments and Smart Link directly into Create: Chromeware 1.5.5's
  * native {@link ImplantTooltips} pipeline so tooltips render in the exact same position
  * (above enchantments, before advanced IDs) and style as base Chromeware items.
  */
@@ -42,8 +43,8 @@ public final class ImplantTooltipsMixin {
 
     @Inject(method = "augment", at = @At("HEAD"), cancellable = true)
     private static void chromewarePlus$describeCustomAugments(AugmentItem item, CallbackInfoReturnable<List<Component>> cir) {
-        if (item == ModItems.CLAWS_BLOODLUST.get()) {
-            cir.setReturnValue(ChromewareStyleTooltips.describeBloodlust(item));
+        if (CyberClawsImplant.isAugment(item)) {
+            cir.setReturnValue(ChromewareStyleTooltips.describeClawAugment(item));
         }
     }
 }

@@ -3,6 +3,7 @@
   "package": "com.chromewareplus.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AbstractArrowAccessor",
     "ArmControlsMixin",
     "ArmHardwareMixin",
     "ArmImplantsMixin",
@@ -45,6 +46,8 @@
     "client.ShadowsMadnessMixin",
     "client.SparkBetrayalItemMixin",
     "client.SparkBetrayalModelMixin",
+    "client.SparkBetrayalVillagerItemMixin",
+    "client.SparkBetrayalVillagerModelMixin",
     "client.SparkDeceptiveHudMixin"
   ],
   "injectors": {

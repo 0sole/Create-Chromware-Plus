@@ -40,7 +40,7 @@ Oyuncunun her şeyi aynı anda takabilmesi yerine belirli **build kimliklerine**
 ## 3. Uygulanan Özel İmplantlar & Create Tarifleri
 
 ### A. Akıllı Bağlantı (`chromeware_plus:smart_link` — El İmplantı, 10 Kapasite)
-* **İşlev:** Hem vanilla yay/arbalet/üçlü mızrak oklarını hem de `TaCZ`, `Point Blank`, `Scorched Guns`, `Superb Warfare` mermilerini havada fiziksel kavisle (`spherical lerp`) en yakın hedefe büker ve ince camgöbeği iz bırakır.
+* **İşlev:** Hem vanilla yay/arbalet/üçlü mızrak oklarını hem de `TaCZ`, `Scorched Guns`, `Superb Warfare` mermilerini havada fiziksel kavisle (`spherical lerp`) oyuncunun baktığı hedefe büker ve camgöbeği-altın iz bırakır. Bakış kilidi yaklaşık 1,2 saniye hafızada kalır; bakılan geçerli bir hedef yoksa mermi yönlendirilmez. Göz tarayıcısı açıkken optiğin duvar arkasında gösterdiği hedeflere de kilitlenir ve atış siperin etrafından dolaşır; kapalıyken yalnızca doğrudan görülen hedefler geçerlidir.
 * **Denge Takası:** Tüm menzilli ve ateşli silah hasarını **`-%20`** azaltır (Chromeware Stats sekmesine de yansır).
 * **Üretim (`minecraft:crafting_shaped` 3×3):** 2× `minecraft:comparator`, 1× `create:zinc_nugget`, 2× `create:electron_tube`, 1× `create:content_observer`, 3× `create:cinder_flour`.
 
@@ -52,6 +52,14 @@ Oyuncunun her şeyi aynı anda takabilmesi yerine belirli **build kimliklerine**
 ### C. Kan Hırsı (`chromeware_plus:claws_bloodlust` — Siber Pençeler Eklentisi, +4 Kapasite)
 * **İşlev:** Yüklü Yırtıcı Atılım ile hedef öldürüldüğünde bekleme süresini anında `0s` sıfırlar (zincirleme atılım) ve normal pençe vuruşlarında **`%100`** kanama uygular.
 * **Üretim (`create:sequenced_assembly`, 2 döngü):** `minecraft:iron_sword` başlangıç → `minecraft:redstone` → `create:pulse_repeater` → `create:precision_mechanism` (`chromeware:incomplete_augment` ara parça).
+
+### D. Zırh Yırtıcı (`chromeware_plus:claws_armor_ripper` — Siber Pençeler Eklentisi, +4 Kapasite)
+* **İşlev:** Pençelerin zırha karşı hasar cezasını yarıya indirir. Her vuruş hedefin zırhını **`%8`** çatlatır (en fazla `%40`); zırh son vuruştan `5 sn` sonra toparlanır.
+* **Üretim (`create:sequenced_assembly`, 2 döngü):** `minecraft:iron_axe` başlangıç → `create:sturdy_sheet` → `minecraft:diamond` → `create:precision_mechanism`.
+
+### E. Biyo-Sifon (`chromeware_plus:claws_bio_siphon` — Siber Pençeler Eklentisi, +5 Kapasite)
+* **İşlev:** Kanayan düşmana vurunca `0.5` can (saniyede en fazla iki kez), pençeyle düşman öldürünce `2` can kazandırır.
+* **Üretim (`create:sequenced_assembly`, 2 döngü):** `minecraft:glass_bottle` başlangıç → `minecraft:glistering_melon_slice` → `create:fluid_pipe` → `create:precision_mechanism`.
 
 ---
 

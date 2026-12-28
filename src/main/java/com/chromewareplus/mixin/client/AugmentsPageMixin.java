@@ -27,6 +27,8 @@ public final class AugmentsPageMixin {
     private void chromewarePlus$appendPlusAugments(CallbackInfo ci) {
         List<ItemStack> extended = new ArrayList<>(this.all);
         extended.add(ModItems.CLAWS_BLOODLUST.toStack());
+        extended.add(ModItems.CLAWS_ARMOR_RIPPER.toStack());
+        extended.add(ModItems.CLAWS_BIO_SIPHON.toStack());
         this.all = List.copyOf(extended);
     }
 }

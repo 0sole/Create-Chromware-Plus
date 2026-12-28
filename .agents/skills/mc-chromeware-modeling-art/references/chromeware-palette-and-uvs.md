@@ -1,6 +1,10 @@
-# Create: Chromeware Palette & Player Skin UV Reference
+# Player Skin UV & Reference File Guide
 
-## 2. Minecraft 64×64 Player Skin Arm UV Regions
+Colors live in [chromeware-155-verified-palettes.md](../../mc-anti-slop-modeling/references/chromeware-155-verified-palettes.md).
+
+---
+
+## 1. Minecraft 64×64 Player Skin Arm UV Regions
 
 Divide pixel coordinates by `64.0` to get normalized `[0..1]` UV coordinates.
 
@@ -27,7 +31,7 @@ Divide pixel coordinates by `64.0` to get normalized `[0..1]` UV coordinates.
 
 ---
 
-## 3. Reference Files Inside `.inspect/chromeware-1.5.1.jar`
+## 2. Reference Files Inside `.inspect/chromeware-1.5.5.jar`
 
 Always inspect these real examples before designing a new asset:
 - **Format-2 Arm Mesh:** `assets/chromeware/models/cyberware/gorilla_arms_fist_mesh.json`

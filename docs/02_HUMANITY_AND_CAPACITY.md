@@ -7,7 +7,7 @@ Bu profil üç temel bileşenden oluşur:
 2. **İnsanlık Yıpranma Direnci (`humanityResistance`)** — İnsanlığın ne kadar *zor* veya *kolay* düşeceği.
 3. **Gizli İnsanlık Profili (`hiddenPsycheMax` & `hiddenPsycheResistance`)** — Oyuncunun göremediği arka plan zihin dayanıklılığı *(aktif: gecikmeli travma motoru, ilaç bağımlılığı, dinamik halüsinasyon şekillendirme ve Delilik sinerjisiyle tam bağlıdır)*.
 
-> **Not:** Aşağıdaki tüm ağırlık (weight), aralık (min/max) ve katsayılar varsayılan denge değerleridir; tamamı `chromeware_plus-server.toml` dosyasından düzenlenebilir olacaktır.
+> **Not:** Aşağıdaki tüm ağırlık (weight), aralık (min/max) ve katsayılar varsayılan denge değerleridir; tamamı `chromeware_plus-server.toml` dosyasından düzenlenebilir.
 
 ---
 
@@ -15,7 +15,7 @@ Bu profil üç temel bileşenden oluşur:
 
 Her sınıfın sabit bir ağırlığı (olasılığı) ve kendi içinde küçük bir rastgele aralığı vardır. Böylece aynı sınıftaki iki oyuncunun bile birebir aynı değeri alması engellenir.
 
-| Sınıf (`CapacityTier`) | Ağırlık (Şans) | Kapasite Aralığı *(Chromeware 1.5.1 taban=38 ölçeği)* | Özet Hissiyat |
+| Sınıf (`CapacityTier`) | Ağırlık (Şans) | Kapasite Aralığı *(Chromeware 1.5.5 taban=38 ölçeği)* | Özet Hissiyat |
 |------------------------|----------------|-------------------------------------------------------|---------------|
 | `FRAGILE` *(Hassas)* | `10` (`%10.0`) | `28 – 34` | Çok dikkatli build gerektirir; her implant kritik karar. |
 | `STANDARD` *(Yaygın)* | `55` (`%55.0`) | `36 – 44` | Çoğu oyuncunun standardı (varsayılan 38 civarı); dengeli risk-ödül. |
@@ -56,8 +56,8 @@ etkinHumanityKaybi = tabanKayip * drainMultiplier
 ## 3. Gizli İnsanlık Değeri (`HiddenPsyche`) Oran ve Şans Yapısı
 
 Gizli insanlık değeri oyuncunun arayüzünde **asla görünmez**. Görünen kapasiteden **kısmen bağımsız** çekilir — bu sayede:
-* Görünen kapasitesi `STANDARD (200)` olan bir oyuncu, gizli değerde çok güçlü çıkıp ağır olaylara uzun süre direnebilir.
-* Görünen kapasitesi `SUPERIOR (320)` olan bir oyuncu, gizli değerde kırılgan çıkıp *"Daha Humanity'm yarıda bile değil, neden bu kadar tuhaf şeyler oluyor?"* şaşkınlığını yaşayabilir.
+* Görünen kapasitesi `STANDARD (36–44)` olan bir oyuncu, gizli değerde çok güçlü çıkıp ağır olaylara uzun süre direnebilir.
+* Görünen kapasitesi `SUPERIOR (66–82)` olan bir oyuncu, gizli değerde kırılgan çıkıp *"Daha Humanity'm yarıda bile değil, neden bu kadar tuhaf şeyler oluyor?"* şaşkınlığını yaşayabilir.
 
 ### Gizli Profil Sınıfları (`HiddenPsycheTier`)
 
@@ -96,7 +96,7 @@ humanityOrani = mevcutHumanity / maxHumanity
 | `%75 – %100` | **Stabil** | Olay yok / sistem erken çıkış (`O(1)`). |
 | `%50 – %74` | **Gergin (Strained)** | Hafif HUD titremeleri, seyrek işitsel yanılsamalar. |
 | `%25 – %49` | **Kırılgan (Fractured)** | Algı bükülmeleri, sahte varlıklar, "Kıvılcım" olayları, nadir istemsiz silah/implant tepkileri. |
-| `%1 – %24` | **Eşikte (Critical)** | Sık halüsinasyonlar, dost/düşman karışıklığı, Voice Chat bozulmaları, kendi kendine çalışan implantlar. |
+| `%1 – %24` | **Eşikte (Critical)** | Sık halüsinasyonlar, dost/düşman karışıklığı, kendi kendine çalışan implantlar. |
 | `%0` | **Siberpsikoz** | Ağır kriz durumu; en üst seviye client + server olayları, dışarıdan fark edilen belirtiler. |
 
 ### Katman B — Arka Plan Gizli Zihin & Travma Motoru *(Aktif)*

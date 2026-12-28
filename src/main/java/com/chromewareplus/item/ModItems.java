@@ -23,6 +23,16 @@ public final class ModItems {
             () -> new AugmentItem(CYBER_CLAWS)
     );
 
+    public static final DeferredItem<AugmentItem> CLAWS_ARMOR_RIPPER = ITEMS.register(
+            "claws_armor_ripper",
+            () -> new AugmentItem(CYBER_CLAWS)
+    );
+
+    public static final DeferredItem<AugmentItem> CLAWS_BIO_SIPHON = ITEMS.register(
+            "claws_bio_siphon",
+            () -> new AugmentItem(CYBER_CLAWS)
+    );
+
     public static final DeferredItem<SmartLinkItem> SMART_LINK = ITEMS.register(
             "smart_link",
             () -> new SmartLinkItem(new Item.Properties().stacksTo(1))
@@ -40,6 +50,8 @@ public final class ModItems {
             event.accept(SMART_LINK.get());
         } else if (event.getTabKey().equals(ChromewareTabs.AUGMENTS.getKey())) {
             event.accept(CLAWS_BLOODLUST.get());
+            event.accept(CLAWS_ARMOR_RIPPER.get());
+            event.accept(CLAWS_BIO_SIPHON.get());
         }
     }
 }

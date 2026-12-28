@@ -34,7 +34,7 @@ public final class NeuralProfileEvents {
                     rolled.hiddenPsycheDrainMultiplier()
             );
         } else {
-            syncCapacityToChromeware(player, existing);
+            restoreCapacityIfUnset(player, existing);
             // Idempotently ensure root & innate tier advancements are present (e.g. after rename/save import)
             NeuralProfileAdvancements.grantForProfile(player, existing);
         }
@@ -54,7 +54,7 @@ public final class NeuralProfileEvents {
         } else {
             NeuralProfileData current = player.getData(NeuralProfileAttachments.NEURAL_PROFILE);
             if (current.initialized()) {
-                syncCapacityToChromeware(player, current);
+                restoreCapacityIfUnset(player, current);
             }
         }
     }
@@ -63,6 +63,13 @@ public final class NeuralProfileEvents {
         player.setData(NeuralProfileAttachments.NEURAL_PROFILE, profile);
         syncCapacityToChromeware(player, profile);
         NeuralProfileAdvancements.grantForProfile(player, profile);
+    }
+
+    /** Keeps a capacity that an admin or another mod changed; only fills it in when no custom limit is stored. */
+    private static void restoreCapacityIfUnset(ServerPlayer player, NeuralProfileData profile) {
+        if (!player.getData(PlayerData.CAPACITY_CUSTOM_LIMIT)) {
+            syncCapacityToChromeware(player, profile);
+        }
     }
 
     public static void syncCapacityToChromeware(ServerPlayer player, NeuralProfileData profile) {

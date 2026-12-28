@@ -1,8 +1,12 @@
 package com.chromewareplus;
 
+import com.chromewareplus.combat.ArmorShred;
 import com.chromewareplus.combat.CombatEvents;
+import com.chromewareplus.combat.SlowedShot;
 import com.chromewareplus.command.ProfileCommands;
 import com.chromewareplus.config.ChromewarePlusConfig;
+import com.chromewareplus.cyberware.ArmInspectManager;
+import com.chromewareplus.cyberware.BlinkBoost;
 import com.chromewareplus.cyberware.CyberClawsImplant;
 import com.chromewareplus.item.ModItems;
 import com.chromewareplus.madness.MadnessManager;
@@ -47,12 +51,23 @@ public final class ChromewarePlus {
         NeoForge.EVENT_BUS.addListener(CyberClawsImplant::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(CyberClawsImplant::onPlayerLogout);
         NeoForge.EVENT_BUS.addListener(CyberClawsImplant::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(BlinkBoost::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(ArmorShred::onServerTick);
+        NeoForge.EVENT_BUS.addListener(ArmorShred::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(ArmInspectManager::onPlayerLogout);
+        NeoForge.EVENT_BUS.addListener(ArmInspectManager::onServerStopped);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onEntityJoinLevel);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onPlayerLogout);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onServerTick);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(SlowedShot::onStartTracking);
+        NeoForge.EVENT_BUS.addListener(SlowedShot::onStopTracking);
+        NeoForge.EVENT_BUS.addListener(SlowedShot::onServerTick);
+        NeoForge.EVENT_BUS.addListener(SlowedShot::onLeaveLevel);
+        NeoForge.EVENT_BUS.addListener(SlowedShot::onEntityTickPre);
+        NeoForge.EVENT_BUS.addListener(SlowedShot::onEntityTickPost);
         NeoForge.EVENT_BUS.addListener(SparkEventManager::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(SparkEventManager::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(SparkEventManager::onPlayerLogout);

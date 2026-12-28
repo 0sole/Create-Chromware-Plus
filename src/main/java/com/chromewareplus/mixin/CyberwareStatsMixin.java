@@ -16,18 +16,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(value = CyberwareStats.class, remap = false)
 public final class CyberwareStatsMixin {
-    private static final CyberwareStats.Stats SMART_LINK_STATS = new CyberwareStats.Stats(SmartLinkItem.CAPACITY_COST, 0);
 
     @Inject(method = "get", at = @At("HEAD"), cancellable = true)
     private static void chromewarePlus$getStats(ItemStack stack, CallbackInfoReturnable<CyberwareStats.Stats> cir) {
         if (stack.is(ModItems.CYBER_CLAWS.get())) {
-            int cap = CyberClawsImplant.capacityCost()
-                    + (CyberClawsImplant.hasBloodlustAugment(stack) ? CyberClawsImplant.bloodlustCapacityCost() : 0);
-            cir.setReturnValue(new CyberwareStats.Stats(cap, 0));
-        } else if (stack.is(ModItems.CLAWS_BLOODLUST.get())) {
-            cir.setReturnValue(new CyberwareStats.Stats(CyberClawsImplant.bloodlustCapacityCost(), 0));
+            cir.setReturnValue(new CyberwareStats.Stats(CyberClawsImplant.totalCapacityCost(stack), 0));
+        } else if (CyberClawsImplant.isAugment(stack.getItem())) {
+            cir.setReturnValue(new CyberwareStats.Stats(CyberClawsImplant.augmentCapacityCost(stack.getItem()), 0));
         } else if (stack.is(ModItems.SMART_LINK.get())) {
-            cir.setReturnValue(SMART_LINK_STATS);
+            cir.setReturnValue(new CyberwareStats.Stats(SmartLinkItem.capacityCost(), 0));
         }
     }
 }

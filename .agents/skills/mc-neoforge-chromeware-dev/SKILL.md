@@ -1,7 +1,7 @@
 ---
 name: mc-neoforge-chromeware-dev
 description: >-
-  Guide for Minecraft 1.21.1 NeoForge mod development and Create: Chromeware 1.5.1
+  Guide for Minecraft 1.21.1 NeoForge mod development and Create: Chromeware 1.5.5
   addon integration. Use whenever adding implants, mixins, arm hardware, quickhacks,
   Create recipes, tooltips, rendering hooks, gun/voice compatibility, or debugging
   crashes and builds in Create: Chromeware Plus.
@@ -9,7 +9,7 @@ description: >-
 
 # Minecraft 1.21.1 NeoForge + Create: Chromeware Addon Development
 
-Use this skill for all code, mixin, recipe, and debugging work on **Create: Chromeware Plus** (Minecraft `1.21.1`, NeoForge `21.1.x`, Java `21`, base mod `chromeware` 1.5.1 + `create` 6.0.x).
+Use this skill for all code, mixin, recipe, and debugging work on **Create: Chromeware Plus** (Minecraft `1.21.1`, NeoForge `21.1.x`, Java `21`, base mod `chromeware` 1.5.5 + `create` 6.0.x).
 
 ## 1. Environment & Verification Commands
 
@@ -17,19 +17,19 @@ Use this skill for all code, mixin, recipe, and debugging work on **Create: Chro
   `.\gradlew.bat build --no-daemon`
 - **Fast compile-only check:**
   `.\gradlew.bat compileJava --no-daemon`
-- **Inspect Create: Chromeware 1.5.1 internals (NEVER guess method signatures!):**
-  Use `javap` against `.inspect\chromeware-1.5.1.jar`:
+- **Inspect Create: Chromeware 1.5.5 internals (NEVER guess method signatures!):**
+  Use `javap` against `.inspect\chromeware-1.5.5.jar`:
   ```powershell
-  javap -cp .inspect\chromeware-1.5.1.jar -p com.chromeware.cyberware.ArmControls
-  javap -cp .inspect\chromeware-1.5.1.jar -p -c com.chromeware.client.cyberware.GorillaArmRenderer
+  javap -cp .inspect\chromeware-1.5.5.jar -p com.chromeware.cyberware.ArmControls
+  javap -cp .inspect\chromeware-1.5.5.jar -p -c com.chromeware.client.cyberware.GorillaArmRenderer
   ```
 - **Inspect JAR resources via PowerShell** (Python is NOT installed on PATH here):
   ```powershell
   Add-Type -AssemblyName System.IO.Compression.FileSystem
-  $z = [System.IO.Compression.ZipFile]::OpenRead("$PWD\.inspect\chromeware-1.5.1.jar")
+  $z = [System.IO.Compression.ZipFile]::OpenRead("$PWD\.inspect\chromeware-1.5.5.jar")
   $e = $z.GetEntry("assets/chromeware/lang/en_us.json")
   ```
-- For the verified Create: Chromeware 1.5.1 class & method map, read [chromeware-api-map.md](./references/chromeware-api-map.md).
+- For the verified Create: Chromeware 1.5.5 class & method map, read [chromeware-api-map.md](./references/chromeware-api-map.md).
 
 ## 2. Mixin Rules for Create: Chromeware Addons
 
@@ -39,7 +39,7 @@ Use this skill for all code, mixin, recipe, and debugging work on **Create: Chro
    - Client-only mixins under `"client": [...]` (NEVER put client classes in `"mixins"` — it will crash dedicated servers!)
 3. **Never target vanilla classes when Chromeware already owns the pipeline:**
    - Do NOT cancel `PlayerRenderer#renderHand` at `@At("HEAD")`. Inject into `ArmFirstPerson#hardware` (`@At("TAIL")`) instead.
-   - Do NOT toggle `PlayerModel#rightArm.visible` in `RenderPlayerEvent.Pre/Post`. Return `true` in `ArmImplant#replacesLimb` so Chromeware's `LimbRenderContext` hides the arm/sleeve cleanly everywhere (1st-person, 3rd-person, CyberwareScreen, Faceplate, Engram, severed limbs).
+   - Do NOT toggle `PlayerModel#rightArm.visible` in `RenderPlayerEvent.Pre/Post`. Full arm replacements (Gorilla Arms style) return `true` in `ArmImplant#replacesLimb`; overlay/cutout hardware (Cyber Claws, Mantis style) keeps it `false` and hides only what it cuts through `LimbRenderContextMixin`.
 4. **Java `record` mixin targets** (like `ArmImplant`): avoid `@Shadow` on final record fields; call the public record accessor on `((ArmImplant)(Object)this).item()`.
 
 ## 3. Complete Checklists for Native Addon Features
@@ -51,8 +51,8 @@ Wire ALL 9 hook points so the implant behaves identically to native Chromeware a
 3. `CyberwareStatsMixin`: Return `new CyberwareStats.Stats(capacityCost, armor)` in `get(ItemStack)`.
 4. `SurgeryMixin`: Return `true` in `Surgery#armHardware(ItemStack)`.
 5. `InstallingMixin`: Return `true` in `Installing#supported(ItemStack)` and route `Installing#installHeld(Player)` -> `ArmHardware.installHeld(player, predicate, bothArms)`.
-6. `ArmImplantsMixin`: Return `true` in `ArmImplants#canPlace(ItemStack, HumanoidArm)` and hook `ArmImplants#retract(LivingEntity, HumanoidArm)`.
-7. `ArmImplantMixin` (ONLY if the implant replaces the arm mesh): Return `true` in `ArmImplant#replacesLimb()`.
+6. `ArmImplantsMixin`: Return `true` in `ArmImplants#canPlace(ItemStack, HumanoidArm)` and hook BOTH `ArmImplants#retract(LivingEntity, HumanoidArm)` and `ArmImplants#retractAll(LivingEntity)` (`ArmControls.toggle` calls `retractAll`, which does not delegate to `retract`).
+7. `ArmImplantMixin` (ONLY if the implant replaces the arm mesh): Return `true` in `ArmImplant#replacesLimb()`. This mod has no such mixin today, because Cyber Claws do not replace the limb.
 8. `ArmControlsMixin` + `ArmHardwareMixin`:
    - `ArmControls#deployable`, `anyDeployed`, `deployedOn`
    - `ArmControls#toggle` injected `@At(value = "INVOKE", target = "Lcom/chromeware/cyberware/GorillaCombat;deploy(Lnet/minecraft/world/entity/LivingEntity;)V", shift = At.Shift.AFTER)` so early returns (retractAll, disabled, holdingGun) are respected!
@@ -79,7 +79,9 @@ Before shipping any custom `VertexConsumer` / `RenderLayer` / `Model` code, veri
 - [ ] Pass `LivingEntityRenderer.getOverlayCoords(entity, 0.0F)` so hurt flash works.
 - [ ] Wrap `pose.pushPose()` / `pose.popPose()` in `try { ... } finally { pose.popPose(); }`.
 - [ ] Use `CyberwareRig.Fit.of(entity, armSide, armPart)` for arm X-center and `fit.slim()` check.
-- [ ] Guard rendering with `ArmImplants.active(entity, armSide)` and `!entity.isInvisible() && !entity.isSpectator()`.
+- [ ] Guard rendering by implant type, plus `!entity.isInvisible() && !entity.isSpectator()`:
+  - Limb-replacing hardware: `ArmImplants.active(entity, armSide)`.
+  - Overlay/cutout hardware: `ArmHardware.fitted(entity, armSide, item)` and `!ImplantDisplay.hidden(entity, key)`. `active` is always `false` for these, so using it makes them invisible.
 
 ## 5. Integrating With Create, Guns, Humanity & Psychosis
 
@@ -97,5 +99,5 @@ Before shipping any custom `VertexConsumer` / `RenderLayer` / `Model` code, veri
 
 1. Read the newest file in `run/crash-reports/` (or `run/logs/latest.log`).
 2. Identify the exact failing frame and every mixin listed on the crashing class (`pl:mixin:APP:...`).
-3. If the crash involves a `com.chromeware.*` class or vanilla renderer wrapped by Chromeware, disassemble the relevant Chromeware method with `javap -cp .inspect\chromeware-1.5.1.jar -p -c <class>`.
+3. If the crash involves a `com.chromeware.*` class or vanilla renderer wrapped by Chromeware, disassemble the relevant Chromeware method with `javap -cp .inspect\chromeware-1.5.5.jar -p -c <class>`.
 4. Fix the root cause (never swallow exceptions silently), run `.\gradlew.bat build --no-daemon`, and confirm zero compile or mixin errors.

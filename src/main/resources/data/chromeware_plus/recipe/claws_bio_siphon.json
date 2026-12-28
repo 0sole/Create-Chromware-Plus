@@ -1,0 +1,65 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "minecraft:glass_bottle"
+  },
+  "loops": 2,
+  "results": [
+    {
+      "id": "chromeware_plus:claws_bio_siphon"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "chromeware:incomplete_augment"
+        },
+        {
+          "item": "minecraft:glistering_melon_slice"
+        }
+      ],
+      "results": [
+        {
+          "id": "chromeware:incomplete_augment"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "chromeware:incomplete_augment"
+        },
+        {
+          "item": "create:fluid_pipe"
+        }
+      ],
+      "results": [
+        {
+          "id": "chromeware:incomplete_augment"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "chromeware:incomplete_augment"
+        },
+        {
+          "item": "create:precision_mechanism"
+        }
+      ],
+      "results": [
+        {
+          "id": "chromeware:incomplete_augment"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "chromeware:incomplete_augment"
+  }
+}

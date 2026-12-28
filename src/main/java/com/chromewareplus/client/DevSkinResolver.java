@@ -14,12 +14,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Dev-only ({@code !FMLEnvironment.production}) helper that resolves the real Mojang skin
- * for the dev test account {@code 0Sole} when running offline via {@code gradlew runClient}.
+ * for the dev test account (set by the {@code client} run in build.gradle) when running offline via {@code gradlew runClient}.
  * Completely inert in production builds.
  */
 public final class DevSkinResolver {
-    private static final String DEV_NAME = "0Sole";
-    private static final UUID DEV_MOJANG_UUID = UUID.fromString("e7344a54-8f00-4f9a-93f1-7f9b859f1674");
+    private static final String DEV_NAME = System.getProperty("chromeware_plus.devSkin.name");
+    private static final String DEV_MOJANG_UUID = System.getProperty("chromeware_plus.devSkin.uuid");
 
     private static final AtomicBoolean FETCH_STARTED = new AtomicBoolean(false);
     private static volatile PlayerSkin resolvedSkin;
@@ -27,7 +27,7 @@ public final class DevSkinResolver {
     private DevSkinResolver() {}
 
     public static PlayerSkin resolve(AbstractClientPlayer player) {
-        if (FMLEnvironment.production || player == null) {
+        if (FMLEnvironment.production || player == null || DEV_NAME == null || DEV_MOJANG_UUID == null) {
             return null;
         }
         GameProfile profile = player.getGameProfile();
@@ -41,7 +41,7 @@ public final class DevSkinResolver {
             Minecraft mc = Minecraft.getInstance();
             CompletableFuture.runAsync(() -> {
                 try {
-                    ProfileResult result = mc.getMinecraftSessionService().fetchProfile(DEV_MOJANG_UUID, false);
+                    ProfileResult result = mc.getMinecraftSessionService().fetchProfile(UUID.fromString(DEV_MOJANG_UUID), false);
                     if (result != null && result.profile() != null) {
                         mc.getSkinManager().getOrLoad(result.profile()).thenAccept(skin -> {
                             if (skin != null) {

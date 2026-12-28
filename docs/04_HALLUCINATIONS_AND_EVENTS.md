@@ -15,12 +15,12 @@ Olaylar tek düze efektler değil, **sunucunun bağlamı okuyup başlattığı, 
 [İstemci: Algı Sahneleyici (Client-Side)]
   ├── Sahte animasyon / sahte pozisyon / sahte hedefleme render'ı
   ├── HUD glitch, renk kayması, sahte uyarılar
-  ├── Yerel ses efektleri & Voice Chat bozulması
+  ├── Yerel ses efektleri
   └── Gerekirse sunucuya refleks tetikleme (ör. Sandevistan) bildirimi
 ```
 
 Bu yapı sayesinde:
-* Diğer oyuncuların ekranında hiçbir şey değişmez — **sadece etkilenen oyuncu o "gerçekliği" yaşar.**
+* Halüsinasyonun kendisini **yalnızca etkilenen oyuncu görür.** Diğer oyuncular sadece dış belirtileri (göz seğirmesi, kıvılcım, parazit sesi) fark edebilir.
 * Çok oyunculu ortamda *"Az önce köpeğime neden silah çektin?!"* / *"Ne diyorsun, elimde kazma vardı!"* tarzı organik paranoya ve sosyal entrikalar doğar.
 
 ---
@@ -38,7 +38,7 @@ Bu yapı sayesinde:
 ## 3. Uygulanan 13 Yerel Spark Olayı *(Sıfır Chat Spam, Sıfır Sahte 2D Kutu)*
 
 Tüm olaylar doğrudan Create: Chromeware 1.5.5'in yerel sistemlerini (`PsychosisClient`, `Hallucinations`, `Holocall`, `KiroshiHighlights`, `PsychoEyes`, `HumanitySounds`) kullanır:
-1. **`BETRAYAL_SPARK`:** Yakındaki dost oyuncu/köylü/evcil hayvan tehdit gibi görünür, elinde kurulu silah tutar; Sandevistan varsa otomatik açılır (*Tetik Disiplini* vs *Mutlu Son Yok* seçimi).
+1. **`BETRAYAL_SPARK`:** Yakındaki dost oyuncu/köylü/evcil hayvan tehdit gibi görünür, silahını doldurur, nişan alır ve zararsız hayali bir ok atar (yalnızca istemcide, `BetrayalScene`); Sandevistan varsa otomatik açılır (*Tetik Disiplini* vs *Mutlu Son Yok* seçimi).
 2. **`CHROME_REFLEX`:** Kol implantı, Sandevistan veya hotbar silahı refleksif olarak devreye girer.
 3. **`DECEPTIVE_HUD`:** Can barı kısa süreliğine kritik düşük görünür (`SparkDeceptiveHudMixin`).
 4. **`MICRO_BLACKOUT`:** Kısa bilinç kopması; gözler açıldığında silah veya kol implantı çekili uyanılır.
@@ -67,4 +67,5 @@ Tüm olaylar doğrudan Create: Chromeware 1.5.5'in yerel sistemlerini (`Psychosi
 * **Delilik (Madness) Sırasında Tam Bastırma:** Bağımsız Delilik aktifken hem tüm Spark olayları hem de base Chromeware'in yerel `Hallucinations`, `PsychosisClient`, `Shadows`, `Cyberpsycho` ve `PsychosisBerserk` kontrol kaybı efektleri anında temizlenir ve kilitlenir.
 * **Çok Oyunculu Dış Belirtiler:** Düşük İnsanlıkta/Gizli Zihinde `PsychoEyes` + `HumanitySounds.GLITCH` + elektrik kıvılcımları; Delilik sırasında ise hızlı göz glitch'i + altın kıvılcımlar diğer oyuncular tarafından görülür.
 * **İstemci Erişilebilirlik Ayarları (`chromeware_plus-client.toml`):** `reduceFlashes` (fotosensitivite modu), `cameraShakeIntensity`, `madnessTintIntensity`, `madnessLaughVolume`, `sparkShaderIntensity`, `blackoutMaxOpacity` ve `showSmartLinkLockHighlight` üzerinden tüm görsel/sarsıntı/ses efektleri oyuncu tarafında yumuşatılabilir veya kapatılabilir.
+* **Sunucu Ayarları (`[spark]`):** `enableSparks` tüm olayları kapatır, `frequencyMultiplier` sıklığı ayarlar, `[spark.events]` altında her olayın kendi anahtarı vardır.
 * *(Not: `Simple Voice Chat` ses bozulmaları v1.1+ opsiyonel listesine ayrılmıştır.)*

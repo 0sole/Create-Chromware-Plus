@@ -141,6 +141,11 @@ public final class SparkEventManager {
             return;
         }
 
+        double frequency = ChromewarePlusConfig.sparkFrequency();
+        if (frequency <= 0.0D) {
+            return;
+        }
+
         // Hidden Sanity can trigger eerie early cracks even when visible Humanity still looks comfortable (< 86%)!
         boolean humanityEligible = currentHumanity < 72.0D;
         boolean hiddenCrackEligible = hiddenRatio < 0.62D && currentHumanity < 86.0D;
@@ -150,13 +155,13 @@ public final class SparkEventManager {
         }
 
         boolean medicated = Humanity.state(player).doseTicks() > 0;
-        long minCooldown = computeMinCooldownTicks(currentHumanity, hiddenRatio, trauma, medicated);
+        long minCooldown = Math.round(computeMinCooldownTicks(currentHumanity, hiddenRatio, trauma, medicated) / frequency);
         long last = LAST_SPARK_TICK.getOrDefault(player.getUUID(), -minCooldown);
         if (now - last < minCooldown) {
             return;
         }
 
-        double chance = computeSparkChance(currentHumanity, hiddenRatio, profile, trauma, medicated);
+        double chance = computeSparkChance(currentHumanity, hiddenRatio, profile, trauma, medicated) * frequency;
         RandomSource rng = player.getRandom();
         if (rng.nextDouble() < chance) {
             SparkEventType chosen = chooseContextualEvent(player, currentHumanity, hiddenRatio, trauma, medicated, rng);
@@ -323,7 +328,7 @@ public final class SparkEventManager {
             boolean medicated,
             RandomSource rng
     ) {
-        boolean hasNearbySubject = findBetrayalSubject(player) != null;
+        boolean hasNearbySubject = findBetrayalGunman(player) != null;
         boolean hasPeacefulNearby = hasPeacefulMobNearby(player, 24.0D);
         boolean hasAnyLivingInRange = findNearestLiving(player, 58.0D) != null;
         boolean hasCloseLiving = findNearestLiving(player, 24.0D) != null;
@@ -403,7 +408,7 @@ public final class SparkEventManager {
             }
         }
         if (total <= 0.0D) {
-            return SparkEventType.PHANTOM_ECHO;
+            return null; // every eligible event is switched off in the config
         }
         double roll = rng.nextDouble() * total;
         double acc = 0.0D;
@@ -417,11 +422,11 @@ public final class SparkEventManager {
                 return entry.getKey();
             }
         }
-        return SparkEventType.PHANTOM_ECHO;
+        return null;
     }
 
     private static void addWeight(Map<SparkEventType, Double> map, SparkEventType type, double weight) {
-        if (weight > 0.0D) {
+        if (weight > 0.0D && ChromewarePlusConfig.sparkEventEnabled(type)) {
             map.put(type, map.getOrDefault(type, 0.0D) + weight);
         }
     }
@@ -456,7 +461,10 @@ public final class SparkEventManager {
         switch (type) {
             case BETRAYAL_SPARK -> {
                 duration = scaleTicks(80 + rng.nextInt(25), intensityScale, 130);
-                LivingEntity subject = findBetrayalSubject(player);
+                LivingEntity subject = findBetrayalGunman(player);
+                if (subject == null) {
+                    subject = findBetrayalSubject(player); // admin trigger with no player or villager around
+                }
                 TamableAnimal pet = findNearbyPlayerPet(player);
                 if (subject == null) {
                     subject = pet;
@@ -618,6 +626,18 @@ public final class SparkEventManager {
             return true;
         }
         return entity instanceof TamableAnimal pet && pet.isTame();
+    }
+
+    /** Someone who can visibly aim a weapon: another player, otherwise a villager. Golems and pets have no way to hold one. */
+    private static LivingEntity findBetrayalGunman(ServerPlayer player) {
+        List<LivingEntity> gunmen = player.level().getEntitiesOfClass(
+                LivingEntity.class, player.getBoundingBox().inflate(18.0D),
+                e -> e != player && e.isAlive() && !e.isSpectator() && !e.isBaby()
+                        && (e instanceof ServerPlayer || e instanceof AbstractVillager)
+        );
+        List<LivingEntity> players = gunmen.stream().filter(ServerPlayer.class::isInstance).toList();
+        List<LivingEntity> pool = players.isEmpty() ? gunmen : players;
+        return pool.isEmpty() ? null : pool.get(player.getRandom().nextInt(pool.size()));
     }
 
     private static LivingEntity findBetrayalSubject(ServerPlayer player) {

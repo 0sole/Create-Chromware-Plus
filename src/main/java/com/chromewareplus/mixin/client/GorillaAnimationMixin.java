@@ -5,6 +5,7 @@ import com.chromeware.client.cyberware.GorillaAnimation;
 import com.chromeware.client.monowire.MonowireFirstPerson;
 import com.chromewareplus.ChromewarePlus;
 import com.chromewareplus.client.ArmInspectClient;
+import com.chromewareplus.client.CyberClawsAnimation;
 import com.chromewareplus.network.ArmInspectBroadcastPayload;
 import com.zigythebird.playeranim.animation.PlayerAnimResources;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
@@ -30,7 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Hooks custom H-key Gorilla Arms inspect animation ({@code chromeware_plus:gorilla_inspect})
+ * Hooks custom inspect-key Gorilla Arms inspect animation ({@code chromeware_plus:gorilla_inspect})
  * directly into Create: Chromeware's native {@link GorillaAnimation} controller so both
  * 1st-person ({@code gorilla_camera}) and 3rd-person ({@code left_arm} + mirrored right arm)
  * play smoothly and yield immediately if the player punches, blocks, or retracts.
@@ -99,6 +100,20 @@ public abstract class GorillaAnimationMixin extends PlayerAnimationController {
     ) {
         if (player != null && ArmInspectClient.isPlayingGorillaInspect(player, arm)) {
             cir.setReturnValue(null);
+        }
+    }
+
+    /**
+     * {@code BodyMotion.pose} is the only caller of {@code playing} and asks Gorilla Arms first for each arm.
+     * An arm carries one implant, so handing it the Cyber Claws clip here gives claws the same full-body 3rd-person motion.
+     */
+    @Inject(method = "playing", at = @At("HEAD"), cancellable = true)
+    private static void chromewarePlus$poseBodyWithClaws(
+            AbstractClientPlayer player, HumanoidArm arm, CallbackInfoReturnable<IAnimation> cir
+    ) {
+        IAnimation claws = player != null ? CyberClawsAnimation.playing(player, arm) : null;
+        if (claws != null) {
+            cir.setReturnValue(claws);
         }
     }
 

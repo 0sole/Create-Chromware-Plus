@@ -213,7 +213,7 @@ public final class ProfileCommands {
         mob.setCustomName(Component.literal("Cyberpsycho"));
 
         ctx.getSource().sendSuccess(
-                () -> Component.literal("§c[Chromeware Plus]§r Spawned Cyberpsycho Vindicator (Sandevistan + Mantis Blades)."),
+                () -> Component.translatable("command.chromeware_plus.test.psycho_spawned"),
                 true
         );
         return 1;
@@ -229,13 +229,13 @@ public final class ProfileCommands {
         );
         Mob nearest = mobs.stream().min(Comparator.comparingDouble(m -> m.distanceToSqr(player))).orElse(null);
         if (nearest == null) {
-            ctx.getSource().sendFailure(Component.literal("No living mob found within 12 blocks."));
+            ctx.getSource().sendFailure(Component.translatable("command.chromeware_plus.test.no_mob", 12));
             return 0;
         }
         nearest.setData(ChromedMobs.CYBERPSYCHO, true);
         ChromedMobs.refit(nearest);
         ctx.getSource().sendSuccess(
-                () -> Component.literal("§c[Chromeware Plus]§r Converted " + nearest.getDisplayName().getString() + " into a permanent Cyberpsycho!"),
+                () -> Component.translatable("command.chromeware_plus.test.psycho_made", nearest.getDisplayName()),
                 true
         );
         return 1;
@@ -249,7 +249,7 @@ public final class ProfileCommands {
             sb.append(all[i].serializedName());
         }
         ctx.getSource().sendSuccess(
-                () -> Component.literal("§b[Chromeware Plus]§r Spark Events (" + all.length + "): §7" + sb),
+                () -> Component.translatable("command.chromeware_plus.spark.list", all.length, sb.toString()),
                 false
         );
         return all.length;
@@ -263,7 +263,7 @@ public final class ProfileCommands {
         } else {
             type = SparkEventType.byName(eventName);
             if (type == null) {
-                ctx.getSource().sendFailure(Component.literal("Unknown spark event: " + eventName));
+                ctx.getSource().sendFailure(Component.translatable("command.chromeware_plus.spark.unknown", eventName));
                 return 0;
             }
         }
@@ -311,12 +311,14 @@ public final class ProfileCommands {
             String hidDrainFormatted = String.format(Locale.ROOT, "%.2fx", data.hiddenPsycheDrainMultiplier());
             HiddenTraumaData trauma = target.getData(NeuralProfileAttachments.HIDDEN_TRAUMA);
             String latentFormatted = String.format(Locale.ROOT, "%.1f", trauma.latentTrauma());
-            String depStatus = trauma.medicationDependent() ? "DEPENDENT" : "OK";
+            Component depStatus = Component.translatable(trauma.medicationDependent()
+                    ? "command.chromeware_plus.profile.meds_dependent" : "command.chromeware_plus.profile.meds_ok");
             String flavor = String.format(Locale.ROOT, "V:%.0f/I:%.0f/C:%.0f",
                     trauma.violenceWeight(), trauma.isolationWeight(), trauma.chromeWeight());
-            String madnessStr = MadnessManager.isActive(target)
-                    ? String.format(Locale.ROOT, "ACTIVE(%.1fs)", MadnessManager.remainingTicks(target) / 20.0D)
-                    : String.format(Locale.ROOT, "%.2f%%", MadnessManager.computeTriggerChance(target, 1) * 100.0D);
+            Component madnessStatus = MadnessManager.isActive(target)
+                    ? Component.translatable("command.chromeware_plus.profile.madness_active",
+                            String.format(Locale.ROOT, "%.1f", MadnessManager.remainingTicks(target) / 20.0D))
+                    : Component.literal(String.format(Locale.ROOT, "%.2f%%", MadnessManager.computeTriggerChance(target, 1) * 100.0D));
 
             ctx.getSource().sendSuccess(() -> Component.translatable(
                     "command.chromeware_plus.profile.hidden_info",
@@ -324,7 +326,8 @@ public final class ProfileCommands {
                     curFormatted,
                     maxFormatted,
                     hidDrainFormatted
-            ).append(Component.literal(" | Latent: " + latentFormatted + " [" + flavor + "] | Meds: " + depStatus + " | Madness: " + madnessStr))
+            ).append(Component.translatable("command.chromeware_plus.profile.hidden_extra",
+                    latentFormatted, flavor, depStatus, madnessStatus))
                     .withStyle(ChatFormatting.GRAY), false);
         }
         return 1;

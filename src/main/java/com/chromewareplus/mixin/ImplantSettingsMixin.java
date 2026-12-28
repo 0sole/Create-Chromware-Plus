@@ -15,7 +15,7 @@ import java.util.Map;
  * Create: Chromeware's own {@link ImplantSettings#stat(String, String, double)} pipeline so
  * both real gameplay AND dynamic tooltips update automatically.
  *
- * <p>Only overrides when Create: Chromeware's returned value still matches its stock 1.5.1 default,
+ * <p>Only overrides when Create: Chromeware's returned value still matches its stock 1.5.5 default,
  * preserving any manual edits an admin makes in {@code chromeware-server.toml}.</p>
  */
 @Mixin(value = ImplantSettings.class, remap = false)

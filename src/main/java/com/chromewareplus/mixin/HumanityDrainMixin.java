@@ -26,7 +26,8 @@ import java.util.List;
 /**
  * Hooks Create: Chromeware's {@link Humanity} class to:
  * <ol>
- *   <li>Scale incoming humanity strain and permanent loss by the player's innate {@code humanityDrainMultiplier}.</li>
+ *   <li>Scale incoming humanity strain (including {@code lose}, which delegates to it) and active implant use ({@code wear})
+ *       by the player's innate {@code humanityDrainMultiplier}, plus the Madness discount while Madness is active.</li>
  *   <li>Quietly feed active chrome usage into {@link HiddenSanityManager}'s delayed latent trauma pool.</li>
  *   <li>Detect new cyberware installations for the co-op "Major Leagues" advancement.</li>
  * </ol>
@@ -34,13 +35,15 @@ import java.util.List;
 @Mixin(value = Humanity.class, remap = false)
 public final class HumanityDrainMixin {
 
+    // Humanity.lose(...) delegates to strain(...), so scaling here covers both; hooking lose too would apply it twice.
     @ModifyVariable(method = "strain", at = @At("HEAD"), argsOnly = true, index = 1)
     private static double chromewarePlus$scaleStrain(double amount, Player player) {
         return chromewarePlus$scaleLoss(amount, player);
     }
 
-    @ModifyVariable(method = "lose", at = @At("HEAD"), argsOnly = true, index = 1)
-    private static double chromewarePlus$scalePermanentLoss(double amount, Player player) {
+    // used(), activated() and running implants all pay through wear(...), which writes USE_LOSS without calling strain(...).
+    @ModifyVariable(method = "wear", at = @At("HEAD"), argsOnly = true, index = 1)
+    private static double chromewarePlus$scaleWear(double amount, Player player) {
         return chromewarePlus$scaleLoss(amount, player);
     }
 

@@ -18,6 +18,7 @@ out/
 # Minecraft runs
 run/
 run-base/
+run-gametest/
 run-data/
 logs/
 crash-reports/

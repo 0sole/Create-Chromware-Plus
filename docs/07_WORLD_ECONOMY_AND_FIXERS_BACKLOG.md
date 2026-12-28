@@ -1,6 +1,6 @@
 # 07 — Dünya, Ekonomi ve İş Verenler (Gelecek Fazlar / Fikir Parkı)
 
-> **Durum:** Fikir Parkı (Backlog — Faz 4+ / İleri Genişletme)  
+> **Durum:** Fikir Parkı (Backlog — Faz 5+ / v1.1+ / İleri Genişletme)  
 > Çekirdek sistemler (Sinirsel Profil, İmplantlar, Halüsinasyon/Kıvılcım Motoru, Mod Uyumluluğu) oturduktan sonra sırayla değerlendirilecek dünya ve ekonomi fikirleridir.
 
 ---

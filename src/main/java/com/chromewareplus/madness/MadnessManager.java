@@ -65,6 +65,9 @@ public final class MadnessManager {
     private static final DustParticleOptions GOLDEN_SPARK =
             new DustParticleOptions(new Vector3f(0.96F, 0.76F, 0.16F), 0.72F);
 
+    /** Game time until which Madness cannot re-trigger; saved on the player so relogging does not clear it. */
+    private static final String TAG_COOLDOWN_UNTIL = "chromeware_plus_madness_cooldown_until";
+
     private static final Map<UUID, ActiveRun> ACTIVE_RUNS = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> COOLDOWN_UNTIL = new ConcurrentHashMap<>();
 
@@ -270,6 +273,7 @@ public final class MadnessManager {
         ActiveRun run = new ActiveRun(clamped);
         ACTIVE_RUNS.put(player.getUUID(), run);
         COOLDOWN_UNTIL.remove(player.getUUID());
+        player.getPersistentData().remove(TAG_COOLDOWN_UNTIL);
 
         applyModifiers(player);
         // Immediate 15% cooldown shave on currently ticking Chromeware implants so the surge feels instant
@@ -309,7 +313,9 @@ public final class MadnessManager {
 
         int cd = refractoryCooldownTicks();
         if (cd > 0) {
-            COOLDOWN_UNTIL.put(player.getUUID(), player.level().getGameTime() + cd);
+            long until = player.level().getGameTime() + cd;
+            COOLDOWN_UNTIL.put(player.getUUID(), until);
+            player.getPersistentData().putLong(TAG_COOLDOWN_UNTIL, until);
         }
 
         PacketDistributor.sendToPlayer(player, new MadnessEventPayload(
@@ -348,6 +354,25 @@ public final class MadnessManager {
                 }
             }
         }
+    }
+
+    /** Continues a run that was interrupted by a logout, crash or world close. */
+    private static void resumeSavedRun(ServerPlayer player) {
+        MadnessState saved = player.hasData(NeuralProfileAttachments.MADNESS_STATE)
+                ? player.getData(NeuralProfileAttachments.MADNESS_STATE) : MadnessState.INACTIVE;
+        if (!saved.active() || saved.remainingTicks() <= 0 || !player.isAlive() || !isEnabled()) {
+            stop(player, false);
+            return;
+        }
+        ActiveRun run = new ActiveRun(saved.remainingTicks());
+        run.maxTicks = Math.max(saved.maxTicks(), saved.remainingTicks());
+        run.kills = saved.kills();
+        ACTIVE_RUNS.put(player.getUUID(), run);
+        applyModifiers(player);
+        syncAttachment(player, new MadnessState(true, run.remainingTicks, run.maxTicks, run.kills));
+        PacketDistributor.sendToPlayer(player, new MadnessEventPayload(
+                MadnessEventPayload.KIND_START, run.remainingTicks, run.maxTicks, run.kills
+        ));
     }
 
     public static void stop(ServerPlayer player, boolean sendPacket) {
@@ -425,20 +450,41 @@ public final class MadnessManager {
 
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            // Clear any stale state left over from a disconnect during Madness
-            stop(player, false);
+            long until = player.getPersistentData().getLong(TAG_COOLDOWN_UNTIL);
+            if (until > player.level().getGameTime()) {
+                COOLDOWN_UNTIL.put(player.getUUID(), until);
+            } else {
+                player.getPersistentData().remove(TAG_COOLDOWN_UNTIL);
+            }
+            resumeSavedRun(player);
         }
     }
 
     public static void onPlayerClone(PlayerEvent.Clone event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            Long until = COOLDOWN_UNTIL.get(player.getUUID());
+            if (until != null) {
+                player.getPersistentData().putLong(TAG_COOLDOWN_UNTIL, until);
+            }
+            ActiveRun run = ACTIVE_RUNS.get(player.getUUID());
+            if (!event.isWasDeath() && run != null) {
+                // Returning from the End also clones the player; the run must survive that
+                applyModifiers(player);
+                syncAttachment(player, new MadnessState(true, run.remainingTicks, run.maxTicks, run.kills));
+                return;
+            }
             stop(player, false);
         }
     }
 
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            stop(player, false);
+            // Keep the exact remaining run on the player so logging out cannot dodge the comedown
+            ActiveRun run = ACTIVE_RUNS.remove(player.getUUID());
+            if (run != null && run.remainingTicks > 0) {
+                syncAttachment(player, new MadnessState(true, run.remainingTicks, run.maxTicks, run.kills));
+            }
+            removeModifiers(player);
             COOLDOWN_UNTIL.remove(player.getUUID());
         }
     }

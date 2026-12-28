@@ -1,6 +1,7 @@
 package com.chromewareplus.item;
 
 import com.chromeware.augment.AugmentItem;
+import com.chromewareplus.combat.ArmorShred;
 import com.chromewareplus.config.ChromewarePlusConfig;
 import com.chromewareplus.cyberware.CyberClawsImplant;
 import net.minecraft.ChatFormatting;
@@ -43,13 +44,21 @@ public final class ChromewareStyleTooltips {
 
         // Description section (wrapped to 42 chars, matching Mantis Blades / Gorilla Arms)
         List<Component> desc = new ArrayList<>();
-        int armorPenPct = (int) Math.round(CyberClawsImplant.maxArmorPenalty() * 100.0D);
+        boolean armorRipper = CyberClawsImplant.hasAugment(stack, ModItems.CLAWS_ARMOR_RIPPER.get());
+        double armorPen = CyberClawsImplant.maxArmorPenalty()
+                * (armorRipper ? CyberClawsImplant.armorRipperPenaltyMultiplier() : 1.0D);
+        int armorPenPct = (int) Math.round(armorPen * 100.0D);
         Component armorPenTag = Component.translatable("format.chromeware_plus.pct_neg", armorPenPct).withStyle(BAD);
         wrapInto(Component.translatable("tooltip.chromeware_plus.cyber_claws.desc1", armorPenTag).withStyle(TEXT), desc);
         wrapInto(Component.translatable("tooltip.chromeware_plus.cyber_claws.desc2").withStyle(TEXT), desc);
-        boolean bloodlust = CyberClawsImplant.hasBloodlustAugment(stack);
-        if (bloodlust) {
+        if (CyberClawsImplant.hasBloodlustAugment(stack)) {
             wrapInto(Component.translatable("tooltip.chromeware_plus.cyber_claws.desc_bloodlust").withStyle(TEXT), desc);
+        }
+        if (armorRipper) {
+            wrapInto(Component.translatable("tooltip.chromeware_plus.cyber_claws.desc_armor_ripper").withStyle(TEXT), desc);
+        }
+        if (CyberClawsImplant.hasAugment(stack, ModItems.CLAWS_BIO_SIPHON.get())) {
+            wrapInto(Component.translatable("tooltip.chromeware_plus.cyber_claws.desc_bio_siphon").withStyle(TEXT), desc);
         }
         addSection(out, desc);
 
@@ -57,8 +66,7 @@ public final class ChromewareStyleTooltips {
         List<Component> stats = new ArrayList<>();
         String dmgStr = formatNumber(CyberClawsImplant.rawDamage());
         String spdStr = formatNumber(20.0D / Math.max(1, CyberClawsImplant.slashCooldownTicks()));
-        int cap = CyberClawsImplant.capacityCost()
-                + (bloodlust ? CyberClawsImplant.bloodlustCapacityCost() : 0);
+        int cap = CyberClawsImplant.totalCapacityCost(stack);
 
         stats.add(labelValue("tooltip.chromeware_plus.stat.damage", dmgStr, VALUE));
         stats.add(labelValue("tooltip.chromeware_plus.stat.attack_speed", spdStr, VALUE));
@@ -100,27 +108,39 @@ public final class ChromewareStyleTooltips {
         addSection(out, desc);
 
         List<Component> stats = new ArrayList<>();
-        stats.add(labelValue("tooltip.chromeware_plus.stat.capacity", Integer.toString(SmartLinkItem.CAPACITY_COST), BAD));
+        stats.add(labelValue("tooltip.chromeware_plus.stat.capacity", Integer.toString(SmartLinkItem.capacityCost()), BAD));
         addSection(out, stats);
 
         return out;
     }
 
-    public static List<Component> describeBloodlust(AugmentItem item) {
+    public static List<Component> describeClawAugment(AugmentItem item) {
         List<Component> out = new ArrayList<>();
         Component targetName = item.target();
         out.add(Component.translatable("tooltip.chromeware_plus.augment_category", targetName).withStyle(CATEGORY));
 
-        // Description
+        // Description + stats (exact Chromeware augment stats layout)
         List<Component> desc = new ArrayList<>();
-        wrapInto(Component.translatable("tooltip.chromeware_plus.claws_bloodlust.desc").withStyle(TEXT), desc);
+        List<Component> stats = new ArrayList<>();
+        if (item == ModItems.CLAWS_ARMOR_RIPPER.get()) {
+            wrapInto(Component.translatable("tooltip.chromeware_plus.claws_armor_ripper.desc",
+                    goodReduction(ArmorShred.shredPerHit()), goodReduction(ArmorShred.maxShred()),
+                    Component.literal(formatNumber(ArmorShred.shredTicks() / 20.0D)).withStyle(VALUE)
+            ).withStyle(TEXT), desc);
+            stats.add(Component.translatable("tooltip.chromeware_plus.stat.armor_penalty",
+                    goodReduction(1.0D - CyberClawsImplant.armorRipperPenaltyMultiplier())).withStyle(TEXT));
+        } else if (item == ModItems.CLAWS_BIO_SIPHON.get()) {
+            wrapInto(Component.translatable("tooltip.chromeware_plus.claws_bio_siphon.desc").withStyle(TEXT), desc);
+            stats.add(labelValue("tooltip.chromeware_plus.stat.heal_hit", "+" + formatNumber(CyberClawsImplant.bioSiphonHitHeal()), GOOD));
+            stats.add(labelValue("tooltip.chromeware_plus.stat.heal_kill", "+" + formatNumber(CyberClawsImplant.bioSiphonKillHeal()), GOOD));
+        } else {
+            wrapInto(Component.translatable("tooltip.chromeware_plus.claws_bloodlust.desc").withStyle(TEXT), desc);
+            Component bleedPct = Component.translatable("format.chromeware_plus.pct_pos", 100).withStyle(GOOD);
+            stats.add(Component.translatable("tooltip.chromeware_plus.stat.bleed_chance", bleedPct).withStyle(TEXT));
+        }
         addSection(out, desc);
 
-        // Stats (exact Chromeware augment stats layout)
-        List<Component> stats = new ArrayList<>();
-        Component bleedPct = Component.translatable("format.chromeware_plus.pct_pos", 100).withStyle(GOOD);
-        stats.add(Component.translatable("tooltip.chromeware_plus.stat.bleed_chance", bleedPct).withStyle(TEXT));
-        int cap = CyberClawsImplant.bloodlustCapacityCost();
+        int cap = CyberClawsImplant.augmentCapacityCost(item);
         if (cap > 0) {
             stats.add(labelValue("tooltip.chromeware_plus.stat.capacity", "+" + cap, BAD));
         }
@@ -138,6 +158,10 @@ public final class ChromewareStyleTooltips {
         addSection(out, help);
 
         return out;
+    }
+
+    private static Component goodReduction(double share) {
+        return Component.translatable("format.chromeware_plus.pct_neg", (int) Math.round(share * 100.0D)).withStyle(GOOD);
     }
 
     private static MutableComponent labelValue(String labelKey, String value, Style valueStyle) {

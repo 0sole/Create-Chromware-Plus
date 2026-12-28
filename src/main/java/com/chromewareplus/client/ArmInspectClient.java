@@ -30,7 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Client-side controller for deployed Arm Implant Inspect animations (H key):
+ * Client-side controller for deployed Arm Implant Inspect animations (J key by default):
  * handles keybind input, per-entity animation trigger sequences, and synced metallic
  * audio + spark cues at exact impact frames.
  */
@@ -64,7 +64,7 @@ public final class ArmInspectClient {
     public static final KeyMapping INSPECT_KEY = new KeyMapping(
             "key.chromeware_plus.inspect_arm",
             InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_H,
+            GLFW.GLFW_KEY_J, // H is taken by TaCZ inspect and Chromeware's Capri
             "key.categories.chromeware_plus"
     );
 
@@ -185,7 +185,7 @@ public final class ArmInspectClient {
             return;
         }
 
-        // Consume H key presses while no GUI screen is open
+        // Consume inspect key presses while no GUI screen is open
         while (INSPECT_KEY.consumeClick()) {
             if (mc.screen == null && !mc.player.isSpectator() && hasInspectableArmOut(mc.player)) {
                 PacketDistributor.sendToServer(ArmInspectRequestPayload.INSTANCE);

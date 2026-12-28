@@ -9,16 +9,13 @@ Tüm opsiyonel mod entegrasyonları **yumuşak bağımlılık (soft dependency)*
 | **Create: Chromeware 1.5.5** | Zorunlu | Humanity API/hook'ları, implant slotları, mevcut implant denge revizyonu, refleks/cooldown/Stats entegrasyonu, Delilik & Spark bastırması. |
 | **Create** | Zorunlu | Ana modun üretim diliyle uyumlu tarifler (`Sequenced Assembly`, `Mechanical Crafter`, `Deployer`, `Spout`), mühendislik temalı implant sinerjileri. |
 | **TaCZ (Timeless and Classics Zero)** | Opsiyonel | **Smart Link** uyumluluğu, silah tutuş/nişan/geri tepme/şarjör etkileşimi, halüsinasyon sırasında arkadaşın elinde sahte silah nişanı render'ı, istemsiz silah çekme/nişan/tetik. |
-| **Point Blank** | Opsiyonel | TaCZ ile ortak bir **Silah Soyutlama Katmanı (`IGunCompatAdapter`)** üzerinden aynı Smart Link ve psikolojik olay desteği. |
-| **Simple Voice Chat** | Opsiyonel | Kriz anlarında gelen seslerin boğuklaştırılması (low-pass filter), kesilmesi (packet drop simülasyonu) veya parazitlenmesi. |
+| **Point Blank** | Opsiyonel | `GunCompatBridge` ve ana modun `GunCyberware` sınıfı üzerinden TaCZ ile aynı Smart Link ve psikolojik olay desteği. |
+| **Simple Voice Chat** | Ertelendi (v1.1+) | Kriz anlarında gelen seslerin boğuklaştırılması (low-pass filter), kesilmesi (packet drop simülasyonu) veya parazitlenmesi. |
 
-### Silah Uyumluluğu Mimarisi (`IGunCompatAdapter`)
-`TaCZ` ve `Point Blank` kodları doğrudan ana mantığın içine dağıtılmaz. Bunun yerine tek bir arayüz üzerinden yönetilir:
-* `isHoldingGun(Player)`
-* `findGunSlotInHotbar(Player)`
-* `applySmartLinkModifiers(Player, GunContext)`
-* `triggerInvoluntaryAim(Player, TargetPos)` / `triggerInvoluntaryFire(Player)`
-* `renderHallucinatedAimPose(RemotePlayer, TargetEntity)` *(Client-side)*
+### Silah Uyumluluğu Mimarisi
+Silah modlarının kodları ana mantığın içine dağıtılmaz. İki katman kullanılır:
+* **`com.chromeware.compat.guns.GunCyberware`** (ana mod): TaCZ, Point Blank, Scorched ve Superb için silah algılama ve ateşli silah hasarı kontrolü.
+* **`GunCompatBridge`** (bu mod): Eşyanın silah olup olmadığını, hotbar'daki silah slotunu ve pompalı saldırılarını opsiyonel mod sınıflarını içe aktarmadan bulur.
 
 ---
 
@@ -47,7 +44,7 @@ Geliştirme ve test süreçlerinde hem hızlı test yapabilmek hem de gerçek mo
 | Kategori | Modlar (1.21.1 NeoForge) | Test Ortamındaki Amacı |
 |----------|--------------------------|------------------------|
 | **Zorunlu Temel** | `Create 6.0.10+`, `Create: Chromeware 1.5.5` | Ana mod entegrasyonu, tarifler, implantlar, Delilik ve Humanity testleri. |
-| **Opsiyonel Entegrasyon** | `TaCZ`, `Point Blank`, `Simple Voice Chat` | Smart Link, silah halüsinasyonları ve ses bozulması testleri. |
+| **Opsiyonel Entegrasyon** | `TaCZ`, `Point Blank` | Smart Link ve silah halüsinasyonu testleri. |
 | **Geliştirici Konforu (QoL)** | `JEI` (Just Enough Items), `Mouse Tweaks`, `Jade` | Hızlı tarif/eşya kontrolü, envanter yönetimi ve blok/varlık bilgisi. |
 | **Performans & Render Testi** | `Sodium` *(1.21.1 NeoForge)*, `Lithium`, `FerriteCore`, `ImmediatelyFast` | Gerçek oyuncu ortamında FPS/render uyumluluğunu (özellikle Sodium ile sahte varlık/HUD shader uyumluluğunu) doğrulamak. |
 | **Profilleme** | `Spark` | Tekli ve çok oyunculu testlerde tick/MSPT ve ağ yükü ölçümü. |

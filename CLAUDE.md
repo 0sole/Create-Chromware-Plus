@@ -1,6 +1,6 @@
 # CLAUDE.md — Create: Chromeware Plus Handoff & Engineering Guide
 
-This file is the primary source of truth for **Claude Code** working on **Create: Chromeware Plus** (`chromeware_plus`). Read this completely before making changes. Additional deep design/architecture docs live in `docs/` and workspace skills live in `.agents/skills/`.
+This file is the single source of truth for every AI agent working on **Create: Chromeware Plus** (`chromeware_plus`). Read this completely before making changes. Additional deep design/architecture docs live in `docs/` and workspace skills live in `.agents/skills/`.
 
 ---
 
@@ -12,7 +12,21 @@ This file is the primary source of truth for **Claude Code** working on **Create
 - **Workspace Skills (Read When Relevant):**
   - `.agents/skills/mc-neoforge-chromeware-dev/SKILL.md` — NeoForge 1.21.1 + Chromeware 1.5.5 hooks, mixins, recipes, crash debugging.
   - `.agents/skills/mc-anti-slop-modeling/SKILL.md` + `references/chromeware-155-verified-palettes.md` — **Mandatory** before designing/editing any 3D model, texture, or 16×16 item icon (10–20 discrete verified palette colors, zero procedural gradients/noise, 1:1 texel density).
-  - `.agents/skills/mc-chromeware-modeling-art/SKILL.md` — Format-2 arm meshes, Blockbench/CyberwareRig, UV maps, `ImplantTint`, `PlayerAnimationLib`.
+  - `.agents/skills/mc-chromeware-modeling-art/SKILL.md` — Format-2 arm meshes, Blockbench/CyberwareRig, UV maps, `ImplantTint`.
+  - `.agents/skills/mc-chromeware-animation/SKILL.md` — `player_animations` clips, `pose_*` `BodyMotion` bones, `claws_morph`, inspect timing.
+
+### Native Feel Standards
+- **Use Chromeware's pipelines, never parallel hacks:**
+  - Render 1st-person arm hardware via `ArmFirstPerson#hardware` (`@At("TAIL")`), never by cancelling `PlayerRenderer#renderHand`.
+  - Suppress vanilla left-click while arm melee is deployed via `ArmHardware#meleeOut`.
+  - Hook `Hallucinations`, `PsychosisClient`, `Humanity`, `GunCyberware`, `KiroshiHighlights` and `Sandevistan` instead of 2D `graphics.fill` boxes or `[TAG]` chat spam.
+  - Use Netrunning (`Quickhack` / `Cyberdeck`) or Neck Port (`SkillShardItem`) systems instead of right-click potion-buff items.
+- **Match Chromeware's art and texel density:**
+  - Entity textures are 64×64 (or 32×32) hand-made pixel art, never 128×128 procedural patterns.
+  - Arm meshes support 4 variants (`right`, `left`, `slim_right`, `slim_left`) and 3 materials (`skin`, `sleeve`, `hardware`), with the left arm's own skin UVs.
+  - Arm items use `neoforge:separate_transforms` (16×16 icon in `gui`, 3D model elsewhere).
+  - 16×16 icons use hue-shifted dark outlines, never pure `#000000`, and angled silhouettes.
+- **Every gameplay item needs a Create-style recipe.** Never leave an item Creative-only.
 
 ---
 
@@ -65,7 +79,7 @@ All verified via `javap -cp .inspect/chromeware-1.5.5.jar`:
 ---
 
 ## 5. Complete Codebase Map (`com.chromewareplus`)
-All **41 mixins** are registered in `src/main/resources/chromeware_plus.mixins.json` (21 common, 20 client).
+All **44 mixins** are registered in `src/main/resources/chromeware_plus.mixins.json` (22 common, 22 client).
 
 ### Completed Features (Gold Standard — Builds Cleanly via `.\gradlew.bat build --no-daemon`)
 1. **Innate Neural Profile (`profile/`):**
@@ -85,20 +99,24 @@ All **41 mixins** are registered in `src/main/resources/chromeware_plus.mixins.j
    - Blockbench V8 model (`tools/blockbench/cyber_claws_v8.bbmodel`, V7 backup `cyber_claws_v7.bbmodel`, `models/cyberware/cyber_claws_mesh.json`, 64×64 `textures/entity/cyber_claws.png`, 12 verified Create: Chromeware 1.5.5 colors, 4 arm variants `right/left/slim_right/slim_left`, 3-stage articulated morph `opening_t=0.35`, 4-zone native `ImplantTint` in `assets/chromeware/models/cyberware/colors/cyber_claws.json`).
    - Combat: stacks to 2, dual-arm deploy via `R`, tap 3-hit rapid slash combo, hold-to-charge **Predatory Lunge-Rend** continuous swept dash hitbox, sword enchantments supported.
    - **`Bloodlust` (`chromeware_plus:claws_bloodlust`, `+4` capacity):** guaranteed bleed on normal slashes + lunge kill resets cooldown to `0`.
+   - **`Armor Ripper` (`claws_armor_ripper`, `+4`):** halves the armor damage penalty; each hit cracks 8% of the target's armor, up to 40%, for 5s (`combat/ArmorShred`). **`Bio-Siphon` (`claws_bio_siphon`, `+5`):** heals on hits against bleeding enemies and on claw kills. Max 2 of the 3 augments fit.
 6. **Smart Link v3 (`item/SmartLinkItem`, `combat/CombatEvents`, `client/SmartLinkClientHandler`):**
    - Hands slot implant (`-20%` ranged/firearm damage trade-off, `[smart_link]` config).
    - Pure occluded look-at gaze lock (`findLookedAtTarget`) + `1.2s` gaze memory for cover trick-shots + native `KiroshiHighlights` target highlight.
-   - Visible slowed cruising flight (`0.45x` with arrow base-damage compensation & temporary `noGravity`), alternating `24°` + upward "falso" curved arcs with continuous 3-step cyan+gold glowing trajectory ribbons for vanilla arrows/bolts/tridents AND modded guns (TaCZ, Point Blank, Scorched, Superb).
+   - Scanner lock: while `ImplantEffects.scanning` is on, targets the optic outlines through walls (`combat/ScannerSight`, mirrors `KiroshiHighlights`) can be locked too; shots leave cover on a `combat/CoverRoute` path.
+   - Visible slowed cruising flight (`0.45x` with arrow base-damage compensation & temporary `noGravity`), alternating `24°` + upward "falso" curved arcs with continuous 3-step cyan+gold glowing trajectory ribbons for vanilla arrows/bolts/tridents AND modded gun bullets (TaCZ, Scorched, Superb). Slowed bullets age by distance (`combat/SlowedShot`), or their short lifetime ends them mid-air. Clients never simulate them, because a gun mod's own gravity would drag the tracer off the path; they replay the server's positions (`ShotPlayback`). Point Blank cannot be guided: its guns are hitscan and its rockets fly their own trajectory.
    - Hand-crafted 16×16 Create-style icon (`textures/item/smart_link.png`, 16 verified colors, brass clasp + crimson cinder-flour lens).
 7. **Native Names, Tooltips & Create Crafting Recipes:**
    - `ImplantTooltipsMixin` + `ChromewareStyleTooltips` match Chromeware 1.5.5's exact index-1 placement, 42-char span-preserving wrap, and live `Damage`/`Attack Speed`/`Cyberware Capacity`/`Augments` sections.
    - Item names: `Cyber Claws` / `Siber Pençeler`, `Bloodlust` / `Kan Hırsı`, `Smart Link` / `Akıllı Bağlantı` (`overclock_shard` was completely removed).
    - Recipes in `data/chromeware_plus/recipe/`: `cyber_claws.json` (3×6 `create:mechanical_crafting`, `count: 2`, grindstone sharpening concept), `claws_bloodlust.json` (2-loop `create:sequenced_assembly`), `smart_link.json` (3×3 `minecraft:crafting_shaped`).
-8. **Arm Inspect (`H` Key) (`cyberware/ArmInspectManager`, `client/ArmInspectClient`, `GorillaAnimationMixin`, `MantisAnimationMixin`, `CyberClawsAnimation`):**
+8. **Arm Inspect (`J` key by default) (`cyberware/ArmInspectManager`, `client/ArmInspectClient`, `GorillaAnimationMixin`, `MantisAnimationMixin`, `CyberClawsAnimation`):**
    - Live for **Gorilla Arms** (`1.733s`, 3 knuckle slams), **Mantis Blades** (`5.317s`, 28-bone fold/unfold), and **Cyber Claws** (`2.80s` 50Hz `claws_inspect` + `claws_inspect_right`, `claws_morph` internal grindstone sharpening cycle `1.00 → 0.355 → 1.00`, synced grindstone/piston audio & per-arm bay sparks, instant combat interrupt).
 9. **Client Accessibility Config (`chromeware_plus-client.toml`):**
    - `reduceFlashes`, `cameraShakeIntensity`, `madnessTintIntensity`, `madnessLaughVolume`, `sparkShaderIntensity`, `blackoutMaxOpacity`, `showSmartLinkLockHighlight`.
-10. **35 Cyberpunk / Edgerunners Advancements (`NeuralProfileAdvancements`, `CyberpunkAdvancementEvents`, `SecondHeartMixin`, `MadnessManager`) + EN/TR Localization.**
+10. **Game Tests:** `gametest/PlusGameTests.java`, run with `.\gradlew.bat runGameTestServer -PnoLocalTestMods`. Not packed into the jar; add a test when you fix a Humanity, Madness or capacity bug.
+11. **Spark Config (`[spark]` in `chromeware_plus-server.toml`):** `enableSparks`, `frequencyMultiplier`, and one switch per event under `[spark.events]`.
+12. **35 Cyberpunk / Edgerunners Advancements (`NeuralProfileAdvancements`, `CyberpunkAdvancementEvents`, `SecondHeartMixin`, `MadnessManager`) + EN/TR Localization.**
 
 ---
 
@@ -110,8 +128,8 @@ The user explicitly set **Animations as #1 Priority** (most visible in-game) bef
 |---|---|---|---|---|
 | `gorilla_arms.json` | **38 clips** (ALL base Chromeware Gorilla clips: `deploy`, `retract`, `guard`, `jab`, `hook`, `uppercut`, `yield`, `charge`, `charged`, `smash`, `barrage_*`, `block*`, `grab`, `grip`, `throw` + `_rear`) | `GorillaAnimationMixin.redirectGorillaClips` redirects all 38 base lookups to `chromeware_plus:*` | Fully custom (`gorilla_camera`) | Preserves base `pose_*` `BodyMotion` bones. **Needs normal punch rework (`jab`/`hook`/`uppercut`/`yield`)!** |
 | `arm_inspect.json` | `gorilla_inspect`, `gorilla_inspect_right` (`1.733s`), `mantis_inspect_left`, `mantis_inspect_right` (`5.317s`, 28 bones) | `GorillaAnimationMixin`, `MantisAnimationMixin`, `ArmFirstPersonMixin` | Custom & polished | **Gap:** `left_arm` (Gorilla inspect) and `left_arm`/`right_arm` (Mantis inspect) are frozen on 1 static pose in 3rd person (Mantis's 26 blade bones DO animate). |
-| `cyber_claws.json` | **20 clips:** `guard`, `deploy`, `retract`, `slash_1/2/3`, `charge`, `heavy`, `yield` (+ `_rear`) + `claws_inspect` / `claws_inspect_right` (`2.80s`, `claws_morph`) | `CyberClawsAnimation`, `ArmFirstPersonMixin` | Custom (`claws_camera` + `claws_morph`); **needs V8 review/tuning** | **MAJOR GAP:** Has **ZERO `pose_*` (`BodyMotion`) bones** and is **NOT hooked into `BodyMotion`**! Torso/hips/legs stay vanilla stiff in 3rd person; only `left_arm` rotates. |
-| *(Monowire)* | **None yet** (base Chromeware `monowire.json` untouched: 16 clips using `right_arm`, `left_arm`, `wire_view`, `offhand_view`, `monowire_gate`, `pose_*`) | *(Needs `MonowireAnimationMixin` + `MonowireClientMixin`)* | Base mod | **Needs `H` inspect (`monowire_inspect`) + procedural glowing Heart (`♡`) wire curve!** |
+| `cyber_claws.json` | **20 clips:** `guard`, `deploy`, `retract`, `slash_1/2/3`, `charge`, `heavy`, `yield` (+ `_rear`) + `claws_inspect` / `claws_inspect_right` (`2.80s`, `claws_morph`) | `CyberClawsAnimation`, `ArmFirstPersonMixin` | Custom (`claws_camera` + `claws_morph`); **needs V8 review/tuning** | All 20 clips have `pose_*` (`BodyMotion`) bones, fed in by `GorillaAnimationMixin` (`playing` → `CyberClawsAnimation.playing`). Tune the values after an in-game look. |
+| *(Monowire)* | **None yet** (base Chromeware `monowire.json` untouched: 16 clips using `right_arm`, `left_arm`, `wire_view`, `offhand_view`, `monowire_gate`, `pose_*`) | *(Needs `MonowireAnimationMixin` + `MonowireClientMixin`)* | Base mod | **Needs inspect (`monowire_inspect`) + procedural glowing Heart (`♡`) wire curve!** |
 
 ### User's Authoring Tools in Repo
 - `animations/` — User's working Blender files (`gorilla_arms_idle.blend`, `gorilla_arms_R_use.blend`, `gorilla_arms_normal_punch_R_L_1.blend`, `gorilla_arms_inspect.blend`, `mantis_blades_inspect_1.blend`).
@@ -124,25 +142,22 @@ The user explicitly set **Animations as #1 Priority** (most visible in-game) bef
 
 ### Priority 1: Animations (Start Here!)
 1. **Cyber Claws 3rd-Person `BodyMotion` + Animation Tuning:**
-   - Hook `CyberClawsAnimation` into Create: Chromeware's `BodyMotion` (via `BodyMotionMixin`) and adapt `pose_arm`, `pose_chest`, `pose_hips`, `pose_near_foot`, `pose_far_foot`, `pose_stance`, `pose_kick`, `pose_rest`, `pose_other`, `pose_lead` bones from Mantis Blades / Gorilla Arms onto `cyber_claws.json` clips so 3rd-person combat has full-body Chromeware stances/lunges.
+   - **Done:** `pose_*` body motion on all 20 `cyber_claws.json` clips; the hook is `GorillaAnimationMixin#playing` → `CyberClawsAnimation.playing`.
    - Tune 1st-person Cyber Claws clips alongside user feedback on the new V8 model.
 2. **Gorilla Arms Normal Punch Rework:**
    - Overhaul `gorilla_jab`, `gorilla_hook`, `gorilla_uppercut` (+ `_rear`, optionally `gorilla_yield`) in `gorilla_arms.json` (preserving 3rd-person `pose_*` bones) with user's revised `.blend` punches.
    - Optional polish: add 3rd-person `left_arm`/`right_arm` movement to `gorilla_inspect` and `mantis_inspect_*` so arms aren't frozen in 3rd-person MP.
-3. **Monowire (Nano Kablo) `H` Inspect Animation — Glowing Heart (`♡`):**
+3. **Monowire (Nano Kablo) Inspect Animation — Glowing Heart (`♡`):**
    - Verified in `chromeware-1.5.5.jar`: `MonowireClient.snapshot(...)` / `MonowireClient.currentWires(...)` feeds a procedural `Vec3[]` curve to `MonowireCableRenderer.curve(...)` (with `MonowireCableRenderer.color(entity)` respecting user's `Customize` tint!).
    - User authors the arm/hand/wrist-gate pose (`right_arm`, `left_arm`, `wire_view`, `offhand_view`, `monowire_gate`); code adds `KIND_MONOWIRE` in `ArmInspectManager`/`ArmInspectClient`, `MonowireAnimationMixin`, and `MonowireClientMixin` to sculpt the glowing procedural wire into a smooth 3D **Heart (`♡`)** during inspect!
 
 ### Priority 2: Mechanics, Balance & Polish
 4. **Sandevistan Blink Fix (Base Mod Compat):**
-   - While Create: Chromeware's `Sandevistan` Blink augment (`Blink.active(entity)`) is active, grant a mild movement speed boost + `Attributes.STEP_HEIGHT` auto-step (1-block step-up without jumping, matching standard `Sandevistan.STEP_BONUS`).
+   - **Done:** `cyberware/BlinkBoost` gives +20% speed and a one-block step-up while `Blink.active(player)`.
 5. **Advancement Text & UI Audit (All 35 Advancements):**
-   - Proofread & rewrite all 35 advancements (`en_us.json` & `tr_tr.json`) to fix typos, sound natural in Turkish & English, and prevent text overflow in the Minecraft advancement toast/tree UI.
-6. **Cyber Claws Max-2 Augment Cap + 2 New Augments (User-Selected #1 & #4):**
-   - Cap Cyber Claws at **max 2 augment slots** (`AugmentItem.slots` / `modifierSlots` via `AugmentItemMixin`, so players choose 2 out of 3 augments).
-   - Add **`Armor Ripper` (`Zırh Yırtıcı`)**: reduces heavy-armor damage penalty + consecutive claw strikes temporarily shred/crack target armor.
-   - Add **`Bio-Siphon` (`Biyo-Sifon`)**: slight lifesteal on bleeding targets + small heal or brief absorption on claw kills.
-   - Includes Create-style 16×16 icons (following `mc-anti-slop-modeling`!), native `ImplantTooltipsMixin` tooltips, config values, and balanced Create recipes.
+   - **Done:** all 35 rewritten in both languages. References and feeling come before literal translation; keep titles under about 28 characters, because the advancement screen cuts longer ones.
+6. **2 New Cyber Claws Augments (User-Selected #1 & #4):** The 2-slot cap already exists in `AugmentItemMixin`, so players will choose 2 out of 3.
+   - **Done:** `Armor Ripper` and `Bio-Siphon`, with config, tooltips, recipes and game tests. `CyberClawsImplant.totalCapacityCost` counts every fitted augment.
 7. **Final QA & Playtest:**
    - Full SP/MP + `Sodium` / `Iris` / `ImmediatelyFast` verification pass.
 

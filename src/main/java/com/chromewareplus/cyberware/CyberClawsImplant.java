@@ -8,6 +8,7 @@ import com.chromeware.cyberware.ImplantCriticals;
 import com.chromeware.cyberware.ImplantEffects;
 import com.chromeware.cyberware.QuantumTuner;
 import com.chromeware.humanity.Humanity;
+import com.chromewareplus.combat.ArmorShred;
 import com.chromewareplus.config.ChromewarePlusConfig;
 import com.chromewareplus.item.ModItems;
 import com.chromewareplus.profile.HiddenSanityManager;
@@ -25,10 +26,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.phys.AABB;
@@ -68,13 +72,21 @@ public final class CyberClawsImplant {
     public static final double DEFAULT_STRAIN_PER_HIT = 0.08D;
     public static final double DEFAULT_LUNGE_STRENGTH = 0.72D;
     public static final int DEFAULT_BLOODLUST_CAPACITY = 4;
+    public static final int DEFAULT_ARMOR_RIPPER_CAPACITY = 4;
+    public static final double DEFAULT_ARMOR_RIPPER_PENALTY_MULTIPLIER = 0.5D;
+    public static final int DEFAULT_BIO_SIPHON_CAPACITY = 5;
+    public static final double DEFAULT_BIO_SIPHON_HIT_HEAL = 0.5D;
+    public static final double DEFAULT_BIO_SIPHON_KILL_HEAL = 2.0D;
 
     public static final double REACH = 3.8D;
     public static final double REND_REACH = 4.6D;
     public static final int REND_MAX_TARGETS = 8;
     private static final int LUNGE_MAX_TICKS = 11;
+    /** Bio-Siphon heals from hits at most this often, so sweeping a crowd is not a full heal. */
+    private static final int BIO_SIPHON_INTERVAL = 10;
 
     private static final Map<UUID, ActiveLunge> ACTIVE_LUNGES = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_SIPHON = new ConcurrentHashMap<>();
 
     private static final class ActiveLunge {
         final ItemStack clawStack;
@@ -164,20 +176,66 @@ public final class CyberClawsImplant {
                 ? ChromewarePlusConfig.SERVER.clawsBloodlustCapacity.get() : DEFAULT_BLOODLUST_CAPACITY;
     }
 
-    public static boolean hasBloodlustAugment(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) {
+    public static double armorRipperPenaltyMultiplier() {
+        return ChromewarePlusConfig.SERVER_SPEC.isLoaded()
+                ? ChromewarePlusConfig.SERVER.armorRipperPenaltyMultiplier.get() : DEFAULT_ARMOR_RIPPER_PENALTY_MULTIPLIER;
+    }
+
+    public static float bioSiphonHitHeal() {
+        return ChromewarePlusConfig.SERVER_SPEC.isLoaded()
+                ? ChromewarePlusConfig.SERVER.bioSiphonHitHeal.get().floatValue() : (float) DEFAULT_BIO_SIPHON_HIT_HEAL;
+    }
+
+    public static float bioSiphonKillHeal() {
+        return ChromewarePlusConfig.SERVER_SPEC.isLoaded()
+                ? ChromewarePlusConfig.SERVER.bioSiphonKillHeal.get().floatValue() : (float) DEFAULT_BIO_SIPHON_KILL_HEAL;
+    }
+
+    // --- Augments ---
+
+    public static boolean isAugment(Item item) {
+        return item == ModItems.CLAWS_BLOODLUST.get()
+                || item == ModItems.CLAWS_ARMOR_RIPPER.get()
+                || item == ModItems.CLAWS_BIO_SIPHON.get();
+    }
+
+    public static int augmentCapacityCost(Item augment) {
+        boolean loaded = ChromewarePlusConfig.SERVER_SPEC.isLoaded();
+        if (augment == ModItems.CLAWS_BLOODLUST.get()) {
+            return bloodlustCapacityCost();
+        }
+        if (augment == ModItems.CLAWS_ARMOR_RIPPER.get()) {
+            return loaded ? ChromewarePlusConfig.SERVER.armorRipperCapacity.get() : DEFAULT_ARMOR_RIPPER_CAPACITY;
+        }
+        if (augment == ModItems.CLAWS_BIO_SIPHON.get()) {
+            return loaded ? ChromewarePlusConfig.SERVER.bioSiphonCapacity.get() : DEFAULT_BIO_SIPHON_CAPACITY;
+        }
+        return 0;
+    }
+
+    /** The claws' own capacity cost plus that of every fitted augment. */
+    public static int totalCapacityCost(ItemStack claws) {
+        int total = capacityCost();
+        for (ItemStack augment : AugmentItem.installed(claws)) {
+            total += augmentCapacityCost(augment.getItem());
+        }
+        return total;
+    }
+
+    public static boolean hasAugment(ItemStack claws, Item augment) {
+        if (claws == null || claws.isEmpty()) {
             return false;
         }
-        for (ItemStack aug : AugmentItem.installed(stack)) {
-            if (aug.is(ModItems.CLAWS_BLOODLUST.get())) {
+        for (ItemStack fitted : AugmentItem.installed(claws)) {
+            if (fitted.is(augment)) {
                 return true;
             }
         }
         return false;
     }
 
-    public static boolean hasBloodlustAugment(LivingEntity entity, HumanoidArm arm) {
-        return hasBloodlustAugment(ArmImplants.get(entity, arm).item());
+    public static boolean hasBloodlustAugment(ItemStack stack) {
+        return hasAugment(stack, ModItems.CLAWS_BLOODLUST.get());
     }
 
     // --- State queries ---
@@ -411,10 +469,12 @@ public final class CyberClawsImplant {
 
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         ACTIVE_LUNGES.remove(event.getEntity().getUUID());
+        LAST_SIPHON.remove(event.getEntity().getUUID());
     }
 
     public static void onServerStopped(ServerStoppedEvent event) {
         ACTIVE_LUNGES.clear();
+        LAST_SIPHON.clear();
     }
 
     private static boolean isCombatTarget(LivingEntity target) {
@@ -428,6 +488,13 @@ public final class CyberClawsImplant {
             return true;
         }
         return target instanceof Mob mob && mob.getTarget() != null;
+    }
+
+    /** Own pets, teammates and villagers are skipped by the wide lunge sweep; aimed tap slashes can still hit them. */
+    private static boolean isFriendlyToLunge(Player player, LivingEntity target) {
+        return target instanceof AbstractVillager
+                || player.isAlliedTo(target)
+                || (target instanceof OwnableEntity pet && player.getUUID().equals(pet.getOwnerUUID()));
     }
 
     private static void sweepLungeSegment(
@@ -451,6 +518,7 @@ public final class CyberClawsImplant {
                 LivingEntity.class,
                 sweepBox,
                 e -> e != player && !(e instanceof ArmorStand) && e.isAlive() && !e.isSpectator() && !lunge.hitIds.contains(e.getId())
+                        && !isFriendlyToLunge(player, e)
         );
         candidates.sort(Comparator.comparingDouble(e -> e.distanceToSqr(fromPos)));
 
@@ -582,12 +650,19 @@ public final class CyberClawsImplant {
         boolean isCrit = critMultiplier > 0.0F;
         float damage = (isCrit ? baseDamage * critMultiplier : baseDamage) + enchantBonus;
 
+        boolean armorRipper = hasAugment(clawStack, ModItems.CLAWS_ARMOR_RIPPER.get());
+        if (armorRipper) {
+            maxArmorPenalty *= armorRipperPenaltyMultiplier();
+        }
         double armor = target.getAttributeValue(Attributes.ARMOR);
         if (armor > 0.0D && maxArmorPenalty > 0.0D) {
             double penalty = Math.min(maxArmorPenalty, (armor / 20.0D) * maxArmorPenalty);
             damage = (float) (damage * (1.0D - penalty));
         }
 
+        // Read before the hit: dying clears a mob's target, and this hit may start the bleeding
+        boolean siphon = isCombatTarget(target) && hasAugment(clawStack, ModItems.CLAWS_BIO_SIPHON.get());
+        boolean wasBleeding = siphon && GorillaBleeding.active(target);
         target.invulnerableTime = 0;
 
         final float finalDamage = damage;
@@ -600,6 +675,12 @@ public final class CyberClawsImplant {
         player.causeFoodExhaustion(ImplantEffects.attackExhaustion(player, chargedRend ? 0.18F : 0.1F));
         ArmHardware.afterHit(player, target, source, clawStack);
         ArmHardware.defended(target, source);
+        if (armorRipper) {
+            ArmorShred.hit(target);
+        }
+        if (siphon) {
+            siphon(sl, player, target, wasBleeding);
+        }
 
         // Native Create: Chromeware bleeding (guaranteed on charged Rend OR with Bloodlust Actuator augment on normal slashes!)
         if (chargedRend || hasBloodlustAugment(clawStack) || player.getRandom().nextDouble() < bleedChance()) {
@@ -622,6 +703,23 @@ public final class CyberClawsImplant {
             sl.playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.75F, 1.15F);
         }
         return true;
+    }
+
+    private static void siphon(ServerLevel sl, Player player, LivingEntity target, boolean wasBleeding) {
+        float heal = 0.0F;
+        long now = sl.getGameTime();
+        Long last = LAST_SIPHON.get(player.getUUID());
+        if (wasBleeding && (last == null || Math.abs(now - last) >= BIO_SIPHON_INTERVAL)) {
+            LAST_SIPHON.put(player.getUUID(), now);
+            heal += bioSiphonHitHeal();
+        }
+        if (!target.isAlive()) {
+            heal += bioSiphonKillHeal();
+        }
+        if (heal > 0.0F && player.getHealth() < player.getMaxHealth()) {
+            player.heal(heal);
+            sl.sendParticles(ParticleTypes.HEART, player.getX(), player.getY() + 1.6D, player.getZ(), 1, 0.25D, 0.1D, 0.25D, 0.0D);
+        }
     }
 
     private static LivingEntity findTarget(Player player) {

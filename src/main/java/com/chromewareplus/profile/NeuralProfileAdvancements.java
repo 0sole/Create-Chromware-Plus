@@ -115,6 +115,9 @@ public final class NeuralProfileAdvancements {
     public static void grantFirstQuietNight(ServerPlayer player) { award(player, FIRST_QUIET_NIGHT); }
     public static void grantYouGoWithoutMe(ServerPlayer player) { award(player, YOU_GO_WITHOUT_ME); }
 
+    public static boolean hasICanDoIt(ServerPlayer player) { return has(player, I_CAN_DO_IT); }
+    public static boolean hasRudimentaryImplant(ServerPlayer player) { return has(player, RUDIMENTARY_IMPLANT); }
+
     private static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, path);
     }

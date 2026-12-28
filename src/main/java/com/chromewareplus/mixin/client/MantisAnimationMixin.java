@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Hooks custom H-key Mantis Blades ping-pong inspect animations
+ * Hooks custom inspect-key Mantis Blades ping-pong inspect animations
  * ({@code chromeware_plus:mantis_inspect_left} &amp; {@code mantis_inspect_right})
  * directly into Create: Chromeware's native {@link MantisAnimation} controller so all 27
  * mechanical Mantis bones fold and reverse-unfold cleanly in 1st &amp; 3rd person.

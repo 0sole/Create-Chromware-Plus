@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Dev-only ({@code runClient}) skin override for the offline {@code 0Sole} test player.
+ * Dev-only ({@code runClient}) skin override for the offline test player.
  * Does nothing in production builds.
  */
 @Mixin(AbstractClientPlayer.class)

@@ -1,7 +1,9 @@
 package com.chromewareplus.client;
 
+import com.chromeware.client.cyberware.BodyMotion;
 import com.chromeware.client.cyberware.CyberwareRig;
 import com.chromeware.client.monowire.MonowireFirstPerson;
+import com.chromeware.client.sandevistan.FrozenPlayerAnimation;
 import com.chromeware.client.sandevistan.PaceClient;
 import com.chromeware.cyberware.ArmHardware;
 import com.chromewareplus.ChromewarePlus;
@@ -37,8 +39,9 @@ import org.joml.Vector3f;
  * Drives 1st-person and 3rd-person deploy, low-wide predatory guard, alternating 3-hit slash combos,
  * coiled hold-to-charge windup, heavy Predatory Lunge-Rend release, off-arm yield, and smooth retract —
  * including full Sandevistan time-dilation support via {@code PaceClient}.
+ * The clips' {@code pose_*} bones drive the 3rd-person torso, hips and legs through {@code BodyMotion}.
  */
-public final class CyberClawsAnimation extends PlayerAnimationController {
+public abstract class CyberClawsAnimation extends PlayerAnimationController {
     private static final ResourceLocation LEFT_ID = id("cyber_claws_left");
     private static final ResourceLocation RIGHT_ID = id("cyber_claws_right");
 
@@ -89,14 +92,17 @@ public final class CyberClawsAnimation extends PlayerAnimationController {
         super.registerBones();
         registerPlayerAnimBone("claws_camera");
         registerPlayerAnimBone("claws_morph");
+        for (String bone : BodyMotion.BONES) {
+            registerPlayerAnimBone(bone);
+        }
     }
 
     public static void registerFactories() {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(
-                LEFT_ID, 1003, player -> new CyberClawsAnimation(player, HumanoidArm.LEFT)
+                LEFT_ID, 1003, Left::new
         );
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(
-                RIGHT_ID, 1006, player -> new CyberClawsAnimation(player, HumanoidArm.RIGHT)
+                RIGHT_ID, 1006, Right::new
         );
     }
 
@@ -129,6 +135,15 @@ public final class CyberClawsAnimation extends PlayerAnimationController {
     public static boolean rendering(AbstractClientPlayer player, HumanoidArm arm) {
         CyberClawsAnimation ctrl = controller(player, arm);
         return ctrl != null && ctrl.isActive();
+    }
+
+    /** The layer that poses this arm's side of the body in 3rd person, or null when the claws are not deployed. */
+    public static IAnimation playing(AbstractClientPlayer player, HumanoidArm arm) {
+        IAnimation frozen = FrozenPlayerAnimation.layer(player, arm == HumanoidArm.LEFT ? Left.class : Right.class);
+        if (frozen != null) {
+            return frozen;
+        }
+        return rendering(player, arm) ? controller(player, arm) : null;
     }
 
     public static void cameraArm(AbstractClientPlayer player, HumanoidArm arm, ModelPart armPart) {
@@ -281,7 +296,7 @@ public final class CyberClawsAnimation extends PlayerAnimationController {
             }
         }
 
-        // H-key Cyber Claws inspect (grindstone self-sharpen + predatory flex)
+        // Inspect-key Cyber Claws inspect (grindstone self-sharpen + predatory flex)
         int nextInspect = ArmInspectClient.pollInspectSeq(
                 player, ArmInspectBroadcastPayload.KIND_CLAWS, lastInspectSeq
         );
@@ -364,5 +379,18 @@ public final class CyberClawsAnimation extends PlayerAnimationController {
 
     private static ResourceLocation id(String name) {
         return ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, name);
+    }
+
+    // Afterimages look their frozen layers up by class, so each arm needs its own
+    private static final class Left extends CyberClawsAnimation {
+        private Left(AbstractClientPlayer player) {
+            super(player, HumanoidArm.LEFT);
+        }
+    }
+
+    private static final class Right extends CyberClawsAnimation {
+        private Right(AbstractClientPlayer player) {
+            super(player, HumanoidArm.RIGHT);
+        }
     }
 }

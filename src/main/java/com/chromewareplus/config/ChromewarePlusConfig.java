@@ -3,6 +3,7 @@ package com.chromewareplus.config;
 import com.chromewareplus.profile.CapacityTier;
 import com.chromewareplus.profile.HiddenPsycheTier;
 import com.chromewareplus.profile.ResistanceTier;
+import com.chromewareplus.spark.SparkEventType;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -53,6 +54,20 @@ public final class ChromewarePlusConfig {
     public static float blackoutMaxOpacity() {
         float base = CLIENT_SPEC.isLoaded() ? CLIENT.blackoutMaxOpacity.get().floatValue() : 0.94F;
         return reduceFlashes() ? Math.min(base, 0.42F) : base;
+    }
+
+    // --- Safe Spark readers (defaults apply before the server config loads) ---
+
+    /** 0.0 when Sparks are switched off. */
+    public static double sparkFrequency() {
+        if (!SERVER_SPEC.isLoaded()) {
+            return 1.0D;
+        }
+        return SERVER.enableSparks.get() ? SERVER.sparkFrequencyMultiplier.get() : 0.0D;
+    }
+
+    public static boolean sparkEventEnabled(SparkEventType type) {
+        return !SERVER_SPEC.isLoaded() || SERVER.sparkEvents.get(type).get();
     }
 
     public static boolean showSmartLinkLockHighlight() {
@@ -120,6 +135,14 @@ public final class ChromewarePlusConfig {
         public final ModConfigSpec.DoubleValue clawsStrainPerHit;
         public final ModConfigSpec.DoubleValue clawsLungeStrength;
         public final ModConfigSpec.IntValue clawsBloodlustCapacity;
+        public final ModConfigSpec.IntValue armorRipperCapacity;
+        public final ModConfigSpec.DoubleValue armorRipperPenaltyMultiplier;
+        public final ModConfigSpec.DoubleValue armorRipperShredPerHit;
+        public final ModConfigSpec.DoubleValue armorRipperMaxShred;
+        public final ModConfigSpec.IntValue armorRipperShredTicks;
+        public final ModConfigSpec.IntValue bioSiphonCapacity;
+        public final ModConfigSpec.DoubleValue bioSiphonHitHeal;
+        public final ModConfigSpec.DoubleValue bioSiphonKillHeal;
 
         // Usage-driven Humanity & external symptoms balance
         public final ModConfigSpec.BooleanValue enableUsageDrivenHumanity;
@@ -151,6 +174,7 @@ public final class ChromewarePlusConfig {
 
         // Smart Link homing projectile guidance & damage trade-off
         public final ModConfigSpec.BooleanValue enableSmartLinkHoming;
+        public final ModConfigSpec.IntValue smartLinkCapacity;
         public final ModConfigSpec.DoubleValue smartLinkDamageMultiplier;
         public final ModConfigSpec.DoubleValue smartLinkLockRange;
         public final ModConfigSpec.DoubleValue smartLinkMaxTurnDegrees;
@@ -160,6 +184,11 @@ public final class ChromewarePlusConfig {
         public final ModConfigSpec.DoubleValue smartLinkMaxCruiseSpeed;
         public final ModConfigSpec.DoubleValue smartLinkCurveKickDegrees;
         public final ModConfigSpec.IntValue smartLinkGazeMemoryTicks;
+
+        // Spark hallucination engine
+        public final ModConfigSpec.BooleanValue enableSparks;
+        public final ModConfigSpec.DoubleValue sparkFrequencyMultiplier;
+        public final Map<SparkEventType, ModConfigSpec.BooleanValue> sparkEvents = new EnumMap<>(SparkEventType.class);
 
         // Limitbreaker (Sandevistan Overdrive) rebalance
         public final ModConfigSpec.BooleanValue enableLimitbreakerRebalance;
@@ -189,8 +218,8 @@ public final class ChromewarePlusConfig {
                     .define("resetProfileOnDeath", false);
             builder.pop();
 
-            // Chromeware 1.5.1 CyberwareCapacity.DEFAULT_LIMIT is 38 (plus advancements/frames/perks).
-            builder.comment("Innate Cyberware Capacity tiers (calibrated to Create: Chromeware 1.5.1 default base limit of 38)")
+            // Chromeware 1.5.5 CyberwareCapacity.DEFAULT_LIMIT is 38 (plus advancements/frames/perks).
+            builder.comment("Innate Cyberware Capacity tiers (calibrated to Create: Chromeware 1.5.5 default base limit of 38)")
                     .push("capacity_tiers");
             capacityTiers.put(CapacityTier.FRAGILE, defineIntTier(builder, "fragile", 10.0D, 28, 34));
             capacityTiers.put(CapacityTier.STANDARD, defineIntTier(builder, "standard", 55.0D, 36, 44));
@@ -255,6 +284,30 @@ public final class ChromewarePlusConfig {
             clawsBloodlustCapacity = builder
                     .comment("Extra cyberware capacity cost when the Bloodlust Actuator augment is fitted onto Cyber Claws.")
                     .defineInRange("bloodlustAugmentCapacity", 4, 0, 1000);
+            armorRipperCapacity = builder
+                    .comment("Extra cyberware capacity cost of the Armor Ripper augment.")
+                    .defineInRange("armorRipperCapacity", 4, 0, 1000);
+            armorRipperPenaltyMultiplier = builder
+                    .comment("Armor Ripper multiplies the claws' damage penalty against armor by this (0.5 = half the penalty).")
+                    .defineInRange("armorRipperPenaltyMultiplier", 0.5D, 0.0D, 1.0D);
+            armorRipperShredPerHit = builder
+                    .comment("Share of the target's armor Armor Ripper cracks with each claw hit (0.08 = -8%).")
+                    .defineInRange("armorRipperShredPerHit", 0.08D, 0.0D, 1.0D);
+            armorRipperMaxShred = builder
+                    .comment("Most armor Armor Ripper can crack in total (0.40 = -40%).")
+                    .defineInRange("armorRipperMaxShred", 0.40D, 0.0D, 1.0D);
+            armorRipperShredTicks = builder
+                    .comment("Ticks (20 = 1s) until cracked armor recovers after the last claw hit.")
+                    .defineInRange("armorRipperShredTicks", 100, 1, 1200);
+            bioSiphonCapacity = builder
+                    .comment("Extra cyberware capacity cost of the Bio-Siphon augment.")
+                    .defineInRange("bioSiphonCapacity", 5, 0, 1000);
+            bioSiphonHitHeal = builder
+                    .comment("Health Bio-Siphon restores when claws hit an enemy that is already bleeding, at most twice a second (1.0 = half a heart).")
+                    .defineInRange("bioSiphonHitHeal", 0.5D, 0.0D, 20.0D);
+            bioSiphonKillHeal = builder
+                    .comment("Health Bio-Siphon restores when claws kill an enemy (2.0 = one heart).")
+                    .defineInRange("bioSiphonKillHeal", 2.0D, 0.0D, 20.0D);
             builder.pop();
 
             builder.comment("Usage-driven Humanity rebalance: installing chrome feels mild at first, while actively USING chrome drains Humanity heavily.")
@@ -272,7 +325,7 @@ public final class ChromewarePlusConfig {
                     .comment("If true, nearby players can visually notice sparks, eye twitches, and faint mechanical clicks on players with critically low Humanity.")
                     .define("enableExternalSymptoms", true);
             enableBaseChromeBalance = builder
-                    .comment("If true, applies Create: Chromeware Plus's curated balance tweaks to outlier base Chromeware 1.5.1 implants (Berserk, Chrome Compressor, Kerenzikov/Defenzikov, Quantum Tuner/Axolotl, Chitin/Rara Avis/Epimorphic/Second Heart, COX-2, Isometric Stabilizer).")
+                    .comment("If true, applies Create: Chromeware Plus's curated balance tweaks to outlier base Chromeware 1.5.5 implants (Berserk, Chrome Compressor, Kerenzikov/Defenzikov, Quantum Tuner/Axolotl, Chitin/Rara Avis/Epimorphic/Second Heart, COX-2, Isometric Stabilizer).")
                     .define("enableBaseChromeBalance", true);
             builder.pop();
 
@@ -340,7 +393,11 @@ public final class ChromewarePlusConfig {
             enableSmartLinkHoming = builder
                     .comment("If true, Smart Link locks onto the target you look at and slows/curves fired arrows and supported gun bullets toward it.")
                     .define("enableSmartLinkHoming", true);
+            smartLinkCapacity = builder
+                    .comment("Cyberware capacity used by Smart Link.")
+                    .defineInRange("capacity", 10, 0, 100);
             smartLinkDamageMultiplier = builder
+
                     .comment("Damage multiplier for ranged & firearm shots while Smart Link is installed (0.80 = -20% weapon damage trade-off for homing).")
                     .defineInRange("damageMultiplier", 0.80D, 0.25D, 1.50D);
             smartLinkLockRange = builder
@@ -367,6 +424,21 @@ public final class ChromewarePlusConfig {
             smartLinkGazeMemoryTicks = builder
                     .comment("Ticks (20 = 1s) that Smart Link remembers the entity you just looked at, letting you flick sideways/upward to curve shots around cover.")
                     .defineInRange("gazeMemoryTicks", 24, 4, 100);
+            builder.pop();
+
+            builder.comment("Spark hallucination events. Admin command /cwplus spark trigger ignores these switches.")
+                    .push("spark");
+            enableSparks = builder
+                    .comment("If false, no Spark hallucination ever triggers on its own.")
+                    .define("enableSparks", true);
+            sparkFrequencyMultiplier = builder
+                    .comment("How often Sparks occur (0.5 = about half as often, 1.0 = default, 2.0 = about twice as often, 0.0 = never).")
+                    .defineInRange("frequencyMultiplier", 1.0D, 0.0D, 5.0D);
+            builder.comment("Turn individual Spark events on or off.").push("events");
+            for (SparkEventType type : SparkEventType.values()) {
+                sparkEvents.put(type, builder.define(type.serializedName(), true));
+            }
+            builder.pop();
             builder.pop();
 
             builder.comment("Sandevistan Limitbreaker (Overdrive) speed-scaled heating and gentler overheat burn rebalance.")

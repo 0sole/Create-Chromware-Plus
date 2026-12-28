@@ -18,7 +18,7 @@
 Çoğu içerik modu oyuncuya doğrusal bir güç artışı sunar: yeni eşya yap → daha güçlü ol.
 `Create: Chromeware Plus`'ta her implant **anlamlı bir takas (trade-off)** getirir:
 * Daha yüksek güç = Daha yüksek üretim maliyeti + Daha sert Humanity baskısı + Daha öngörülemez psikolojik riskler.
-* Base mod (`Create: Chromeware 1.5.1`) içindeki mevcut implantların maliyet ve denge değerleri de bu felsefeye göre revize edilir; hiçbir implant "bedava yükseltme" hissi vermez.
+* Base mod (`Create: Chromeware 1.5.5`) içindeki mevcut implantların maliyet ve denge değerleri de bu felsefeye göre revize edilir; hiçbir implant "bedava yükseltme" hissi vermez.
 
 ### Prensip 2: "Kıvılcım" (Spark) Felsefesi
 Oyuncunun kontrolünü uzun süre zorla elinden almak sinir bozucudur; bunun yerine **oyuncunun gerçeklik algısına küçük ama inandırıcı bir kıvılcım atmak** çok daha etkilidir:
@@ -47,7 +47,7 @@ Halüsinasyon ve olaylar sabit bir zamanlayıcıya veya tekrar eden ucuz korku e
 * Base modun mevcut implant maliyet/denge ayarlarını uyumlu şekilde yeniden düzenlemek.
 * Silah modları (`TaCZ`, `Point Blank`) ve `Create` ile derinlemesine bütünleşen yeni implantlar ve buildler eklemek.
 * Doğuştan Humanity kapasitesi ve dinamik halüsinasyon/olay motorunu kurmak.
-* Oyun içi sesli sohbet modlarıyla güvenli, atmosferik ses manipülasyonu yapmak.
+* *(v1.1+ sonrasına ertelendi)* Oyun içi sesli sohbet modlarıyla güvenli, atmosferik ses manipülasyonu yapmak.
 
 ### Yapılmayacaklar
 * **Harici uygulama müdahalesi yok:** Discord istemcisini dışarıdan susturma/deafen etme gibi OS/harici API müdahaleleri güvenlik, gizlilik ve platform (Modrinth/CurseForge) politikaları nedeniyle kapsam dışıdır.

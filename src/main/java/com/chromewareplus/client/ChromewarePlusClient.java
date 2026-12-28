@@ -1,7 +1,9 @@
 package com.chromewareplus.client;
 
 import com.chromewareplus.ChromewarePlus;
+import com.chromewareplus.combat.SlowedShot;
 import com.chromewareplus.item.ModItems;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
@@ -16,7 +18,9 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -79,6 +83,12 @@ public final class ChromewarePlusClient {
         SparkClientHandler.clientTick();
         CyberClawsAnimation.tickAll();
         ArmInspectClient.clientTick();
+        SlowedShot.clientTick(Minecraft.getInstance().level);
+    }
+
+    @SubscribeEvent
+    public static void onRenderFrame(RenderFrameEvent.Pre event) {
+        SlowedShot.clientFrame(Minecraft.getInstance().level);
     }
 
     @SubscribeEvent
@@ -97,6 +107,11 @@ public final class ChromewarePlusClient {
     }
 
     @SubscribeEvent
+    public static void onRenderLevelStage(RenderLevelStageEvent event) {
+        BetrayalScene.onRenderLevelStage(event);
+    }
+
+    @SubscribeEvent
     public static void onComputeCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         SparkClientHandler.onComputeCameraAngles(event);
     }
@@ -107,5 +122,6 @@ public final class ChromewarePlusClient {
         SparkClientHandler.clear();
         CyberClawsClientRenderer.clearMorphCache();
         ArmInspectClient.clear();
+        SlowedShot.clearClient();
     }
 }

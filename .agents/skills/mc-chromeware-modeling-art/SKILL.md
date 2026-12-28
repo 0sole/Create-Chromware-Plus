@@ -10,9 +10,9 @@ description: >-
 
 # Minecraft & Create: Chromeware 3D Modeling, Texturing & Art Direction
 
-Use this skill whenever creating, fixing, or critiquing **3D cyberware models**, **entity/item textures**, **UV maps**, **Blockbench exports**, or **PlayerAnimationLib animations** so they look 100% native to Minecraft, Create, and Create: Chromeware 1.5.1.
+Use this skill whenever creating, fixing, or critiquing **3D cyberware models**, **entity/item textures**, **UV maps**, **Blockbench exports**, or **PlayerAnimationLib animations** so they look 100% native to Minecraft, Create, and Create: Chromeware 1.5.5.
 
-For exact player-skin UV tables (Steve/Alex, left/right, skin/sleeve) and sampled Create: Chromeware color hex codes, read [chromeware-palette-and-uvs.md](./references/chromeware-palette-and-uvs.md).
+For exact player-skin UV tables (Steve/Alex, left/right, skin/sleeve), read [chromeware-palette-and-uvs.md](./references/chromeware-palette-and-uvs.md). For colors, use only [chromeware-155-verified-palettes.md](../mc-anti-slop-modeling/references/chromeware-155-verified-palettes.md).
 
 ## 1. The 5 Golden Rules (Why Addon Models Stick Out & How to Prevent It)
 
@@ -22,7 +22,7 @@ For exact player-skin UV tables (Steve/Alex, left/right, skin/sleeve) and sample
    - **Pixel density rule:** Aim for `1 texture pixel ≈ 1/16 to 1/32 block`. High-res 128×128 tiles mapped onto tiny sub-boxes create visual noise ("mixels") that immediately clashes with Minecraft.
 2. **NO Procedural Java2D Noise/Stripes/Checkerboards:**
    - Never paint entity textures with `for` loops drawing `1px` borders, `(x+y)%4` carbon checkerboards, or mechanical banded stripes.
-   - Use **painterly pixel-art shading**: soft value ramps (3–5 tones per material), muted warm/cool shifts (warm highlights, cooler shadows), subtle specular streaks, and hand-placed rivets/seams — ideally painted in **Blockbench** or **Aseprite**.
+   - Use **flat, discrete palette tones** (3–5 per material) with deliberate 1px edge highlights and hand-placed rivets/seams, never blended gradients (see `mc-anti-slop-modeling`).
 3. **Chunky, Readable Minecraft-Scale Proportions:**
    - Avoid razor-thin micro-voxels (`< 0.015` blocks wide). Even sharp blades (like Chromeware's Mantis Blades) read cleanly at Minecraft distance using bold silhouettes (`0.025–0.05` thickness) with bright edge highlights rather than sub-pixel needles.
 4. **Always Support All 4 Player Arm Variants + Outer Sleeve Layer:**
@@ -30,12 +30,12 @@ For exact player-skin UV tables (Steve/Alex, left/right, skin/sleeve) and sample
    - Always include `"sleeve"` quads (player skin's second outer layer) over carved `"skin"` arm sections so player jackets/sleeves are NEVER deleted when installing arm cyberware!
    - **Left-arm UV trap:** NEVER mirror right-arm UVs onto the left arm! Right arm skin lives at `[40..56, 16..32]`, while Left arm skin lives at `[32..48, 48..64]` (see reference sheet).
 5. **Colored Dark Outlines & Angled Silhouettes for 16×16 Item Icons:**
-   - Never use flat `#000000` outlines around bright brass/copper/steel. Use dark hue-shifted outlines (deep umber for copper/leather, dark slate for steel, deep crimson for red shards).
+   - Never use flat `#000000` outlines around bright brass/copper/steel. Use dark hue-shifted outlines (deep umber for copper/leather, dark slate for steel, deep crimson for red shards), sampled from the real item icons.
    - Pose weapons, claws, and shards at a **45° diagonal** (matching `item_gorilla_arms.png`, `item_mantis_blades.png`, `combat_shard.png`), with top-left key lighting.
 
 ## 2. Choosing the Right 3D Model Architecture
 
-Create: Chromeware 1.5.1 uses TWO distinct 3D arm architectures. Choose based on whether parts animate independently:
+Create: Chromeware 1.5.5 uses TWO distinct 3D arm architectures. Choose based on whether parts animate independently:
 
 ### Option A: Format-2 Multi-Piece Arm Mesh (`GorillaGeometry` Style)
 - **Best for:** Solid sculpted arm replacements with minimal moving joints (e.g., Gorilla Arms).
@@ -75,7 +75,7 @@ Instead of hand-coding 3D coordinates in Java:
    - Keep cube sizes in clean multiples of `0.25` or `0.5` Blockbench pixels (`0.015625`–`0.03125` blocks) so textures stay crisp and never produce mixels.
 4. **UV Unwrap & Paint at `64×64`:**
    - Use Blockbench's Box UV or Per-Face UV at `64×64` texture resolution.
-   - Sample colors directly from Create: Chromeware's palette (in `references/chromeware-palette-and-uvs.md`).
+   - Sample colors directly from Create: Chromeware's palette (in `mc-anti-slop-modeling/references/chromeware-155-verified-palettes.md`).
 5. **Animate with Blockbench + PlayerAnimationLib:**
    - Install the **GeckoLib / PlayerAnimator / PAL** plugin in Blockbench to keyframe `deploy`, `retract`, `idle`, `slash_right`, `slash_left` animations directly on the player rig.
    - Export animation JSON into `src/main/resources/assets/chromeware_plus/player_animations/`.

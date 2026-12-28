@@ -269,6 +269,11 @@ public final class CyberpunkAdvancementEvents {
             return;
         }
         boolean playerSandy = Sandevistan.isActive(player) || Blink.active(player);
+        // Skip the area scans once nothing here can be earned any more
+        boolean canEarnRudimentary = playerSandy && !NeuralProfileAdvancements.hasRudimentaryImplant(player);
+        if (!canEarnRudimentary && NeuralProfileAdvancements.hasICanDoIt(player)) {
+            return;
+        }
 
         // 1. Check active TimeFields (exact Sandevistan dome containment!)
         for (TimeField field : Sandevistan.fields(level)) {
