@@ -7,8 +7,13 @@ import com.chromewareplus.profile.NeuralProfileAttachments;
 import com.chromewareplus.sound.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.Sound;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 /**
  * Client-side controller for the independent "Delilik" (Madness / Edgerunner Fury) state:
@@ -20,6 +25,12 @@ import net.minecraft.util.Mth;
  * </ul>
  */
 public final class MadnessClientHandler {
+    /** Longer than the start sound (3.2 s, played down to 0.96 speed), so the first laugh never covers it. */
+    private static final int FIRST_LAUGH_TICKS = 68;
+    /** The longest laugh file (2.9 s) at normal speed. */
+    private static final int LAUGH_TICKS = 58;
+    private static final int LONGEST_RUN = 4;
+
     private static boolean active = false;
     private static int remainingTicks = 0;
     private static int maxTicks = 160;
@@ -30,6 +41,9 @@ public final class MadnessClientHandler {
     private static float killFlashAlpha = 0.0F;
     private static float crashFadeAlpha = 0.0F;
     private static int nextLaughInTicks = 0;
+    /** Laughs left in the current run; a longer silence follows the last one. */
+    private static int laughsInRun = 0;
+    private static LaughSound laugh;
 
     private MadnessClientHandler() {}
 
@@ -81,7 +95,8 @@ public final class MadnessClientHandler {
                 ageTicks = 0;
                 killFlashAlpha = 0.85F;
                 crashFadeAlpha = 0.0F;
-                nextLaughInTicks = 28; // First distant laugh wave ~1.4s after onset surge
+                nextLaughInTicks = FIRST_LAUGH_TICKS;
+                laughsInRun = player == null ? 2 : player.getRandom().nextIntBetweenInclusive(2, LONGEST_RUN);
 
                 // Immediately dispel any active Chromeware Plus Spark hallucinations/tremors!
                 SparkClientHandler.clear();
@@ -101,13 +116,10 @@ public final class MadnessClientHandler {
                 maxTicks = Math.max(maxTicks, payload.maxTicks());
                 kills = payload.kills();
                 killFlashAlpha = 1.0F;
-                // Slightly tighten laugh cadence during a kill spree without overlapping
-                nextLaughInTicks = Math.min(nextLaughInTicks, 42);
 
                 float volScale = ChromewarePlusConfig.madnessLaughVolume();
                 if (player != null && mc.level != null && volScale > 0.01F) {
-                    float pitch = Mth.clamp(0.94F + Math.min(6, kills) * 0.025F
-                            + (player.getRandom().nextFloat() - 0.5F) * 0.10F, 0.85F, 1.24F);
+                    float pitch = 0.92F + player.getRandom().nextFloat() * 0.18F;
                     mc.level.playLocalSound(
                             player.getX(), player.getY(), player.getZ(),
                             ModSounds.MADNESS_EXTEND.get(), SoundSource.PLAYERS,
@@ -116,6 +128,7 @@ public final class MadnessClientHandler {
                 }
             }
             case MadnessEventPayload.KIND_END_SURVIVED -> {
+                stopLaugh();
                 active = false;
                 remainingTicks = 0;
                 kills = payload.kills();
@@ -128,11 +141,12 @@ public final class MadnessClientHandler {
                     mc.level.playLocalSound(
                             player.getX(), player.getY(), player.getZ(),
                             ModSounds.MADNESS_END.get(), SoundSource.PLAYERS,
-                            0.62F * volScale, 0.96F, false
+                            0.62F * volScale, 0.92F + player.getRandom().nextFloat() * 0.18F, false
                     );
                 }
             }
             case MadnessEventPayload.KIND_END_ABORTED -> {
+                stopLaugh();
                 active = false;
                 remainingTicks = 0;
                 kills = 0;
@@ -159,6 +173,7 @@ public final class MadnessClientHandler {
         if (player.hasData(NeuralProfileAttachments.MADNESS_STATE)) {
             MadnessState synced = player.getData(NeuralProfileAttachments.MADNESS_STATE);
             if (!synced.active() && active && remainingTicks <= 0) {
+                stopLaugh();
                 active = false;
             } else if (synced.active()) {
                 if (!active) {
@@ -189,10 +204,7 @@ public final class MadnessClientHandler {
             // Schedule distant, subtle background manic laughter waves
             nextLaughInTicks--;
             if (nextLaughInTicks <= 0 && remainingTicks > 18) {
-                playBackgroundLaugh(mc, player);
-                // Space laughs organically every 2.8s - 4.8s so it haunts the background without becoming noisy
-                int baseGap = Math.max(46, 78 - Math.min(24, kills * 3));
-                nextLaughInTicks = baseGap + player.getRandom().nextInt(34);
+                nextLaughInTicks = playBackgroundLaugh(mc, player) + pauseAfterLaugh(player.getRandom());
             }
         } else {
             // Smooth fade-out after Madness ends
@@ -207,10 +219,27 @@ public final class MadnessClientHandler {
         }
     }
 
-    private static void playBackgroundLaugh(Minecraft mc, LocalPlayer player) {
+    /** Nothing worth hearing inside a run of laughs, then 2.5-6 s of silence. */
+    private static int pauseAfterLaugh(RandomSource random) {
+        if (--laughsInRun > 0) {
+            return random.nextInt(5);
+        }
+        laughsInRun = random.nextIntBetweenInclusive(1, LONGEST_RUN);
+        return random.nextIntBetweenInclusive(50, 120);
+    }
+
+    private static void stopLaugh() {
+        if (laugh != null) {
+            Minecraft.getInstance().getSoundManager().stop(laugh);
+            laugh = null;
+        }
+    }
+
+    /** Returns how many ticks the laugh lasts at most. */
+    private static int playBackgroundLaugh(Minecraft mc, LocalPlayer player) {
         float volScale = ChromewarePlusConfig.madnessLaughVolume();
         if (mc.level == null || volScale <= 0.01F) {
-            return;
+            return LAUGH_TICKS;
         }
         // Offset slightly off to the left/right behind the player's ears for eerie stereo depth!
         double angle = Math.toRadians(player.getYRot()) + (player.getRandom().nextBoolean() ? 1.85D : -1.85D);
@@ -220,11 +249,14 @@ public final class MadnessClientHandler {
         double sz = player.getZ() + Math.cos(angle) * dist;
 
         float vol = (0.34F + Math.min(0.14F, kills * 0.02F) + player.getRandom().nextFloat() * 0.08F) * volScale;
-        float pitch = 0.88F + player.getRandom().nextFloat() * 0.24F;
-        mc.level.playLocalSound(sx, sy, sz, ModSounds.MADNESS_LAUGH.get(), SoundSource.PLAYERS, vol, pitch, false);
+        float pitch = 0.88F + player.getRandom().nextFloat() * 0.26F;
+        laugh = new LaughSound(vol, pitch, sx, sy, sz);
+        mc.getSoundManager().play(laugh);
+        return Mth.ceil(LAUGH_TICKS / pitch);
     }
 
     public static void clear() {
+        stopLaugh();
         active = false;
         remainingTicks = 0;
         maxTicks = 160;
@@ -234,5 +266,25 @@ public final class MadnessClientHandler {
         killFlashAlpha = 0.0F;
         crashFadeAlpha = 0.0F;
         nextLaughInTicks = 0;
+    }
+
+    /** Picks a different laugh file than last time. */
+    private static final class LaughSound extends SimpleSoundInstance {
+        private static final int PICK_ATTEMPTS = 8;
+        private static Sound last;
+
+        private LaughSound(float volume, float pitch, double x, double y, double z) {
+            super(ModSounds.MADNESS_LAUGH.get(), SoundSource.PLAYERS, volume, pitch, RandomSource.create(), x, y, z);
+        }
+
+        @Override
+        public WeighedSoundEvents resolve(SoundManager manager) {
+            WeighedSoundEvents laughs = super.resolve(manager);
+            for (int attempt = 0; attempt < PICK_ATTEMPTS && sound == last; attempt++) {
+                super.resolve(manager);
+            }
+            last = sound;
+            return laughs;
+        }
     }
 }

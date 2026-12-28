@@ -10,6 +10,8 @@ Minecraft `1.21.1` · NeoForge `21.1.268` · Temel Mod: `Create: Chromeware 1.5.
 - **Kod:** Tamamı yapay zekâ ile yazıldı (Gemini Neon 4 ve Claude Opus 5.6). Fikirler, tasarım kararları ve oyun içi testler sole'a ait.
 - **Modeller:** Yarısı sole, yarısı Gemini Neon.
 - **Animasyonlar:** %80'i sole, kalanı yapay zekâ.
+- **Logo ve kapak görselleri:** Yapay zekâ ile yapıldı, fikir sole'a ait.
+- **Delilik kahkahaları:** Eldritch Grim'in [Evil Laughs Pack](https://opengameart.org/content/evil-laughs-pack) (CC0) ve AntumDeluge'un [Evil Laugh](https://opengameart.org/content/evil-laugh) (CC0) kayıtlarından kesilip düzenlendi.
 
 ---
 
@@ -69,7 +71,7 @@ Hepsi doğrudan `Create: Chromeware 1.5.5`'in kendi menülerine, kol sistemine, 
 - **Kan Hırsı (`claws_bloodlust`):** Siber Pençeler eklentisi. Normal kesmelerde garanti kanama uygular, Yırtıcı Atılım ile hedef indirince bekleme süresini anında sıfırlar. *(Create 2 döngülü Sıralı Montaj ile üretilir.)*
 - **Zırh Yırtıcı (`claws_armor_ripper`):** Siber Pençeler eklentisi. Zırha karşı hasar cezasını yarıya indirir ve her vuruşta hedefin zırhını geçici olarak çatlatır.
 - **Biyo-Sifon (`claws_bio_siphon`):** Siber Pençeler eklentisi. Kanayan düşmanlara vurunca ve pençeyle düşman öldürünce can kazandırır.
-- **Akıllı Bağlantı (`smart_link`):** El slotuna takılır. Saf bakış kilidi (1.2 sn siper arkası hafızası + Kiroshi hedef vurgusu) ile okları, arbalet oklarını, üç dişli mızrakları ve desteklenen silah modlarındaki (`TaCZ`, `Scorched`, `Superb`) mermileri görünür şekilde yavaşlatılmış, parlayan **falsolu kavisli** izlerle hedefe yönlendirir. Göz tarayıcısı açıkken optiğin duvar arkasında gösterdiği hedeflere de kilitlenir ve atış siperin etrafından dolaşır; kapalıyken yalnızca doğrudan görülen hedefler geçerlidir. Karşılığında menzilli hasarından `-%20` feragat edersin. *(3×3 Çalışma Masası tarifi.)*
+- **Akıllı Bağlantı (`smart_link`):** El slotuna takılır. Saf bakış kilidi (1.2 sn hedef hafızası + Kiroshi hedef vurgusu) ile okları, arbalet oklarını, üç dişli mızrakları ve desteklenen silah modlarındaki (`TaCZ`, `Scorched`, `Superb`) mermileri görünür şekilde yavaşlatılmış, parlayan **falsolu kavisli** izlerle hedefe yönlendirir. Göz tarayıcısı açıkken optiğin duvar arkasında gösterdiği hedeflere de kilitlenir ve atış siperin etrafından dolaşır; kapalıyken yalnızca doğrudan görülen hedefler geçerlidir. Karşılığında menzilli hasarından `-%20` feragat edersin. *(3×3 Çalışma Masası tarifi.)*
 
 ### Kol İmplantlarını İnceleme (`J` Tuşu)
 `Gorilla Arms`, `Mantis Blades` veya `Siber Pençeler` açıkken **`J`** tuşuna basarak özel inceleme animasyonlarını oynatabilirsin (Siber Pençeler dahili bileme taşında 2 kademeli bileme ve kıvılcımlı fırlama yapar). Metal sesleri ve kıvılcım efektleriyle hem 1. şahısta hem çok oyunculuda senkronize çalışır.
@@ -127,6 +129,8 @@ Tüm tasarım notları, mimari dokümanlar ve yol haritası `docs/` klasöründe
 - **Code:** Written entirely with AI (Gemini Neon 4 and Claude Opus 5.6). Ideas, design decisions and in-game testing by sole.
 - **Models:** Half by sole, half by Gemini Neon.
 - **Animations:** 80% by sole, the rest by AI.
+- **Logo and cover images:** Made with AI, idea by sole.
+- **Madness laughs:** Cut and edited from [Evil Laughs Pack](https://opengameart.org/content/evil-laughs-pack) by Eldritch Grim (CC0) and [Evil Laugh](https://opengameart.org/content/evil-laugh) by AntumDeluge (CC0).
 
 ## Left out on purpose
 
