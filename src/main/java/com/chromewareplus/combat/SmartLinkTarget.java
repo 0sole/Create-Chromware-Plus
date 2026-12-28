@@ -23,7 +23,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The one entity a Smart Link shot fired right now would go to. The marker on the client and the shots both use it, so
- * they never disagree. Normally that is the locked target; at low Humanity it keeps hopping to bystanders and back.
+ * they never disagree. Normally that is the locked target. At low Humanity it slips to bystanders for a moment now and
+ * then, the lower the more often; in Madness it keeps hopping to them and back.
  */
 public final class SmartLinkTarget {
     /** How often {@link #update} runs. */
@@ -32,6 +33,11 @@ public final class SmartLinkTarget {
     private static final int MAX_HOP_TICKS = 14;
     private static final double DRIFT_RADIUS = 12.0D;
     private static final int GLITCH_PAUSE_TICKS = 20;
+    /** Pauses and slips are this much shorter or longer at random. */
+    private static final double PAUSE_SPREAD = 0.25D;
+    private static final double SLIP_SPREAD = 0.2D;
+    /** A slip that is due but finds no bystander waits this long before it looks again. */
+    private static final int RETRY_TICKS = 20;
 
     private static final Map<UUID, SmartLinkTarget> TARGETS = new ConcurrentHashMap<>();
 
@@ -39,8 +45,14 @@ public final class SmartLinkTarget {
     private LivingEntity target;
     private int ticksToHop;
     private int glitchPause;
+    /** Pause since the last slip, as a fraction of a full one. Only grows while something is locked. */
+    private double waited;
+    private double pauseLength;
+    private int slipTicks;
 
-    private SmartLinkTarget() {}
+    private SmartLinkTarget(RandomSource random) {
+        pauseLength = spread(random, PAUSE_SPREAD);
+    }
 
     /** Null if nothing is locked. */
     public static LivingEntity current(Player player) {
@@ -61,7 +73,7 @@ public final class SmartLinkTarget {
             if (locked == null) {
                 return;
             }
-            state = new SmartLinkTarget();
+            state = new SmartLinkTarget(player.getRandom());
             TARGETS.put(player.getUUID(), state);
         }
         LivingEntity before = state.target;
@@ -76,31 +88,80 @@ public final class SmartLinkTarget {
                 player.playNotifySound(HumanitySounds.GLITCH, SoundSource.PLAYERS, 0.35F, 1.30F);
             }
         }
-        if (locked == null) {
-            TARGETS.remove(player.getUUID());
-        }
     }
 
     private void advance(ServerPlayer player, LivingEntity nowLocked) {
         glitchPause -= UPDATE_TICKS;
-        ticksToHop -= UPDATE_TICKS;
         if (nowLocked != locked) {
             locked = nowLocked;
             target = nowLocked;
         }
-        double chance = locked != null ? driftChance(player) : 0.0D;
-        if (chance <= 0.0D) {
-            target = locked;
+        if (locked == null) {
             return;
         }
+        double threshold = driftBelowHumanity();
+        double chance = wrongHopChance();
+        HumanityState.View view = Humanity.view(player);
+        if (threshold <= 0.0D || chance <= 0.0D || view.doseTicks() > 0) {
+            steady();
+            return;
+        }
+        RandomSource random = player.getRandom();
+        if (MadnessManager.isActive(player)) {
+            hop(player, random, chance);
+            return;
+        }
+        double humanity = HiddenSanityManager.isPlayerCyberpsycho(player) ? 0.0D : view.humanity();
+        if (humanity >= threshold) {
+            steady();
+            return;
+        }
+        if (slipTicks > 0) {
+            slipTicks -= UPDATE_TICKS;
+            if (slipTicks > 0) {
+                hop(player, random, chance);
+            } else {
+                steady();
+            }
+            return;
+        }
+        target = locked;
+        double pause = pauseTicks(humanity, threshold, longestPauseTicks(), shortestPauseTicks());
+        waited += UPDATE_TICKS / pause;
+        if (waited < pauseLength) {
+            return;
+        }
+        LivingEntity wrong = wrongTarget(player, locked, target);
+        if (wrong == locked) {
+            waited = pauseLength - RETRY_TICKS / pause;
+            return;
+        }
+        waited = 0.0D;
+        pauseLength = spread(random, PAUSE_SPREAD);
+        slipTicks = (int) Math.round(slipLengthTicks() * spread(random, SLIP_SPREAD));
+        ticksToHop = random.nextIntBetweenInclusive(MIN_HOP_TICKS, MAX_HOP_TICKS);
+        target = wrong;
+    }
+
+    private void steady() {
+        slipTicks = 0;
+        target = locked;
+    }
+
+    /** Every few ticks on to a bystander or back to the locked target. */
+    private void hop(ServerPlayer player, RandomSource random, double wrongChance) {
+        ticksToHop -= UPDATE_TICKS;
         if (target != locked && !canDriftTo(player, locked, target)) {
             target = locked;
         }
         if (ticksToHop <= 0) {
-            RandomSource random = player.getRandom();
             ticksToHop = random.nextIntBetweenInclusive(MIN_HOP_TICKS, MAX_HOP_TICKS);
-            target = random.nextDouble() < chance ? wrongTarget(player, locked, target) : locked;
+            target = random.nextDouble() < wrongChance ? wrongTarget(player, locked, target) : locked;
         }
+    }
+
+    private static double spread(RandomSource random, double amount) {
+        return 1.0D + (random.nextDouble() * 2.0D - 1.0D) * amount;
     }
 
     /** A random bystander, a new one if possible. The locked target itself if there is none. */
@@ -129,26 +190,29 @@ public final class SmartLinkTarget {
                 && TargetSight.inPlainSight(player, entity);
     }
 
-    private static double driftChance(ServerPlayer player) {
-        HumanityState.View view = Humanity.view(player);
-        if (view.doseTicks() > 0) {
-            return 0.0D;
-        }
-        boolean outOfControl = MadnessManager.isActive(player) || HiddenSanityManager.isPlayerCyberpsycho(player);
-        boolean loaded = ChromewarePlusConfig.SERVER_SPEC.isLoaded();
-        return driftChance(
-                outOfControl ? 0.0D : view.humanity(),
-                loaded ? ChromewarePlusConfig.SERVER.smartLinkDriftThreshold.get() : 20.0D,
-                loaded ? ChromewarePlusConfig.SERVER.smartLinkDriftMaxChance.get() : 0.5D
-        );
+    /** Average pause between two slips: the longest one right below the threshold, the shortest at 0 Humanity. */
+    public static double pauseTicks(double humanity, double threshold, double longest, double shortest) {
+        return shortest + (longest - shortest) * Math.clamp(humanity / threshold, 0.0D, 1.0D);
     }
 
-    /** Grows evenly from 0 at the threshold to {@code maxChance} at 0 Humanity. */
-    public static double driftChance(double humanity, double threshold, double maxChance) {
-        if (humanity >= threshold) {
-            return 0.0D;
-        }
-        return maxChance * (1.0D - Math.max(0.0D, humanity) / threshold);
+    private static double driftBelowHumanity() {
+        return ChromewarePlusConfig.SERVER_SPEC.isLoaded() ? ChromewarePlusConfig.SERVER.smartLinkDriftBelowHumanity.get() : 60.0D;
+    }
+
+    private static double wrongHopChance() {
+        return ChromewarePlusConfig.SERVER_SPEC.isLoaded() ? ChromewarePlusConfig.SERVER.smartLinkDriftMaxChance.get() : 0.5D;
+    }
+
+    private static double longestPauseTicks() {
+        return 20.0D * (ChromewarePlusConfig.SERVER_SPEC.isLoaded() ? ChromewarePlusConfig.SERVER.smartLinkDriftLongestPause.get() : 90.0D);
+    }
+
+    private static double shortestPauseTicks() {
+        return 20.0D * (ChromewarePlusConfig.SERVER_SPEC.isLoaded() ? ChromewarePlusConfig.SERVER.smartLinkDriftShortestPause.get() : 20.0D);
+    }
+
+    private static double slipLengthTicks() {
+        return 20.0D * (ChromewarePlusConfig.SERVER_SPEC.isLoaded() ? ChromewarePlusConfig.SERVER.smartLinkDriftSeconds.get() : 2.5D);
     }
 
     static void forget(UUID player) {

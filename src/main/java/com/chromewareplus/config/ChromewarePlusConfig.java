@@ -192,7 +192,10 @@ public final class ChromewarePlusConfig {
         public final ModConfigSpec.DoubleValue smartLinkMaxCruiseSpeed;
         public final ModConfigSpec.DoubleValue smartLinkCurveKickDegrees;
         public final ModConfigSpec.IntValue smartLinkGazeMemoryTicks;
-        public final ModConfigSpec.DoubleValue smartLinkDriftThreshold;
+        public final ModConfigSpec.DoubleValue smartLinkDriftBelowHumanity;
+        public final ModConfigSpec.DoubleValue smartLinkDriftLongestPause;
+        public final ModConfigSpec.DoubleValue smartLinkDriftShortestPause;
+        public final ModConfigSpec.DoubleValue smartLinkDriftSeconds;
         public final ModConfigSpec.DoubleValue smartLinkDriftMaxChance;
 
         // Spark hallucination engine
@@ -434,11 +437,20 @@ public final class ChromewarePlusConfig {
             smartLinkGazeMemoryTicks = builder
                     .comment("Ticks (20 = 1s) that Smart Link remembers the entity you just looked at, letting you flick sideways/upward to curve shots while it stays in sight.")
                     .defineInRange("gazeMemoryTicks", 24, 4, 100);
-            smartLinkDriftThreshold = builder
-                    .comment("Below this Humanity (percent) Smart Link's target starts hopping to bystanders and back. Madness and Cyberpsychosis count as 0 Humanity; Immunosuppressants stop it.")
-                    .defineInRange("driftThreshold", 20.0D, 0.0D, 100.0D);
+            smartLinkDriftBelowHumanity = builder
+                    .comment("Below this Humanity (percent) Smart Link's target slips to bystanders for a moment now and then. Cyberpsychosis counts as 0 Humanity. In Madness it keeps hopping. Immunosuppressants stop it. 0 turns all of this off.")
+                    .defineInRange("driftBelowHumanity", 60.0D, 0.0D, 100.0D);
+            smartLinkDriftLongestPause = builder
+                    .comment("Average seconds between two slips right below driftBelowHumanity, varied by 25%. Only time with a locked target counts.")
+                    .defineInRange("driftLongestPause", 90.0D, 1.0D, 3600.0D);
+            smartLinkDriftShortestPause = builder
+                    .comment("Average seconds between two slips at 0 Humanity and in Cyberpsychosis, varied by 25%.")
+                    .defineInRange("driftShortestPause", 20.0D, 1.0D, 3600.0D);
+            smartLinkDriftSeconds = builder
+                    .comment("Average length of a slip in seconds, varied by 20%.")
+                    .defineInRange("driftSeconds", 2.5D, 0.2D, 60.0D);
             smartLinkDriftMaxChance = builder
-                    .comment("Chance per hop to land on a wrong target at 0 Humanity; it grows evenly from 0 at driftThreshold. 0 turns this off.")
+                    .comment("Chance that a hop during a slip or in Madness lands on a wrong target instead of the locked one. 0 turns all of this off.")
                     .defineInRange("driftMaxChance", 0.5D, 0.0D, 1.0D);
             builder.pop();
 

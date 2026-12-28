@@ -497,13 +497,88 @@ public final class PlusGameTests {
     }
 
     @GameTest(template = EMPTY)
-    public static void driftChanceGrowsAsHumanityFalls(GameTestHelper helper) {
-        assertClose(helper, "Chance at the threshold", 0.0D, SmartLinkTarget.driftChance(20.0D, 20.0D, 0.5D));
-        assertClose(helper, "Chance far above it", 0.0D, SmartLinkTarget.driftChance(90.0D, 20.0D, 0.5D));
-        assertClose(helper, "Chance halfway", 0.25D, SmartLinkTarget.driftChance(10.0D, 20.0D, 0.5D));
-        assertClose(helper, "Chance at zero", 0.5D, SmartLinkTarget.driftChance(0.0D, 20.0D, 0.5D));
-        assertClose(helper, "Chance with a threshold of zero", 0.0D, SmartLinkTarget.driftChance(0.0D, 0.0D, 0.5D));
+    public static void slipsComeMoreOftenAsHumanityFalls(GameTestHelper helper) {
+        assertClose(helper, "Pause at the threshold", 1800.0D, SmartLinkTarget.pauseTicks(60.0D, 60.0D, 1800.0D, 400.0D));
+        assertClose(helper, "Pause halfway", 1100.0D, SmartLinkTarget.pauseTicks(30.0D, 60.0D, 1800.0D, 400.0D));
+        assertClose(helper, "Pause at zero", 400.0D, SmartLinkTarget.pauseTicks(0.0D, 60.0D, 1800.0D, 400.0D));
         helper.succeed();
+    }
+
+    /** Never at 60% Humanity, about every 90 s right below it, every 20 s at 0 and in Cyberpsychosis, 2-3 s each time. */
+    @GameTest(template = EMPTY, timeoutTicks = 60, batch = "slips")
+    public static void lowHumanityMakesTheTargetSlip(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).above(180);
+        ChunkPos.rangeClosed(new ChunkPos(origin), 1).forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
+        helper.runAfterDelay(20, () -> {
+            Husk husk = spawnStill(level, new Husk(EntityType.HUSK, level), origin.offset(0, 0, 10));
+            Villager villager = spawnStill(level, new Villager(EntityType.VILLAGER, level), origin.offset(3, 0, 10));
+            try {
+                assertSlips(helper, "60% Humanity", slipShooter(helper, origin, 60.0F), husk, 0, 0);
+                assertSlips(helper, "59.9% Humanity", slipShooter(helper, origin, 59.9F), husk, 1340, 2260);
+                assertSlips(helper, "0% Humanity", slipShooter(helper, origin, 0.0F), husk, 290, 510);
+                ServerPlayer psycho = slipShooter(helper, origin, 90.0F);
+                Humanity.forcePsychosis(psycho, 1000);
+                helper.assertTrue(Humanity.psychotic(psycho), "The player should be in Cyberpsychosis");
+                assertSlips(helper, "Cyberpsychosis", psycho, husk, 290, 510);
+
+                ServerPlayer treated = slipShooter(helper, origin, 0.0F);
+                for (int i = 0; i < 400 && !SmartLinkTarget.isDrifted(treated); i++) {
+                    refreshTarget(treated);
+                }
+                helper.assertTrue(SmartLinkTarget.isDrifted(treated), "A slip should have come by now");
+                setHumanity(treated, 0.0F, 200);
+                refreshTarget(treated);
+                helper.assertTrue(SmartLinkTarget.current(treated) == husk, "Immunosuppressants should end the slip at once");
+                CombatEvents.onPlayerLogout(new PlayerEvent.PlayerLoggedOutEvent(treated));
+            } finally {
+                husk.discard();
+                villager.discard();
+            }
+            helper.succeed();
+        });
+    }
+
+    private static ServerPlayer slipShooter(GameTestHelper helper, BlockPos origin, float humanity) {
+        ServerPlayer shooter = newPlayer(helper);
+        shooter.setPos(Vec3.atBottomCenterOf(origin));
+        shooter.setYRot(0.0F);
+        shooter.setXRot(0.0F);
+        shooter.setYHeadRot(0.0F);
+        shooter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
+        install(shooter, ModItems.SMART_LINK.toStack());
+        setHumanity(shooter, humanity, 0);
+        return shooter;
+    }
+
+    /** Plays through five of the longest pauses; {@code maxPause} 0 means there must be no slip at all. */
+    private static void assertSlips(GameTestHelper helper, String name, ServerPlayer shooter, LivingEntity locked, int minPause, int maxPause) {
+        int slips = 0;
+        int lastEnd = 0;
+        int start = -1;
+        int lastDrifted = 0;
+        for (int tick = 2; tick <= Math.max(3000, maxPause * 5); tick += 2) {
+            refreshTarget(shooter);
+            boolean drifted = SmartLinkTarget.isDrifted(shooter);
+            helper.assertTrue(drifted || SmartLinkTarget.current(shooter) == locked, name + ": the lock got lost");
+            if (drifted) {
+                helper.assertTrue(maxPause > 0, name + ": the lock must stay steady");
+                if (start < 0) {
+                    int pause = tick - lastEnd;
+                    // The end of a slip can look like a pause already, because the last hop may go back to the locked target
+                    helper.assertTrue(pause >= minPause && pause <= maxPause + 60, name + ": pause of " + pause + " ticks");
+                    start = tick;
+                    slips++;
+                }
+                lastDrifted = tick;
+                helper.assertTrue(tick - start < 62, name + ": a slip lasted " + (tick - start) + " ticks");
+            } else if (start >= 0 && tick - lastDrifted > 62) {
+                lastEnd = lastDrifted;
+                start = -1;
+            }
+        }
+        CombatEvents.onPlayerLogout(new PlayerEvent.PlayerLoggedOutEvent(shooter));
+        helper.assertTrue(maxPause == 0 || slips >= 4, name + ": only " + slips + " slips");
     }
 
     /** A baby zombie right behind a trunk, looked at just past its side: only the running scanner may lock it. */
@@ -551,9 +626,9 @@ public final class PlusGameTests {
         });
     }
 
-    /** At 0 Humanity the target hops between the locked zombie and the villager, and a shot goes where it points. */
+    /** In Madness the target keeps hopping between the locked husk and the villager, and a shot goes where it points. */
     @GameTest(template = EMPTY, timeoutTicks = 60, batch = "drift")
-    public static void lowHumanityMakesTheTargetHop(GameTestHelper helper) {
+    public static void madnessMakesTheTargetHop(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos origin = helper.absolutePos(BlockPos.ZERO).above(140);
         ChunkPos.rangeClosed(new ChunkPos(origin), 1).forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
@@ -578,7 +653,7 @@ public final class PlusGameTests {
                 refreshTarget(shooter);
                 helper.assertTrue(SmartLinkTarget.current(shooter) == husk, "The husk should be locked, got " + SmartLinkTarget.current(shooter));
 
-                setHumanity(shooter, 0.0F, 0);
+                shooter.setData(NeuralProfileAttachments.MADNESS_STATE, new MadnessState(true, 200, 200, 0));
                 for (int i = 0; i < 300; i++) {
                     refreshTarget(shooter);
                     helper.assertTrue(SmartLinkTarget.current(shooter) == husk, "Without a bystander the lock must stay on the husk");
