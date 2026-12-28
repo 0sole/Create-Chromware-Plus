@@ -28,6 +28,7 @@ import com.chromewareplus.profile.NeuralProfileEvents;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -503,6 +504,51 @@ public final class PlusGameTests {
         assertClose(helper, "Chance at zero", 0.5D, SmartLinkTarget.driftChance(0.0D, 20.0D, 0.5D));
         assertClose(helper, "Chance with a threshold of zero", 0.0D, SmartLinkTarget.driftChance(0.0D, 0.0D, 0.5D));
         helper.succeed();
+    }
+
+    /** A baby zombie right behind a trunk, looked at just past its side: only the running scanner may lock it. */
+    @GameTest(template = EMPTY, timeoutTicks = 60, batch = "trunk")
+    public static void hiddenTargetsNeedTheRunningScanner(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).above(160);
+        ChunkPos.rangeClosed(new ChunkPos(origin), 1).forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
+        for (int y = -1; y <= 3; y++) {
+            level.setBlockAndUpdate(origin.offset(0, y, 3), Blocks.BIRCH_LOG.defaultBlockState());
+        }
+        helper.runAfterDelay(20, () -> {
+            ServerPlayer shooter = newPlayer(helper);
+            shooter.setPos(Vec3.atBottomCenterOf(origin));
+            shooter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
+            install(shooter, ModItems.SMART_LINK.toStack());
+            install(shooter, Implant.STALKER.stack());
+            Zombie zombie = new Zombie(EntityType.ZOMBIE, level);
+            zombie.setBaby(true);
+            spawnStill(level, zombie, origin.offset(0, 0, 4));
+            zombie.setPos(zombie.position().add(0.3D, 0.0D, 0.0D));
+            shooter.lookAt(EntityAnchorArgument.Anchor.EYES, zombie.position().add(0.55D, 0.5D, 0.0D));
+            try {
+                refreshTarget(shooter);
+                helper.assertTrue(SmartLinkTarget.current(shooter) == null, "The trunk hides the zombie while the scanner is off");
+
+                ImplantEffects.toggleScan(shooter);
+                refreshTarget(shooter);
+                helper.assertTrue(SmartLinkTarget.current(shooter) == zombie, "The running scanner should lock the hidden zombie");
+                ImplantEffects.toggleScan(shooter);
+                refreshTarget(shooter);
+                helper.assertTrue(SmartLinkTarget.current(shooter) == null, "The lock must drop at once when the scanner goes off");
+
+                zombie.setPos(zombie.position().add(1.0D, 0.0D, 0.0D));
+                refreshTarget(shooter);
+                helper.assertTrue(SmartLinkTarget.current(shooter) == zombie, "Beside the trunk it is in plain sight");
+                zombie.setPos(zombie.position().add(-1.0D, 0.0D, 0.0D));
+                refreshTarget(shooter);
+                helper.assertTrue(SmartLinkTarget.current(shooter) == null, "The lock must drop when it hides again");
+            } finally {
+                CombatEvents.onPlayerLogout(new PlayerEvent.PlayerLoggedOutEvent(shooter));
+                zombie.discard();
+            }
+            helper.succeed();
+        });
     }
 
     /** At 0 Humanity the target hops between the locked zombie and the villager, and a shot goes where it points. */

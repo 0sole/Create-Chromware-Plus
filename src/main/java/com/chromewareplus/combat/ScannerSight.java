@@ -80,6 +80,16 @@ public final class ScannerSight {
         }
     }
 
+    /** Whether the running scanner shows this entity. Outlines that only fade after it went off do not count. */
+    static boolean shows(Player player, LivingEntity entity) {
+        if (!ImplantEffects.scanning(player)) {
+            return false;
+        }
+        Sight sight = SIGHTS.get(player.getUUID());
+        return sight != null && sight.dimension().equals(entity.level().dimension())
+                && sight.outlinedUntil().getOrDefault(entity.getId(), Long.MIN_VALUE) >= entity.level().getGameTime();
+    }
+
     /** Living entities still outlined for this player as of the last {@link #update}. */
     public static List<LivingEntity> outlined(Player player) {
         Level level = player.level();

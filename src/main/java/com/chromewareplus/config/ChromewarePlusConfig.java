@@ -432,7 +432,7 @@ public final class ChromewarePlusConfig {
                     .comment("Initial sideways/upward curve kick ('falso' arc in degrees) added when firing straight at a locked target so every shot visibly arcs.")
                     .defineInRange("curveKickDegrees", 24.0D, 0.0D, 50.0D);
             smartLinkGazeMemoryTicks = builder
-                    .comment("Ticks (20 = 1s) that Smart Link remembers the entity you just looked at, letting you flick sideways/upward to curve shots around cover.")
+                    .comment("Ticks (20 = 1s) that Smart Link remembers the entity you just looked at, letting you flick sideways/upward to curve shots while it stays in sight.")
                     .defineInRange("gazeMemoryTicks", 24, 4, 100);
             smartLinkDriftThreshold = builder
                     .comment("Below this Humanity (percent) Smart Link's target starts hopping to bystanders and back. Madness and Cyberpsychosis count as 0 Humanity; Immunosuppressants stop it.")

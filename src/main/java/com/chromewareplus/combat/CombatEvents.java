@@ -116,7 +116,7 @@ public final class CombatEvents {
 
     private enum Flight { HITS_TARGET, CLEAR, BLOCKED }
     /** {@code scanned} locks were made through a wall and only hold while the scanner stays on. */
-    private record GazeLock(ResourceKey<Level> dimension, int entityId, long lockedAtTick, boolean scanned) {}
+    private record GazeLock(ResourceKey<Level> dimension, int entityId, long lockedAtTick) {}
 
     private static final class TrackedSmartShot {
         final ResourceKey<Level> dimension;
@@ -205,7 +205,7 @@ public final class CombatEvents {
         double range = lockRange();
         LivingEntity looked = findLookedAtTarget(player.level(), player, range);
         if (looked != null) {
-            GAZE_LOCKS.put(player.getUUID(), new GazeLock(player.level().dimension(), looked.getId(), player.level().getGameTime(), !player.hasLineOfSight(looked)));
+            GAZE_LOCKS.put(player.getUUID(), new GazeLock(player.level().dimension(), looked.getId(), player.level().getGameTime()));
         }
         SmartLinkTarget.update(player, looked != null ? looked : resolveRememberedGazeTarget(player.serverLevel(), player, range));
     }
@@ -909,7 +909,8 @@ public final class CombatEvents {
             Optional<Vec3> hit = box.clip(eye, end);
             if (hit.isPresent()) {
                 double dSq = eye.distanceToSqr(hit.get());
-                if (dSq < bestDirectDistSq) {
+                // The wider box can stick out from behind a trunk that hides the target completely
+                if (dSq < bestDirectDistSq && TargetSight.inPlainSight(shooter, candidate)) {
                     bestDirectDistSq = dSq;
                     bestDirect = candidate;
                 }
@@ -938,7 +939,7 @@ public final class CombatEvents {
             if (lateral > 0.95D) {
                 continue;
             }
-            if (!shooter.hasLineOfSight(candidate)) {
+            if (!TargetSight.inPlainSight(shooter, candidate)) {
                 continue;
             }
             double score = lateral + d * 0.02D;
@@ -965,7 +966,7 @@ public final class CombatEvents {
             GAZE_LOCKS.remove(shooter.getUUID());
             return null;
         }
-        if (lock.scanned() && !ImplantEffects.scanning(shooter) && !shooter.hasLineOfSight(living)) {
+        if (!TargetSight.perceives(shooter, living)) {
             return null;
         }
         double maxDist = range + 12.0D;

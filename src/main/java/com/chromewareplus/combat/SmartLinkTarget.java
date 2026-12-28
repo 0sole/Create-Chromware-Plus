@@ -114,10 +114,10 @@ public final class SmartLinkTarget {
 
     public static List<LivingEntity> driftCandidates(ServerPlayer player, LivingEntity locked) {
         return player.level().getEntitiesOfClass(LivingEntity.class, locked.getBoundingBox().inflate(DRIFT_RADIUS),
-                entity -> canDriftTo(player, locked, entity) && player.hasLineOfSight(entity));
+                entity -> canDriftTo(player, locked, entity));
     }
 
-    /** Anyone near the locked target, except players and animals that belong to somebody. */
+    /** Anyone in plain sight near the locked target, except players and animals that belong to somebody. */
     private static boolean canDriftTo(ServerPlayer player, LivingEntity locked, LivingEntity entity) {
         return entity != locked && !(entity instanceof Player) && !entity.isInvulnerable()
                 && !(entity instanceof OwnableEntity pet && pet.getOwnerUUID() != null)
@@ -125,7 +125,8 @@ public final class SmartLinkTarget {
                 && !player.isAlliedTo(entity)
                 && entity.level() == player.level()
                 && entity.distanceToSqr(locked) <= DRIFT_RADIUS * DRIFT_RADIUS
-                && CombatEvents.isValidSmartTarget(entity, player);
+                && CombatEvents.isValidSmartTarget(entity, player)
+                && TargetSight.inPlainSight(player, entity);
     }
 
     private static double driftChance(ServerPlayer player) {
