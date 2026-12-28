@@ -105,7 +105,6 @@ public final class ChromewareStyleTooltips {
             Component pctTag = Component.translatable(fmtKey, Math.abs(deltaPct)).withStyle(style);
             wrapInto(Component.translatable("tooltip.chromeware_plus.smart_link.desc2", pctTag).withStyle(TEXT), desc);
         }
-        wrapInto(Component.translatable("tooltip.chromeware_plus.smart_link.desc3").withStyle(TEXT), desc);
         addSection(out, desc);
 
         List<Component> stats = new ArrayList<>();

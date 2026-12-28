@@ -150,7 +150,6 @@
   "tooltip.chromeware_plus.claws_bio_siphon.desc": "Restores health when claws hit a bleeding enemy or kill an enemy.",
   "tooltip.chromeware_plus.smart_link.desc1": "Locks onto the target you look at, slowing and curving shots midair. With your scanner on, targets outlined through walls count too.",
   "tooltip.chromeware_plus.smart_link.desc2": "%s damage for ranged weapons.",
-  "tooltip.chromeware_plus.smart_link.desc3": "At low Humanity it can slip to the wrong target.",
 
   "key.categories.chromeware_plus": "Create: Chromeware Plus",
   "key.chromeware_plus.inspect_arm": "Inspect Deployed Arm Cyberware",
