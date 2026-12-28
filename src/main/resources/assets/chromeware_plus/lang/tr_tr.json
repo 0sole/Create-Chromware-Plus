@@ -150,6 +150,7 @@
   "tooltip.chromeware_plus.claws_bio_siphon.desc": "Kanayan düşmanlara vurunca ve pençeyle düşman öldürünce can kazanırsın.",
   "tooltip.chromeware_plus.smart_link.desc1": "Baktığın hedefe kilitlenir; ok ve mermileri yavaşlatıp falsolu olarak yönlendirir. Tarayıcın açıkken duvar arkasında görünen hedeflere de kilitlenir.",
   "tooltip.chromeware_plus.smart_link.desc2": "Menzilli silahlarda %s hasar.",
+  "tooltip.chromeware_plus.smart_link.desc3": "İnsanlığın düşükken yanlış hedefe kayabilir.",
 
   "key.categories.chromeware_plus": "Create: Chromeware Plus",
   "key.chromeware_plus.inspect_arm": "Açık Kol İmplantını İncele",

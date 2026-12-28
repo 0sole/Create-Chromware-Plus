@@ -74,6 +74,10 @@ public final class ChromewarePlusConfig {
         return !CLIENT_SPEC.isLoaded() || CLIENT.showSmartLinkLockHighlight.get();
     }
 
+    public static boolean smartLinkMarker() {
+        return !CLIENT_SPEC.isLoaded() || CLIENT.smartLinkMarker.get();
+    }
+
     public static final class ClientConfig {
         public final ModConfigSpec.BooleanValue reduceFlashes;
         public final ModConfigSpec.DoubleValue cameraShakeIntensity;
@@ -82,6 +86,7 @@ public final class ChromewarePlusConfig {
         public final ModConfigSpec.DoubleValue sparkShaderIntensity;
         public final ModConfigSpec.DoubleValue blackoutMaxOpacity;
         public final ModConfigSpec.BooleanValue showSmartLinkLockHighlight;
+        public final ModConfigSpec.BooleanValue smartLinkMarker;
 
         ClientConfig(ModConfigSpec.Builder builder) {
             builder.comment("Accessibility & visual comfort settings (client-side only; does not affect server gameplay)")
@@ -105,8 +110,11 @@ public final class ChromewarePlusConfig {
                     .comment("Maximum screen darkness opacity during Micro-Blackout dissociation (0.0 = no blackout overlay, 0.94 = default; capped at 0.42 when reduceFlashes is true).")
                     .defineInRange("blackoutMaxOpacity", 0.94D, 0.0D, 0.95D);
             showSmartLinkLockHighlight = builder
-                    .comment("If true, Smart Link highlights the entity you are currently gazing at via Create: Chromeware's native Kiroshi highlight while holding a ranged weapon or gun.")
+                    .comment("If true, Smart Link highlights the entity your next shot goes to via Create: Chromeware's native Kiroshi highlight while holding a ranged weapon or gun.")
                     .define("showSmartLinkLockHighlight", true);
+            smartLinkMarker = builder
+                    .comment("If true, a rotating frame on the screen marks the entity your next Smart Link shot goes to.")
+                    .define("smartLinkMarker", true);
             builder.pop();
         }
     }
@@ -184,6 +192,8 @@ public final class ChromewarePlusConfig {
         public final ModConfigSpec.DoubleValue smartLinkMaxCruiseSpeed;
         public final ModConfigSpec.DoubleValue smartLinkCurveKickDegrees;
         public final ModConfigSpec.IntValue smartLinkGazeMemoryTicks;
+        public final ModConfigSpec.DoubleValue smartLinkDriftThreshold;
+        public final ModConfigSpec.DoubleValue smartLinkDriftMaxChance;
 
         // Spark hallucination engine
         public final ModConfigSpec.BooleanValue enableSparks;
@@ -424,6 +434,12 @@ public final class ChromewarePlusConfig {
             smartLinkGazeMemoryTicks = builder
                     .comment("Ticks (20 = 1s) that Smart Link remembers the entity you just looked at, letting you flick sideways/upward to curve shots around cover.")
                     .defineInRange("gazeMemoryTicks", 24, 4, 100);
+            smartLinkDriftThreshold = builder
+                    .comment("Below this Humanity (percent) Smart Link's target starts hopping to bystanders and back. Madness and Cyberpsychosis count as 0 Humanity; Immunosuppressants stop it.")
+                    .defineInRange("driftThreshold", 20.0D, 0.0D, 100.0D);
+            smartLinkDriftMaxChance = builder
+                    .comment("Chance per hop to land on a wrong target at 0 Humanity; it grows evenly from 0 at driftThreshold. 0 turns this off.")
+                    .defineInRange("driftMaxChance", 0.5D, 0.0D, 1.0D);
             builder.pop();
 
             builder.comment("Spark hallucination events. Admin command /cwplus spark trigger ignores these switches.")

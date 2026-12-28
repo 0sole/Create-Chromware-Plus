@@ -20,30 +20,28 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The living targets a player's Kiroshi scanner currently outlines through walls, on either side. Follows the rules of
+ * The living targets a player's Kiroshi scanner currently outlines through walls, kept on the server. Follows the rules of
  * Create: Chromeware's client-only {@code KiroshiHighlights}, so Smart Link can lock exactly what the player sees outlined.
  */
 public final class ScannerSight {
     private record Sight(ResourceKey<Level> dimension, Map<Integer, Long> outlinedUntil) {}
 
-    private static final Map<UUID, Sight> SERVER = new ConcurrentHashMap<>();
-    private static final Map<UUID, Sight> CLIENT = new ConcurrentHashMap<>();
+    private static final Map<UUID, Sight> SIGHTS = new ConcurrentHashMap<>();
 
     private ScannerSight() {}
 
     /** Outlines whatever the running scanner picks up now and lets old outlines fade like Chromeware does. */
     public static void update(Player player) {
         Level level = player.level();
-        Map<UUID, Sight> sights = side(level);
         Implant optic = KiroshiOptics.installed(player);
         if (optic == null) {
-            sights.remove(player.getUUID());
+            SIGHTS.remove(player.getUUID());
             return;
         }
         long now = level.getGameTime();
-        Sight sight = sights.get(player.getUUID());
+        Sight sight = SIGHTS.get(player.getUUID());
         if (sight != null && !sight.dimension().equals(level.dimension())) {
-            sights.remove(player.getUUID());
+            SIGHTS.remove(player.getUUID());
             sight = null;
         }
         if (sight != null) {
@@ -54,7 +52,7 @@ public final class ScannerSight {
         }
         if (sight == null) {
             sight = new Sight(level.dimension(), new HashMap<>());
-            sights.put(player.getUUID(), sight);
+            SIGHTS.put(player.getUUID(), sight);
         }
 
         long until = now + ImplantSettings.ticks(player, optic.id, "effect_seconds", KiroshiOptics.AFTER_SCAN);
@@ -85,7 +83,7 @@ public final class ScannerSight {
     /** Living entities still outlined for this player as of the last {@link #update}. */
     public static List<LivingEntity> outlined(Player player) {
         Level level = player.level();
-        Sight sight = side(level).get(player.getUUID());
+        Sight sight = SIGHTS.get(player.getUUID());
         if (sight == null || !sight.dimension().equals(level.dimension())) {
             return List.of();
         }
@@ -101,14 +99,10 @@ public final class ScannerSight {
     }
 
     static void forget(UUID player) {
-        SERVER.remove(player);
+        SIGHTS.remove(player);
     }
 
     static void clear() {
-        SERVER.clear();
-    }
-
-    private static Map<UUID, Sight> side(Level level) {
-        return level.isClientSide() ? CLIENT : SERVER;
+        SIGHTS.clear();
     }
 }

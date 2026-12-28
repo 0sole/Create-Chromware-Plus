@@ -7,13 +7,16 @@ import com.chromeware.cyberware.Implant;
 import com.chromeware.cyberware.ImplantEffects;
 import com.chromeware.cyberware.PlayerData;
 import com.chromeware.humanity.Humanity;
+import com.chromeware.humanity.HumanityState;
 import com.chromeware.surgery.Sockets;
 import com.chromewareplus.ChromewarePlus;
 import com.chromewareplus.client.BaseMotions;
+import com.chromewareplus.client.ScreenProjection;
 import com.chromewareplus.combat.ArmorShred;
 import com.chromewareplus.combat.CombatEvents;
 import com.chromewareplus.combat.ScannerSight;
 import com.chromewareplus.combat.ShotPlayback;
+import com.chromewareplus.combat.SmartLinkTarget;
 import com.chromewareplus.cyberware.CyberClawsImplant;
 import com.chromewareplus.item.ModItems;
 import com.chromewareplus.madness.MadnessManager;
@@ -35,19 +38,26 @@ import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.projectile.Snowball;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import org.joml.Matrix4f;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -483,6 +493,132 @@ public final class PlusGameTests {
             }
         }
         return count;
+    }
+
+    @GameTest(template = EMPTY)
+    public static void driftChanceGrowsAsHumanityFalls(GameTestHelper helper) {
+        assertClose(helper, "Chance at the threshold", 0.0D, SmartLinkTarget.driftChance(20.0D, 20.0D, 0.5D));
+        assertClose(helper, "Chance far above it", 0.0D, SmartLinkTarget.driftChance(90.0D, 20.0D, 0.5D));
+        assertClose(helper, "Chance halfway", 0.25D, SmartLinkTarget.driftChance(10.0D, 20.0D, 0.5D));
+        assertClose(helper, "Chance at zero", 0.5D, SmartLinkTarget.driftChance(0.0D, 20.0D, 0.5D));
+        assertClose(helper, "Chance with a threshold of zero", 0.0D, SmartLinkTarget.driftChance(0.0D, 0.0D, 0.5D));
+        helper.succeed();
+    }
+
+    /** At 0 Humanity the target hops between the locked zombie and the villager, and a shot goes where it points. */
+    @GameTest(template = EMPTY, timeoutTicks = 60, batch = "drift")
+    public static void lowHumanityMakesTheTargetHop(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).above(140);
+        ChunkPos.rangeClosed(new ChunkPos(origin), 1).forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
+        helper.runAfterDelay(20, () -> {
+            ServerPlayer shooter = newPlayer(helper);
+            shooter.setPos(Vec3.atBottomCenterOf(origin));
+            shooter.setYRot(0.0F);
+            shooter.setXRot(0.0F);
+            shooter.setYHeadRot(0.0F);
+            shooter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
+            install(shooter, ModItems.SMART_LINK.toStack());
+            Husk husk = spawnStill(level, new Husk(EntityType.HUSK, level), origin.offset(0, 0, 10));
+            Wolf pet = spawnStill(level, new Wolf(EntityType.WOLF, level), origin.offset(-3, 0, 10));
+            pet.setTame(true, false);
+            pet.setOwnerUUID(UUID.randomUUID());
+            ServerPlayer bystander = newPlayer(helper);
+            bystander.setPos(Vec3.atBottomCenterOf(origin.offset(-5, 0, 10)));
+            level.addFreshEntity(bystander);
+            Villager villager = null;
+            Arrow arrow = null;
+            try {
+                refreshTarget(shooter);
+                helper.assertTrue(SmartLinkTarget.current(shooter) == husk, "The husk should be locked, got " + SmartLinkTarget.current(shooter));
+
+                setHumanity(shooter, 0.0F, 0);
+                for (int i = 0; i < 300; i++) {
+                    refreshTarget(shooter);
+                    helper.assertTrue(SmartLinkTarget.current(shooter) == husk, "Without a bystander the lock must stay on the husk");
+                }
+
+                villager = spawnStill(level, new Villager(EntityType.VILLAGER, level), origin.offset(3, 0, 10));
+                List<LivingEntity> candidates = SmartLinkTarget.driftCandidates(shooter, husk);
+                helper.assertTrue(candidates.equals(List.of(villager)), "Only the villager may be hit by mistake, got " + candidates);
+                int onVillager = 0;
+                for (int i = 0; i < 600; i++) {
+                    refreshTarget(shooter);
+                    LivingEntity target = SmartLinkTarget.current(shooter);
+                    helper.assertTrue(target == husk || target == villager, "Hopped to " + target);
+                    onVillager += target == villager ? 1 : 0;
+                }
+                helper.assertTrue(onVillager > 120 && onVillager < 480, "Half the time should go to the villager, got " + onVillager + " of 600");
+
+                for (int i = 0; i < 600 && !SmartLinkTarget.isDrifted(shooter); i++) {
+                    refreshTarget(shooter);
+                }
+                arrow = new Arrow(EntityType.ARROW, level);
+                arrow.setOwner(shooter);
+                arrow.setPos(shooter.getEyePosition());
+                arrow.setDeltaMovement(new Vec3(0.0D, 0.0D, 3.0D));
+                level.addFreshEntity(arrow);
+                for (int tick = 0; tick < 80 && arrow.isAlive() && villager.getHealth() >= villager.getMaxHealth(); tick++) {
+                    arrow.tick();
+                    CombatEvents.onServerTick(new ServerTickEvent.Post(() -> true, level.getServer()));
+                }
+                helper.assertTrue(villager.getHealth() < villager.getMaxHealth(), "The shot should hit the marked villager");
+                helper.assertTrue(husk.getHealth() >= husk.getMaxHealth(), "The husk was not marked");
+
+                setHumanity(shooter, 0.0F, 200);
+                refreshTarget(shooter);
+                helper.assertTrue(SmartLinkTarget.current(shooter) == husk, "Immunosuppressants should steady the lock");
+                shooter.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                refreshTarget(shooter);
+                helper.assertTrue(SmartLinkTarget.current(shooter) == null, "Putting the bow away should end the lock");
+            } finally {
+                CombatEvents.onPlayerLogout(new PlayerEvent.PlayerLoggedOutEvent(shooter));
+                husk.discard();
+                pet.discard();
+                bystander.discard();
+                if (villager != null) {
+                    villager.discard();
+                }
+                if (arrow != null) {
+                    arrow.discard();
+                }
+            }
+            helper.succeed();
+        });
+    }
+
+    private static <T extends net.minecraft.world.entity.Mob> T spawnStill(ServerLevel level, T mob, BlockPos pos) {
+        mob.setNoAi(true);
+        mob.setNoGravity(true);
+        mob.setPos(Vec3.atBottomCenterOf(pos));
+        level.addFreshEntity(mob);
+        return mob;
+    }
+
+    private static void refreshTarget(ServerPlayer player) {
+        player.tickCount += 2;
+        CombatEvents.onPlayerTick(new PlayerTickEvent.Post(player));
+    }
+
+    private static void setHumanity(ServerPlayer player, float humanity, int doseTicks) {
+        player.setData(Humanity.VIEW, new HumanityState.View(100.0F - humanity, 0.0F, 0.0F, 0.0F, 0, doseTicks, false, 0L));
+    }
+
+    /** A 90 degree view of 200 x 100: what is 10 ahead spans 10 up and down. */
+    @GameTest(template = EMPTY)
+    public static void markerSitsOnItsTarget(GameTestHelper helper) {
+        Matrix4f view = new Matrix4f();
+        Matrix4f projection = new Matrix4f().perspective((float) Math.toRadians(90.0D), 2.0F, 0.05F, 100.0F);
+        ScreenProjection ahead = ScreenProjection.of(view, projection, new Vec3(0.0D, 0.0D, -10.0D), 2.0D, 200.0F, 100.0F);
+        helper.assertTrue(near(ahead.x(), 100.0F) && near(ahead.y(), 50.0F) && near(ahead.halfHeight(), 5.0F), "Straight ahead: " + ahead);
+        ScreenProjection upRight = ScreenProjection.of(view, projection, new Vec3(10.0D, 5.0D, -10.0D), 2.0D, 200.0F, 100.0F);
+        helper.assertTrue(near(upRight.x(), 150.0F) && near(upRight.y(), 25.0F), "Up and right: " + upRight);
+        helper.assertTrue(ScreenProjection.of(view, projection, new Vec3(0.0D, 0.0D, 10.0D), 2.0D, 200.0F, 100.0F) == null, "Behind the camera");
+        helper.succeed();
+    }
+
+    private static boolean near(float actual, float expected) {
+        return Math.abs(actual - expected) < 0.01F;
     }
 
     private static void install(ServerPlayer player, ItemStack implant) {

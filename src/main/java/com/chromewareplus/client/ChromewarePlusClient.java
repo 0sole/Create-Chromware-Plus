@@ -52,6 +52,11 @@ public final class ChromewarePlusClient {
                 ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "spark_glitch_overlay"),
                 SparkHudOverlay.INSTANCE
         );
+        event.registerBelow(
+                VanillaGuiLayers.CROSSHAIR,
+                ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "smart_link_marker"),
+                SmartLinkMarker.INSTANCE
+        );
     }
 
     @SubscribeEvent
@@ -109,6 +114,7 @@ public final class ChromewarePlusClient {
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         BetrayalScene.onRenderLevelStage(event);
+        SmartLinkMarker.onRenderLevelStage(event);
     }
 
     @SubscribeEvent
@@ -123,5 +129,6 @@ public final class ChromewarePlusClient {
         CyberClawsClientRenderer.clearMorphCache();
         ArmInspectClient.clear();
         SlowedShot.clearClient();
+        SmartLinkClientHandler.clear();
     }
 }

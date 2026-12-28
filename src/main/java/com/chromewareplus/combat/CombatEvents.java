@@ -188,15 +188,17 @@ public final class CombatEvents {
             return;
         }
         // Refresh gaze lock every 2 ticks while Smart Link is installed and holding a ranged/gun weapon
-        if ((player.tickCount & 1) != 0) {
+        if (player.tickCount % SmartLinkTarget.UPDATE_TICKS != 0) {
             return;
         }
         if (ChromewarePlusConfig.SERVER_SPEC.isLoaded()
                 && !ChromewarePlusConfig.SERVER.enableSmartLinkHoming.get()) {
             GAZE_LOCKS.remove(player.getUUID());
+            SmartLinkTarget.update(player, null);
             return;
         }
         if (!player.isAlive() || player.isSpectator() || !hasSmartLink(player) || !isHoldingRangedOrGun(player)) {
+            SmartLinkTarget.update(player, null);
             return;
         }
         ScannerSight.update(player);
@@ -205,6 +207,7 @@ public final class CombatEvents {
         if (looked != null) {
             GAZE_LOCKS.put(player.getUUID(), new GazeLock(player.level().dimension(), looked.getId(), player.level().getGameTime(), !player.hasLineOfSight(looked)));
         }
+        SmartLinkTarget.update(player, looked != null ? looked : resolveRememberedGazeTarget(player.serverLevel(), player, range));
     }
 
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
@@ -213,6 +216,7 @@ public final class CombatEvents {
         SHOT_CURVE_SIGN.remove(id);
         LAST_ROUTES.remove(id);
         ScannerSight.forget(id);
+        SmartLinkTarget.forget(id);
     }
 
     public static void onServerStopped(ServerStoppedEvent event) {
@@ -221,6 +225,7 @@ public final class CombatEvents {
         SHOT_CURVE_SIGN.clear();
         LAST_ROUTES.clear();
         ScannerSight.clear();
+        SmartLinkTarget.clear();
         SlowedShot.clearServer();
     }
 
@@ -255,11 +260,14 @@ public final class CombatEvents {
             return;
         }
 
-        // Pure Look-Based Target Resolution:
+        // The shot goes to whoever the marker shows. Only a shot fired before the first update looks for itself:
         // 1) Exact entity the player is currently looking at
         // 2) Brief gaze memory (1.2s) if the player looked at a target then flicked sideways/upward to curve around cover!
         double range = lockRange();
-        LivingEntity locked = findLookedAtTarget(level, shooter, range);
+        LivingEntity locked = SmartLinkTarget.current(shooter);
+        if (locked == null) {
+            locked = findLookedAtTarget(level, shooter, range);
+        }
         if (locked == null) {
             locked = resolveRememberedGazeTarget(level, shooter, range);
         }
@@ -1030,7 +1038,7 @@ public final class CombatEvents {
         return null;
     }
 
-    private static boolean isValidSmartTarget(LivingEntity candidate, Player shooter) {
+    static boolean isValidSmartTarget(LivingEntity candidate, Player shooter) {
         if (candidate == null || candidate instanceof ArmorStand
                 || !candidate.isAlive() || candidate.isSpectator() || candidate.isInvisible()) {
             return false;

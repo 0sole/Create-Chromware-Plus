@@ -3,6 +3,7 @@ package com.chromewareplus.network;
 import com.chromewareplus.ChromewarePlus;
 import com.chromewareplus.client.ArmInspectClient;
 import com.chromewareplus.client.MadnessClientHandler;
+import com.chromewareplus.client.SmartLinkClientHandler;
 import com.chromewareplus.client.SparkClientHandler;
 import com.chromewareplus.combat.SlowedShot;
 import com.chromewareplus.cyberware.ArmInspectManager;
@@ -40,6 +41,11 @@ public final class ModNetworking {
                 MadnessEventPayload.TYPE,
                 MadnessEventPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> MadnessClientHandler.handle(payload))
+        );
+        registrar.playToClient(
+                SmartLinkTargetPayload.TYPE,
+                SmartLinkTargetPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> SmartLinkClientHandler.handle(payload))
         );
         registrar.playToClient(
                 SlowedShotPayload.TYPE,
