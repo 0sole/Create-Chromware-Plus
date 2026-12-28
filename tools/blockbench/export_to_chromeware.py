@@ -1,20 +1,18 @@
 """
-V6 Converter: Converts tools/blockbench/cyber_claws_concept.bbmodel into Create: Chromeware's
+V7 Anti-Slop Converter: Converts tools/blockbench/cyber_claws_concept.bbmodel into Create: Chromeware's
 exact Format-2 4-variant arm mesh (right, slim_right, left, slim_left) matching Mantis Blades &
 GorillaGeometry byte-for-byte:
   - Upper arm (Y = -2..+4px) is left EMPTY in the mod mesh because Create: Chromeware's native
     MantisForearmCutout (via LimbRenderContextMixin) renders the player's REAL vanilla upper arm
     and upper sleeve natively — 100% seamless continuity on every skin, slim/wide, and armor!
-  - Forearm (Y = +4..+8px) + Bare Skin Fist (Y = +8..+10px) use EXACT Mantis Blades all-3-axis
-    sealed (+0.25px) sleeve inflation and 12.5px / 4.5px vanilla sleeve UV math (verified to 10
-    decimal places against mantis_right_sleeve.json!) — ZERO corner cracks, ZERO elbow seams!
-  - 3-Stage Articulated Morphs (retracted 0% -> opening 40% -> deployed 100%):
-      * Stage 0 -> 1: Twin L-wrapped skin+sleeve doors lift & swing wide open (54 deg) on
-        extending telescoping hydraulic struts while the mechanical claw carriage rises out of
-        the 3.1px deep hollow forearm bay.
-      * Stage 1 -> 2: Carriage locks forward to the wrist on scissor lift links, exposing the
-        rotary brass wrist bearing hub, and all 3 thick 2-tone beveled curved claws launch out!
-  - Native Create: Chromeware ImplantTint 64x64 color-zone JSON (blades, chassis, cables, brass, copper).
+  - Full-length lower arm (Y = +4..+10px) uses EXACT Mantis Blades all-3-axis sealed (+0.25px)
+    sleeve inflation and 12.5px / 4.5px vanilla sleeve UV math — ZERO corner cracks, ZERO elbow seams!
+  - 3-Stage Z-Slide Articulated Morphs (retracted 0% -> Z-doors open 35% -> claws deployed 100%):
+      * Stage 0 -> 1: Twin flat skin+sleeve doors step cleanly outward (+X) & slide sideways (+-Z)
+        with ZERO flapping rotation, revealing the quiet dark matte charcoal channel.
+      * Stage 1 -> 2: 3 long straight warm bone-steel claws anchored at the deepest elbow root
+        (Y=17.4) extend straight down the full channel and far past the bottom of the arm!
+  - Native Create: Chromeware ImplantTint 64x64 color-zone JSON (blades, chassis, rails, brass).
 """
 
 import json
@@ -360,7 +358,7 @@ def convert_v6_to_format2(bb_data, include_upper_arm=False):
 
     return {
         "format": 2,
-        "opening_t": 0.40,
+        "opening_t": 0.35,
         "variants": {
             "right":      build_variant(left=False, slim=False),
             "slim_right": build_variant(left=False, slim=True),
@@ -372,12 +370,11 @@ def convert_v6_to_format2(bb_data, include_upper_arm=False):
 
 def build_implant_tint_colors_json():
     """
-    64x64 ImplantTint color-zone map matching build_hardware_atlas_64x64():
+    64x64 ImplantTint color-zone map matching V7 build_antislop_atlas_64x64():
       0 = blades  (x 0..31,  y 24..55)
       1 = chassis (x 0..31,  y 0..23)
-      2 = cables  (x 32..63, y 0..31)
-      3 = brass   (x 32..63, y 32..47)
-      4 = copper  (x 32..63, y 48..63)
+      2 = rails   (x 32..63, y 0..23)
+      3 = brass   (x 32..47, y 24..39)
     """
     rows = []
     for y in range(64):
@@ -387,18 +384,16 @@ def build_implant_tint_colors_json():
                 line.append("1")
             elif x < 32 and 24 <= y < 56:
                 line.append("0")
-            elif x >= 32 and y < 32:
+            elif x >= 32 and y < 24:
                 line.append("2")
-            elif x >= 32 and 32 <= y < 48:
+            elif 32 <= x < 48 and 24 <= y < 40:
                 line.append("3")
-            elif x >= 32 and 48 <= y < 64:
-                line.append("4")
             else:
                 line.append(".")
         rows.append("".join(line))
     return {
-        "groups": [["blades"], ["chassis"], ["cables"], ["brass"], ["copper"]],
-        "parts": ["blades", "chassis", "cables", "brass", "copper"],
+        "groups": [["blades"], ["chassis"], ["rails"], ["brass"]],
+        "parts": ["blades", "chassis", "rails", "brass"],
         "pieces": {},
         "sheets": {"cyber_claws": rows},
     }
@@ -420,7 +415,7 @@ def main():
     with open(out_colors, "w", encoding="utf-8") as f:
         json.dump(colors_json, f, indent=2)
 
-    print(f"V6 Exported preview mesh -> {out_mesh}")
+    print(f"V7 Exported preview mesh -> {out_mesh}")
     for vname, bkts in mesh_json["variants"].items():
         print(f"  {vname:10s}: upper={len(bkts['upper'])}, forearm={len(bkts['forearm'])}, hand={len(bkts['hand'])}, retracted={len(bkts['retracted'])}, opening={len(bkts['opening'])}, deployed={len(bkts['deployed'])}")
 

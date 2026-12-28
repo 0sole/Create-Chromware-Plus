@@ -1,0 +1,54 @@
+{
+  "madness_start": {
+    "subtitle": "subtitles.chromeware_plus.madness_start",
+    "sounds": [
+      {
+        "name": "chromeware_plus:madness/start",
+        "volume": 0.72
+      }
+    ]
+  },
+  "madness_laugh": {
+    "subtitle": "subtitles.chromeware_plus.madness_laugh",
+    "sounds": [
+      {
+        "name": "chromeware_plus:madness/laugh_1",
+        "volume": 0.48
+      },
+      {
+        "name": "chromeware_plus:madness/laugh_2",
+        "volume": 0.45
+      },
+      {
+        "name": "chromeware_plus:madness/laugh_3",
+        "volume": 0.48
+      },
+      {
+        "name": "chromeware_plus:madness/laugh_4",
+        "volume": 0.46
+      }
+    ]
+  },
+  "madness_extend": {
+    "subtitle": "subtitles.chromeware_plus.madness_extend",
+    "sounds": [
+      {
+        "name": "chromeware_plus:madness/extend_1",
+        "volume": 0.54
+      },
+      {
+        "name": "chromeware_plus:madness/extend_2",
+        "volume": 0.54
+      }
+    ]
+  },
+  "madness_end": {
+    "subtitle": "subtitles.chromeware_plus.madness_end",
+    "sounds": [
+      {
+        "name": "chromeware_plus:madness/end",
+        "volume": 0.62
+      }
+    ]
+  }
+}

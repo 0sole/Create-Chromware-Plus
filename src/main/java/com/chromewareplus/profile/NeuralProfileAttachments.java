@@ -2,6 +2,7 @@ package com.chromewareplus.profile;
 
 import com.chromewareplus.ChromewarePlus;
 import com.chromewareplus.cyberware.CyberClawsState;
+import com.chromewareplus.madness.MadnessState;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -43,6 +44,17 @@ public final class NeuralProfileAttachments {
             () -> AttachmentType.builder(() -> CyberClawsState.EMPTY)
                     .serialize(CyberClawsState.CODEC)
                     .sync(CyberClawsState.STREAM_CODEC)
+                    .build()
+    );
+
+    /**
+     * Independent "Delilik" (Madness / Edgerunner Fury) state synced to self and nearby players.
+     */
+    public static final Supplier<AttachmentType<MadnessState>> MADNESS_STATE = ATTACHMENTS.register(
+            "madness_state",
+            () -> AttachmentType.builder(() -> MadnessState.INACTIVE)
+                    .serialize(MadnessState.CODEC)
+                    .sync(MadnessState.STREAM_CODEC)
                     .build()
     );
 

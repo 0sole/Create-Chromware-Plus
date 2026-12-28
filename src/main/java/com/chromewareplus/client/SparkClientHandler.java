@@ -8,6 +8,7 @@ import com.chromeware.humanity.HumanityPackets;
 import com.chromeware.humanity.HumanitySounds;
 import com.chromeware.netrunning.NetrunningSounds;
 import com.chromewareplus.compat.GunCompatBridge;
+import com.chromewareplus.config.ChromewarePlusConfig;
 import com.chromewareplus.spark.SparkEventPayload;
 import com.chromewareplus.spark.SparkEventType;
 import com.mojang.authlib.GameProfile;
@@ -128,6 +129,9 @@ public final class SparkClientHandler {
     private SparkClientHandler() {}
 
     public static void handle(SparkEventPayload payload) {
+        if (MadnessClientHandler.isLocalActive()) {
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) {
@@ -716,13 +720,17 @@ public final class SparkClientHandler {
         if (motorTremorTicks <= 0) {
             return;
         }
+        float shakeScale = ChromewarePlusConfig.cameraShakeIntensity();
+        if (shakeScale <= 0.005F) {
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null) {
             return;
         }
         float progress = 1.0F - ((float) motorTremorTicks / (float) Math.max(1, motorTremorMaxTicks));
-        float envelope = Mth.clamp((float) Math.sin(progress * Math.PI) * 1.25F, 0.20F, 1.0F);
+        float envelope = Mth.clamp((float) Math.sin(progress * Math.PI) * 1.25F, 0.20F, 1.0F) * shakeScale;
         float amp = (0.0085F + handShakeBurst * 0.022F) * envelope;
 
         // High-frequency crisp nerve jitter (incommensurate frequencies -> erratic, NOT robotic sine wave)
@@ -743,10 +751,14 @@ public final class SparkClientHandler {
         if (motorTremorTicks <= 0) {
             return;
         }
+        float shakeScale = ChromewarePlusConfig.cameraShakeIntensity();
+        if (shakeScale <= 0.005F) {
+            return;
+        }
         if (Math.abs(spasmPitchKick) > 0.02F || Math.abs(spasmYawKick) > 0.02F || Math.abs(spasmRollKick) > 0.02F) {
-            event.setPitch(event.getPitch() + spasmPitchKick);
-            event.setYaw(event.getYaw() + spasmYawKick);
-            event.setRoll(event.getRoll() + spasmRollKick);
+            event.setPitch(event.getPitch() + spasmPitchKick * shakeScale);
+            event.setYaw(event.getYaw() + spasmYawKick * shakeScale);
+            event.setRoll(event.getRoll() + spasmRollKick * shakeScale);
         }
     }
 
@@ -819,10 +831,14 @@ public final class SparkClientHandler {
     }
 
     private static void pulseNativePsychosis(float intensity, int attackTicks, boolean spacing) {
+        float shaderScale = ChromewarePlusConfig.sparkShaderIntensity();
+        if (shaderScale <= 0.01F) {
+            return;
+        }
         if (HumanityPackets.clientReceiver != null) {
             HumanityPackets.Episode episode = new HumanityPackets.Episode(
                     HumanityPackets.Episode.EPISODE,
-                    Mth.clamp(intensity, 0.05F, 1.0F),
+                    Mth.clamp(intensity * shaderScale, 0.05F, 1.0F),
                     attackTicks,
                     spacing,
                     new CompoundTag()
@@ -893,15 +909,19 @@ public final class SparkClientHandler {
         if (blackoutTicks <= 0 || blackoutMaxTicks <= 0) {
             return 0.0F;
         }
+        float maxOpacity = ChromewarePlusConfig.blackoutMaxOpacity();
+        if (maxOpacity <= 0.005F) {
+            return 0.0F;
+        }
         int elapsed = blackoutMaxTicks - blackoutTicks;
         if (elapsed < 4) {
-            return (elapsed + 1) / 4.0F * 0.94F;
+            return (elapsed + 1) / 4.0F * maxOpacity;
         }
         if (elapsed < 10) {
-            return 0.94F;
+            return maxOpacity;
         }
         int fadeTicks = Math.max(1, blackoutMaxTicks - 10);
         float remaining = (float) blackoutTicks / (float) fadeTicks;
-        return Mth.clamp(remaining * remaining * 0.92F, 0.0F, 0.94F);
+        return Mth.clamp(remaining * remaining * maxOpacity, 0.0F, maxOpacity);
     }
 }

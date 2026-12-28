@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CZC",
+    "EOE",
+    "FFF"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:comparator"
+    },
+    "Z": {
+      "item": "create:zinc_nugget"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "O": {
+      "item": "create:content_observer"
+    },
+    "F": {
+      "item": "create:cinder_flour"
+    }
+  },
+  "result": {
+    "id": "chromeware_plus:smart_link",
+    "count": 1
+  }
+}

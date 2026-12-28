@@ -121,6 +121,13 @@ public final class CyberpunkAdvancementEvents {
         LIMITBREAKER_BURNED.put(player.getUUID(), player.level().getGameTime());
     }
 
+    public static void markCrisisExperienced(ServerPlayer player) {
+        if (player != null && !player.isCreative() && !player.isSpectator()) {
+            HAD_CRISIS_SESSION.put(player.getUUID(), true);
+            SURVIVED_CRITICAL_NIGHT.put(player.getUUID(), true);
+        }
+    }
+
     public static void onSecondHeartSaved(ServerPlayer player, Entity attacker) {
         if (player.isCreative() || player.isSpectator()) {
             return;

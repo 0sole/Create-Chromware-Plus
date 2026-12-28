@@ -6,7 +6,7 @@ Tüm opsiyonel mod entegrasyonları **yumuşak bağımlılık (soft dependency)*
 
 | Mod | Bağımlılık Tipi | Entegrasyon Kapsamı |
 |-----|-----------------|---------------------|
-| **Create: Chromeware 1.5.1** | Zorunlu | Humanity API/hook'ları, implant slotları, mevcut implant denge/maliyet revizyonu, refleks implant tetikleme (ör. Sandevistan). |
+| **Create: Chromeware 1.5.5** | Zorunlu | Humanity API/hook'ları, implant slotları, mevcut implant denge revizyonu, refleks/cooldown/Stats entegrasyonu, Delilik & Spark bastırması. |
 | **Create** | Zorunlu | Ana modun üretim diliyle uyumlu tarifler (`Sequenced Assembly`, `Mechanical Crafter`, `Deployer`, `Spout`), mühendislik temalı implant sinerjileri. |
 | **TaCZ (Timeless and Classics Zero)** | Opsiyonel | **Smart Link** uyumluluğu, silah tutuş/nişan/geri tepme/şarjör etkileşimi, halüsinasyon sırasında arkadaşın elinde sahte silah nişanı render'ı, istemsiz silah çekme/nişan/tetik. |
 | **Point Blank** | Opsiyonel | TaCZ ile ortak bir **Silah Soyutlama Katmanı (`IGunCompatAdapter`)** üzerinden aynı Smart Link ve psikolojik olay desteği. |
@@ -46,7 +46,7 @@ Geliştirme ve test süreçlerinde hem hızlı test yapabilmek hem de gerçek mo
 
 | Kategori | Modlar (1.21.1 NeoForge) | Test Ortamındaki Amacı |
 |----------|--------------------------|------------------------|
-| **Zorunlu Temel** | `Create`, `Create: Chromeware 1.5.1` | Ana mod entegrasyonu, tarifler, implantlar ve Humanity testleri. |
+| **Zorunlu Temel** | `Create 6.0.10+`, `Create: Chromeware 1.5.5` | Ana mod entegrasyonu, tarifler, implantlar, Delilik ve Humanity testleri. |
 | **Opsiyonel Entegrasyon** | `TaCZ`, `Point Blank`, `Simple Voice Chat` | Smart Link, silah halüsinasyonları ve ses bozulması testleri. |
 | **Geliştirici Konforu (QoL)** | `JEI` (Just Enough Items), `Mouse Tweaks`, `Jade` | Hızlı tarif/eşya kontrolü, envanter yönetimi ve blok/varlık bilgisi. |
 | **Performans & Render Testi** | `Sodium` *(1.21.1 NeoForge)*, `Lithium`, `FerriteCore`, `ImmediatelyFast` | Gerçek oyuncu ortamında FPS/render uyumluluğunu (özellikle Sodium ile sahte varlık/HUD shader uyumluluğunu) doğrulamak. |

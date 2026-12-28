@@ -6,6 +6,7 @@ import com.chromeware.cyberware.ArmImplants;
 import com.chromeware.cyberware.GorillaBleeding;
 import com.chromeware.cyberware.ImplantCriticals;
 import com.chromeware.cyberware.ImplantEffects;
+import com.chromeware.cyberware.QuantumTuner;
 import com.chromeware.humanity.Humanity;
 import com.chromewareplus.config.ChromewarePlusConfig;
 import com.chromewareplus.item.ModItems;
@@ -318,7 +319,7 @@ public final class CyberClawsImplant {
 
         float chargeRatio = Math.min(1.0F, (float) heldTicks / (float) fullCharge);
         float mult = 1.0F + (chargedDamageMultiplier() - 1.0F) * chargeRatio;
-        int cd = chargedCooldownTicks();
+        int cd = QuantumTuner.duration(player, chargedCooldownTicks());
 
         player.setData(NeuralProfileAttachments.CLAWS_STATE, state.withSlash(arm, now + cd, true));
 
@@ -528,7 +529,8 @@ public final class CyberClawsImplant {
             return false;
         }
 
-        player.setData(NeuralProfileAttachments.CLAWS_STATE, state.withSlash(arm, now + slashCooldownTicks(), false));
+        int interval = ImplantEffects.meleeInterval(player, slashCooldownTicks());
+        player.setData(NeuralProfileAttachments.CLAWS_STATE, state.withSlash(arm, now + interval, false));
 
         InteractionHand hand = ArmImplants.hand(player, arm);
         player.swing(hand, true);

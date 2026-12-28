@@ -1,11 +1,12 @@
-# 03 — İmplantlar, Buildler ve Quickhack Tasarımı
+# 03 — İmplantlar, Buildler ve Üretim Tasarımı
 
-## 1. Base Mod (Create: Chromeware 1.5.1) Denge & Maliyet Revizyonu
+## 1. Base Mod (Create: Chromeware 1.5.5) Denge Revizyonu *(Aktif)*
 
-Ana moddaki mevcut implantlar olduğu gibi bırakılmayacak; `Create` üretim zinciri ve "gerçekten buna değer mi?" felsefesiyle uyumlu hale getirilecek:
-* **Üretim Maliyetleri:** Üst seviye implantlar basit crafting yerine `Create` mekanikleriyle (`Sequenced Assembly`, `Mechanical Crafter`, `Spout`, `Deployer` vb.) çok aşamalı ve kaynak isteyen tariflere bağlanacak.
-* **Humanity & Slot Maliyeti:** Güçlü implantların Humanity bedeli yeniden kalibre edilecek; tek bir aşırı güçlü implant takmak, oyuncuyu başka kritik implantlardan vazgeçmeye zorlayacak.
-* **Konfigüre Edilebilirlik:** Tüm denge değişiklikleri datapack / config dostu tasarlanarak modpaketi yapımcılarının da ince ayar yapabilmesi sağlanacak.
+Ana moddaki öne çıkan aykırı implantlar (`ImplantSettingsMixin`, `HumanityRulesMixin`, `OverdriveMixin`) "gerçekten buna değer mi?" felsefesiyle yeniden dengelenmiştir:
+* **Kullanım Odaklı İnsanlık Ekonomisi:** Kapasite içi pasif takma kaybı `%50` yumuşatılırken, aktif implant kullanımı `%35` daha fazla İnsanlık yakar — krom takmak kolay, sürekli abanmak tehlikelidir.
+* **Limitbreaker (Overdrive) Dengesi:** Hareket hızına bağlı ısınma (`0.35x` dururken → `1.85x` yüksek hızda) ve ani tek-atış yerine kontrollü artan yanma hasarı.
+* **Aykırı İmplant Ayarları:** `Zetatech Berserk`, `Chrome Compressor`, `Kerenzikov+Defenzikov`, `Quantum Tuner+Axolotl`, `Chitin/Rara Avis/Epimorphic/Second Heart`, `COX-2`, `Isometric Stabilizer` değerleri dengelendi.
+* *(Opsiyonel v1.1+: Base Chromeware implantlarının Create tarif revizyonu ileri sürüme bırakılmıştır.)*
 
 ---
 
@@ -36,36 +37,23 @@ Oyuncunun her şeyi aynı anda takabilmesi yerine belirli **build kimliklerine**
 
 ---
 
-## 3. Özel İmplant Tasarım Taslakları
+## 3. Uygulanan Özel İmplantlar & Create Tarifleri
 
-### A. Akıllı Bağlantı (Smart Link — El/Bilek İmplantı)
-* **İşlev:** Oyuncunun elindeki `TaCZ` veya `Point Blank` silahıyla doğrudan sinirsel bağlantı kurar.
-* **Faydalar:**
-  * Silah HUD entegrasyonu (kalan mermi, ısınma/durum göstergesi).
-  * Kontrollü geri tepme (recoil) azaltımı ve hedef takibi desteği.
-  * Diğer optik implantlarla sinerji (ör. düşman işaretleme).
-* **Risk / Bedel:**
-  * Düşük Humanity'de silahla kurulan çift yönlü bağ, beynin yanlış sinyallerini doğrudan silaha aktarabilir (istemsiz silahı eline alma, kısa nişan alma, çok düşük seviyede nadiren istemsiz tetik çekme).
-  * Silah modları yüklü değilse vanilla yay/arbalet için temel bir yedek davranış veya pasif durum sunar.
+### A. Akıllı Bağlantı (`chromeware_plus:smart_link` — El İmplantı, 10 Kapasite)
+* **İşlev:** Hem vanilla yay/arbalet/üçlü mızrak oklarını hem de `TaCZ`, `Point Blank`, `Scorched Guns`, `Superb Warfare` mermilerini havada fiziksel kavisle (`spherical lerp`) en yakın hedefe büker ve ince camgöbeği iz bırakır.
+* **Denge Takası:** Tüm menzilli ve ateşli silah hasarını **`-%20`** azaltır (Chromeware Stats sekmesine de yansır).
+* **Üretim (`minecraft:crafting_shaped` 3×3):** 2× `minecraft:comparator`, 1× `create:zinc_nugget`, 2× `create:electron_tube`, 1× `create:content_observer`, 3× `create:cinder_flour`.
 
-### B. Siber Pençeler (Cyber Claws — Kol/El İmplantı)
-* **Konsept:** Yakın dövüşte hız ve ham kesicilik üzerine kurulu, zırh delme konusunda bilerek zayıf bırakılmış agresif saldırı implantı.
-* **Model & Animasyon:** Ana modun (`Create: Chromeware 1.5.1`) kol/silah implantı model ve animasyonlarından ilham alınacak veya uyumlu şekilde uyarlanacak.
-* **Savaş Profili ("Buna Değer mi?" Dengesi):**
-  * **Güçlü Yönü:** Çok yüksek **saldırı hızı** ve yüksek **ham hasar** — hafif/zırhsız hedefleri (oyuncular, mob sürüleri) saniyeler içinde eritir.
-  * **Zayıf Yönü:** **Zırh delmesi (armor penetration) düşük** — ağır zırhlı tank oyunculara veya yüksek zırhlı boss'lara karşı hasarı ciddi oranda kesilir.
-  * **Build Sinerjisi:** *Refleks / Hız (Sandevistan)* buildiyle birleştiğinde ölümcül bir suikastçıya dönüşür; ancak ağır tanklara karşı ikincil bir silah (`TaCZ`/`Point Blank` veya zırh kırıcı ekipman) gerektirir.
-  * **Psikolojik Risk:** Yakın mesafe kan/çatışma odaklı yapısı nedeniyle düşük Humanity'de agresif halüsinasyonları (dostu tehdit görme, pençelerin istemsiz açılması) tetiklemeye yatkındır.
+### B. Siber Pençeler (`chromeware_plus:cyber_claws` — Kol İmplantı, 6 Kapasite, 2'li Stack)
+* **İşlev:** Mantis Blades standardında içi oyuk önkol mekanizması + 3 kavisli pençe, 3 aşamalı açılma animasyonu, `ImplantTint` boyama desteği ve Kılıç büyüleri. Kısa basışta ultra hızlı ardışık pençe kombosu (`~2.86/sn`), basılı tutunca ileri atılımlı geniş alan **Yırtıcı Atılım** (`Predatory Lunge-Rend`).
+* **Denge Takası:** Ham hasar ve hızı yüksektir ancak ağır zırhlı hedeflere karşı normal vuruşlarda **`-%55`** (`-%25` yüklü) zırh cezası yer.
+* **Üretim (`create:mechanical_crafting` 3×6 → `2 adet`):** 9× `create:iron_sheet`, 2× `minecraft:grindstone` *(içerde girip çıkarken bilenme teması)*, 4× `create:brass_sheet`, 2× `create:precision_mechanism`.
 
-*(Diğer mevcut ve yeni implantlara eklenecek ek özellikler sonraki tasarım turlarında bu bölüme eklenecektir.)*
+### C. Kan Hırsı (`chromeware_plus:claws_bloodlust` — Siber Pençeler Eklentisi, +4 Kapasite)
+* **İşlev:** Yüklü Yırtıcı Atılım ile hedef öldürüldüğünde bekleme süresini anında `0s` sıfırlar (zincirleme atılım) ve normal pençe vuruşlarında **`%100`** kanama uygular.
+* **Üretim (`create:sequenced_assembly`, 2 döngü):** `minecraft:iron_sword` başlangıç → `minecraft:redstone` → `create:pulse_repeater` → `create:precision_mechanism` (`chromeware:incomplete_augment` ara parça).
 
 ---
 
-## 4. Quickhack Sistemi ("İş İşten Geçtiğinde Fark Edilenler")
-
-Quickhack'ler, sadece standart büyü/yetenek gibi çalışmaz; **psikolojik gerilimin bir parçasıdır**:
-* **Görünürde Çok Güçlü:** Bazı Quickhack'ler (ör. *"Sinir Aşırı Hızlandırma"*, *"Gölge Protokolü"*, *"Acil Stabilizasyon"*) kullanıldığında oyuncuya anında büyük bir kolaylık veya geçici rahatlama sağlar.
-* **Gizli / Gecikmeli Bedel:**
-  * Kısa vadede semptomları bastırıp oyuncuya "sorun çözüldü" hissi verirken, arka planda Humanity direncini veya (Faz 3'te) gizli zihin değerini sessizce aşındırır.
-  * Belirli bir kullanım eşiği aşıldığında, daha önce bastırılan tüm yan etkiler çok daha karmaşık halüsinasyonlar ve beklenmedik sistem arızaları olarak geri döner.
-  * Oyuncu, bu aracın kendisine yardım değil zarar verdiğini ancak **iş işten geçmeye başladığında** fark eder.
+## 4. Kaldırılan Deneysel İçerikler
+* **`overclock_shard` (Sinirsel Aşırı Hızlandırma Çipi):** Basit iksir/buff eşyası tasarım diliyle örtüşmediği için projeden tamamen kaldırılmıştır; psikolojik bedel ve risk/ödül döngüsü bunun yerine **Gizli Akıl Sağlığı**, **13 Yerel Spark Olayı** ve **Bağımsız Delilik (Madness)** mekanikleri üzerinden yürütülür.

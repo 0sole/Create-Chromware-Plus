@@ -55,6 +55,8 @@ public final class CyberClawsAnimation extends PlayerAnimationController {
     private boolean rear;
     private boolean atRest;
     private boolean yielding;
+    private boolean inspecting;
+    private int inspectStartSeq;
     private int transitionTicks;
     private int retractTicks;
     private int sequence;
@@ -159,7 +161,9 @@ public final class CyberClawsAnimation extends PlayerAnimationController {
         if (current == null || current.getBone("claws_morph") == null) {
             return Float.NaN;
         }
-        PlayerAnimBone bone = ctrl.get3DTransform(new PlayerAnimBone("claws_morph"));
+        // Read raw transform directly from the active clip so AbstractFadeModifier never blends
+        // claws_morph from 0.0 (unanimated in claws_guard) to 16.0 on fade-in!
+        PlayerAnimBone bone = ctrl.get3DTransformRaw(new PlayerAnimBone("claws_morph"));
         return Mth.clamp(bone.positionY / 16.0F, 0.0F, 1.0F);
     }
 
@@ -188,6 +192,10 @@ public final class CyberClawsAnimation extends PlayerAnimationController {
             stop();
             deployed = false;
             charging = false;
+            if (inspecting) {
+                inspecting = false;
+                ArmInspectClient.setClawsInspectPoseActive(player, side, false);
+            }
             transitionTicks = 0;
             retractTicks = 0;
             sequence = seq;
@@ -207,6 +215,12 @@ public final class CyberClawsAnimation extends PlayerAnimationController {
         boolean isDeployed = state.isDeployed(side);
         boolean isCharging = isDeployed && state.isCharging(side);
         boolean otherSlashed = (oppSeq != otherSeq) || ArmHardware.striking(player, opposite);
+
+        if (inspecting && otherSlashed) {
+            inspecting = false;
+            ArmInspectClient.setClawsInspectPoseActive(player, side, false);
+            transitionTicks = 0;
+        }
 
         if (isDeployed != deployed) {
             String clipName = clip(isDeployed ? "claws_deploy" : "claws_retract");
@@ -254,18 +268,38 @@ public final class CyberClawsAnimation extends PlayerAnimationController {
             atRest = true;
         }
 
-        // H-key Cyber Claws inspect (automatically active as soon as a "claws_inspect" clip exists!)
+        if (inspecting) {
+            boolean stillValid = isDeployed
+                    && !isCharging
+                    && retractTicks == 0
+                    && transitionTicks > 0
+                    && !atRest
+                    && seq == inspectStartSeq;
+            if (!stillValid) {
+                inspecting = false;
+                ArmInspectClient.setClawsInspectPoseActive(player, side, false);
+            }
+        }
+
+        // H-key Cyber Claws inspect (grindstone self-sharpen + predatory flex)
         int nextInspect = ArmInspectClient.pollInspectSeq(
                 player, ArmInspectBroadcastPayload.KIND_CLAWS, lastInspectSeq
         );
         if (nextInspect != lastInspectSeq) {
             lastInspectSeq = nextInspect;
             String inspectClip = clip("claws_inspect");
-            if (isDeployed && !isCharging && retractTicks == 0 && PlayerAnimResources.hasAnimation(id(inspectClip))) {
+            if (isDeployed
+                    && !isCharging
+                    && retractTicks == 0
+                    && transitionTicks == 0
+                    && PlayerAnimResources.hasAnimation(id(inspectClip))) {
                 playClip(inspectClip, hold(inspectClip), 4, EasingType.EASE_IN_OUT_SINE);
-                transitionTicks = clipTicks(inspectClip, 44);
+                transitionTicks = clipTicks(inspectClip, ArmInspectClient.CLAWS_INSPECT_TICKS);
                 yielding = false;
                 atRest = false;
+                inspecting = true;
+                inspectStartSeq = seq;
+                ArmInspectClient.setClawsInspectPoseActive(player, side, true);
             }
         }
 

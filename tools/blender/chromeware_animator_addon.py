@@ -24,6 +24,7 @@ from bpy.props import (
     BoolProperty,
     EnumProperty,
     FloatProperty,
+    IntProperty,
     StringProperty,
 )
 from mathutils import Euler, Matrix, Quaternion, Vector
@@ -50,7 +51,7 @@ SHOULDER_Y_DOWN = 2.0 / 16.0  # 0.125m
 UPPER_LEN = 6.0 / 16.0        # 0.375m shoulder -> elbow
 FOREARM_LEN = 4.0 / 16.0      # 0.250m elbow -> wrist/knuckles
 WRIST_LEN = UPPER_LEN + FOREARM_LEN  # 0.625m shoulder -> hand control pivot
-STAGE_3P_X = 4.0              # Live 3rd-person preview stage offset (+X outside 1P camera)
+STAGE_3P_X = 6.0              # Live 3rd-person preview stage offset (+X well outside 1P camera margin)
 MECH_TRAVEL = 0.25            # 25cm physical bone slide travel (0.0m = 0%, 0.25m = 100%)
 
 P_MAT = Matrix((
@@ -69,8 +70,8 @@ GUARD_POSES = {
     },
     "gorilla": {
         "arm": (-100.7, 14.0, 10.0),
-        "cam_rot": (-45.0, 5.9, 14.2),
-        "cam_pos": (7.46, -5.10, -9.22),
+        "cam_rot": (-92.3, 57.4, -77.7),
+        "cam_pos": (6.97, -4.98, -6.84),
         "morph": 1.0,
     },
     "mantis": {
@@ -145,23 +146,40 @@ def mc_zyx_deg_to_blender_mat(rx_deg, ry_deg, rz_deg):
 def blender_mat_to_mc_zyx_deg(mat3, prev_deg=None):
     m = P_MAT @ mat3 @ P_MAT
     sy = max(-1.0, min(1.0, -m[2][0]))
-    ry = math.asin(sy)
-    cy = math.cos(ry)
+    ry1 = math.asin(sy)
+    cy = math.cos(ry1)
     if abs(cy) > 1e-5:
-        rx = math.atan2(m[2][1], m[2][2])
-        rz = math.atan2(m[1][0], m[0][0])
+        rx1 = math.atan2(m[2][1], m[2][2])
+        rz1 = math.atan2(m[1][0], m[0][0])
     else:
-        rz = math.radians(prev_deg[2]) if prev_deg else 0.0
-        rx = math.atan2(-m[1][2], m[1][1])
+        rz1 = math.radians(prev_deg[2]) if prev_deg else 0.0
+        rx1 = math.atan2(-m[1][2], m[1][1])
 
-    deg = [math.degrees(rx), math.degrees(ry), math.degrees(rz)]
-    if prev_deg is not None:
+    cand1 = [math.degrees(rx1), math.degrees(ry1), math.degrees(rz1)]
+    if prev_deg is None:
+        return cand1
+
+    # Evaluate BOTH mathematically identical ZYX branches (normal + across +/-90 deg gimbal boundary)
+    # and pick whichever is continuous with prev_deg so 60 FPS exports NEVER flip 180 deg!
+    ry2 = (180.0 - cand1[1]) if cand1[1] >= 0.0 else (-180.0 - cand1[1])
+    cand2 = [cand1[0] + 180.0, ry2, cand1[2] + 180.0]
+
+    best = None
+    best_dist = float("inf")
+    for cand in (cand1, cand2):
+        unwrapped = list(cand)
+        dist = 0.0
         for i in range(3):
-            while deg[i] - prev_deg[i] > 180.0:
-                deg[i] -= 360.0
-            while deg[i] - prev_deg[i] < -180.0:
-                deg[i] += 360.0
-    return deg
+            while unwrapped[i] - prev_deg[i] > 180.0:
+                unwrapped[i] -= 360.0
+            while unwrapped[i] - prev_deg[i] < -180.0:
+                unwrapped[i] += 360.0
+            d = unwrapped[i] - prev_deg[i]
+            dist += d * d
+        if dist < best_dist:
+            best_dist = dist
+            best = unwrapped
+    return best
 
 
 def mc_cam_pos_to_blender_loc(px, py, pz):
@@ -572,6 +590,115 @@ def build_wire_arrow_widget(name, length=0.22, width=0.09):
     mesh.from_pydata(verts, edges, [])
     mesh.update()
     return bpy.data.objects.new(name, mesh)
+
+
+def build_wire_arm_ctrl_widget(name, hand_y=WRIST_LEN, sx=0.29, sy=0.18, sz=0.29, ring_r=0.16, segs=16):
+    """Unified shoulder-pivoted arm control cage: collar ring at shoulder (y=0) + rails + hand cage at wrist (y=hand_y)."""
+    if name in bpy.data.objects:
+        return bpy.data.objects[name]
+    verts, edges = [], []
+    # 1) Shoulder pivot ring at y = 0.0 (shows exact fixed pivot on teal sleeve!)
+    for i in range(segs):
+        a = (i / segs) * math.tau
+        verts.append((math.cos(a) * ring_r, 0.0, math.sin(a) * ring_r))
+        edges.append((i, (i + 1) % segs))
+    # 2) Hand/fist wireframe cage centered at y = hand_y (always visible & clickable in 1P!)
+    base = len(verts)
+    hx, hy, hz = sx * 0.5, sy * 0.5, sz * 0.5
+    oy = hand_y + 0.02
+    box_pts = [
+        (-hx, oy - hy, -hz), (hx, oy - hy, -hz),
+        (hx, oy + hy, -hz), (-hx, oy + hy, -hz),
+        (-hx, oy - hy, hz), (hx, oy - hy, hz),
+        (hx, oy + hy, hz), (-hx, oy + hy, hz),
+    ]
+    verts.extend(box_pts)
+    edges.extend([
+        (base + 0, base + 1), (base + 1, base + 2), (base + 2, base + 3), (base + 3, base + 0),
+        (base + 4, base + 5), (base + 5, base + 6), (base + 6, base + 7), (base + 7, base + 4),
+        (base + 0, base + 4), (base + 1, base + 5), (base + 2, base + 6), (base + 3, base + 7),
+    ])
+    # 3) Two clean side rails connecting shoulder ring to hand box
+    edges.append((0, base + 1))             # +X rail
+    edges.append((segs // 2, base + 0))     # -X rail
+    mesh = bpy.data.meshes.new(name + "_Mesh")
+    mesh.from_pydata(verts, edges, [])
+    mesh.update()
+    return bpy.data.objects.new(name, mesh)
+
+
+def build_mc_crosshair_mesh(col_ref, cam_obj):
+    """Creates a crisp high-contrast Minecraft '+' HUD crosshair locked to the dead center of MC_FirstPerson_Cam."""
+    for old_name in ("MC_Crosshair", "MC_Crosshair_Outline"):
+        old = bpy.data.objects.get(old_name)
+        if old:
+            bpy.data.objects.remove(old, do_unlink=True)
+
+    def make_unlit_mat(mat_name, rgba):
+        mat = bpy.data.materials.get(mat_name)
+        if mat is None:
+            mat = bpy.data.materials.new(mat_name)
+        mat.use_nodes = True
+        nt = mat.node_tree
+        nt.nodes.clear()
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        em = nt.nodes.new("ShaderNodeEmission")
+        em.inputs["Color"].default_value = rgba
+        em.inputs["Strength"].default_value = 1.0
+        nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+        mat.diffuse_color = rgba
+        return mat
+
+    def make_plus_obj(obj_name, arm_half, thick_half, z_off, mat):
+        # Two crisp overlapping rectangles forming a pixel-sharp '+' in camera XY plane (facing +Z toward camera)
+        a, t = arm_half, thick_half
+        verts = [
+            # Horizontal bar
+            (-a, -t, 0.0), (a, -t, 0.0), (a, t, 0.0), (-a, t, 0.0),
+            # Vertical bar
+            (-t, -a, 0.0), (t, -a, 0.0), (t, a, 0.0), (-t, a, 0.0),
+        ]
+        faces = [(0, 1, 2, 3), (4, 5, 6, 7)]
+        mesh = bpy.data.meshes.new(obj_name + "_Mesh")
+        mesh.from_pydata(verts, [], faces)
+        mesh.update()
+        obj = bpy.data.objects.new(obj_name, mesh)
+        obj.data.materials.append(mat)
+        obj.parent = cam_obj
+        obj.location = Vector((0.0, 0.0, z_off))
+        obj.show_in_front = True
+        obj.hide_select = True
+        obj.hide_render = False
+        link_only(obj, col_ref)
+        return obj
+
+    mat_white = make_unlit_mat("CW_Mat_CrosshairWhite", (1.0, 1.0, 1.0, 1.0))
+    mat_dark = make_unlit_mat("CW_Mat_CrosshairDark", (0.04, 0.04, 0.05, 1.0))
+    # At dist=0.45m, 70 deg vertical FOV => screen height = 0.630m.
+    # Minecraft vanilla '+' crosshair (~3.0% of screen height = 0.019m span, crisp dark 1px outline behind!)
+    outline = make_plus_obj("MC_Crosshair_Outline", arm_half=0.0112, thick_half=0.0022, z_off=-0.452, mat=mat_dark)
+    cross = make_plus_obj("MC_Crosshair", arm_half=0.0100, thick_half=0.0013, z_off=-0.450, mat=mat_white)
+    return cross, outline
+
+
+def apply_camera_fov_and_crosshair(scene):
+    cam_obj = bpy.data.objects.get("MC_FirstPerson_Cam")
+    fov_deg = max(30.0, min(110.0, float(getattr(scene, "cw_camera_fov", 70.0))))
+    if cam_obj and cam_obj.data:
+        cam_data = cam_obj.data
+        cam_data.lens_unit = 'FOV'
+        cam_data.sensor_fit = 'VERTICAL'
+        cam_data.sensor_height = 24.0
+        cam_data.sensor_width = 24.0 * (16.0 / 9.0)
+        cam_data.angle = math.radians(fov_deg)
+    show_cross = bool(getattr(scene, "cw_show_crosshair", True))
+    scale_fac = math.tan(math.radians(fov_deg * 0.5)) / math.tan(math.radians(35.0))
+    for cname in ("MC_Crosshair", "MC_Crosshair_Outline"):
+        co = bpy.data.objects.get(cname)
+        if co:
+            co.hide_viewport = not show_cross
+            co.hide_render = not show_cross
+            co.scale = Vector((scale_fac, scale_fac, 1.0))
 
 
 def build_wire_ring_widget(name, radius=0.19, segs=20):
@@ -1005,17 +1132,12 @@ def apply_pose_from_mc(rig, is_left, arm_deg, cam_rot_deg, cam_pos_px, morph01, 
     r_cam = mc_zyx_deg_to_blender_mat(*cam_rot_deg)
     r_fp = r_arm @ r_cam
 
-    sx = -SHOULDER_X if is_left else SHOULDER_X
-    shoulder_pos = Vector((sx, 0.0, FLOOR_OFFSET - SHOULDER_Y_DOWN))
-    p_fp = shoulder_pos + mc_cam_pos_to_blender_loc(*cam_pos_px)
-
-    wrist_rest = shoulder_pos + Vector((0.0, 0.0, -WRIST_LEN))
-    wrist_target = p_fp + (r_fp @ Vector((0.0, 0.0, -WRIST_LEN)))
-    wrist_delta = wrist_target - wrist_rest
+    # IK_Hand now pivots directly at the SHOULDER (s_pos) so rotating tilts the hand while keeping shoulder fixed!
+    shoulder_delta = mc_cam_pos_to_blender_loc(*cam_pos_px)
 
     pb_ik = rig.pose.bones[f"IK_Hand_{side}"]
     pb_ik.rotation_mode = 'QUATERNION'
-    set_bone_world_head_delta(pb_ik, wrist_delta)
+    set_bone_world_head_delta(pb_ik, shoulder_delta)
     set_bone_world_rot_delta(pb_ik, r_fp)
 
     set_mech_morph(rig, side, morph01, insert_key=insert_key, frame=frame)
@@ -1026,7 +1148,7 @@ def apply_pose_from_mc(rig, is_left, arm_deg, cam_rot_deg, cam_pos_px, morph01, 
     pb_3p = rig.pose.bones[f"Arm_3P_{side}"]
     for pb_q in (pb_fk_u, pb_fk_f, pb_fk_h, pb_3p):
         pb_q.rotation_mode = 'QUATERNION'
-    set_bone_world_head_delta(pb_fk_u, mc_cam_pos_to_blender_loc(*cam_pos_px))
+    set_bone_world_head_delta(pb_fk_u, shoulder_delta)
     set_bone_world_rot_delta(pb_fk_u, r_arm)
     pb_fk_f.rotation_quaternion = Quaternion((1.0, 0.0, 0.0, 0.0))
     pb_fk_h.rotation_quaternion = Quaternion((1.0, 0.0, 0.0, 0.0))
@@ -1084,7 +1206,7 @@ def apply_rig_mode_constraints(scene):
         m_name = mech_bone_name(rtype, side)
         for bname, show in (
             (f"IK_Hand_{side}", in_ik),
-            (f"Pole_Elbow_{side}", in_ik and use_ik_3p),
+            (f"Pole_Elbow_{side}", False),
             (f"IK_Upper_{side}", False),
             (f"IK_Forearm_{side}", False),
             (f"Arm_3P_{side}", in_ik and not use_ik_3p),
@@ -1179,6 +1301,9 @@ def configure_all_workspaces(context, cam_1p):
                 if cam_1p is not None:
                     space.camera = cam_1p
                 space.region_3d.view_perspective = 'CAMERA'
+                # Clean ~78% viewport framing with just enough bottom strip for the shoulder pivot & RGB Rotate Circles ()!
+                space.region_3d.view_camera_zoom = 16.0
+                space.region_3d.view_camera_offset = (0.0, -0.07)
                 space.lock_camera = False
                 space.overlay.show_overlays = True
                 space.overlay.show_bones = True
@@ -1255,6 +1380,7 @@ def schedule_gui_workspace_setup():
             rig = bpy.data.objects.get("Chromeware_Rig")
             if not cam or not rig:
                 return None
+            _register_keymaps()
             configure_all_workspaces(bpy.context, cam)
             update_rig_morphs(bpy.context.scene)
             if state["step"] == 0:
@@ -1332,11 +1458,13 @@ def build_chromeware_scene(context, rig_type):
         part.hide_select = True
         link_only(part, col_3p)
 
-    # --- 2. Exact Minecraft 1st-Person Camera (70 deg Vertical FOV, NO torso obstructing bottom!) ---
+    # --- 2. Exact Minecraft 1st-Person Camera (70 deg Vertical Hand FOV, exact 16:9 aspect!) ---
     cam_data = bpy.data.cameras.new("MC_FirstPerson_Cam")
     cam_data.lens_unit = 'FOV'
     cam_data.sensor_fit = 'VERTICAL'
-    cam_data.angle = math.radians(70.0)
+    cam_data.sensor_height = 24.0
+    cam_data.sensor_width = 24.0 * (16.0 / 9.0)
+    cam_data.angle = math.radians(float(getattr(scene, "cw_camera_fov", 70.0)))
     cam_data.clip_start = 0.02
     cam_data.clip_end = 100.0
     cam_data.passepartout_alpha = 0.78
@@ -1358,12 +1486,9 @@ def build_chromeware_scene(context, rig_type):
     cam3_obj.hide_select = True
     link_only(cam3_obj, col_3p)
 
-    crosshair = bpy.data.objects.new("MC_Crosshair", None)
-    crosshair.empty_display_type = 'PLAIN_AXES'
-    crosshair.empty_display_size = 0.022
-    crosshair.location = Vector((0.0, 0.85, FLOOR_OFFSET + 0.250 / FP_SCALE))
-    crosshair.hide_select = True
-    link_only(crosshair, col_ref)
+    # Crisp White + Outlined Minecraft '+' Crosshair HUD reference locked to 1P camera center!
+    build_mc_crosshair_mesh(col_ref, cam_obj)
+    apply_camera_fov_and_crosshair(scene)
 
     # Studio Lighting covering BOTH 1P and 3P stages cleanly
     for lname, ltype, energy, loc, rot in (
@@ -1414,14 +1539,14 @@ def build_chromeware_scene(context, rig_type):
         b_fk_h.head = w_pos; b_fk_h.tail = h_tip; b_fk_h.roll = 0.0
         b_fk_h.parent = b_fk_f; b_fk_h.use_connect = True
 
-        # B) IK Target & Elbow Pole (Main 1P Hand Handles!)
+        # B) Main 1P Arm Handle (PIVOTED AT SHOULDER s_pos -> rotating tilts hand/fist while shoulder STAYS FIXED!)
         b_ik_h = eb.new(f"IK_Hand_{side}")
-        b_ik_h.head = w_pos; b_ik_h.tail = h_tip; b_ik_h.roll = 0.0
+        b_ik_h.head = s_pos; b_ik_h.tail = w_pos; b_ik_h.roll = 0.0
 
         b_pole = eb.new(f"Pole_Elbow_{side}")
         b_pole.head = pole_pos; b_pole.tail = pole_pos + Vector((0.0, -0.16, 0.0)); b_pole.roll = 0.0
 
-        # C) 2-Bone IK Solver Chain (Shoulder -> Elbow -> Wrist — visible elbow bend!)
+        # C) Internal IK helper bones (kept for compatibility, hidden)
         b_ik_u = eb.new(f"IK_Upper_{side}")
         b_ik_u.head = s_pos; b_ik_u.tail = e_pos; b_ik_u.roll = 0.0
 
@@ -1429,9 +1554,9 @@ def build_chromeware_scene(context, rig_type):
         b_ik_f.head = e_pos; b_ik_f.tail = w_pos; b_ik_f.roll = 0.0
         b_ik_f.parent = b_ik_u; b_ik_f.use_connect = True
 
-        # D) 1P Blended Wrist & Exact Rigid 1P Arm Output (FP_Arm_*)
+        # D) 1P Blended Shoulder Pivot & Exact Rigid 1P Arm Output (FP_Arm_*)
         b_w_out = eb.new(f"Wrist_Out_{side}")
-        b_w_out.head = w_pos; b_w_out.tail = h_tip; b_w_out.roll = 0.0
+        b_w_out.head = s_pos; b_w_out.tail = w_pos; b_w_out.roll = 0.0
 
         b_fp = eb.new(f"FP_Arm_{side}")
         b_fp.head = s_pos; b_fp.tail = e_pos; b_fp.roll = 0.0
@@ -1457,8 +1582,8 @@ def build_chromeware_scene(context, rig_type):
 
     bpy.ops.object.mode_set(mode='OBJECT')
 
-    # --- 4. Full-Scale Custom Color-Coded Shapes (use_custom_shape_bone_size=False!) & Live IK/Auto-Bend ---
-    w_hand = build_wire_box_widget("WGT_IK_Hand", 0.29, 0.18, 0.29, offset=(0.0, 0.02, 0.0))
+    # --- 4. Full-Scale Shoulder-Pivoted Custom Color-Coded Shapes (use_custom_shape_bone_size=False!) ---
+    w_hand = build_wire_arm_ctrl_widget("WGT_IK_Hand", hand_y=WRIST_LEN, sx=0.29, sy=0.18, sz=0.29, ring_r=0.16)
     w_pole = build_wire_diamond_widget("WGT_Pole_Elbow", 0.10)
     w_fk = build_wire_ring_widget("WGT_FK_Ring", 0.18)
     w_arrow = build_wire_arrow_widget("WGT_Mech_Slider", length=0.22, width=0.10)
@@ -1560,12 +1685,18 @@ def build_chromeware_scene(context, rig_type):
         c_ab2.mix_mode = 'ADD'
         c_ab2.influence = float(scene.cw_auto_bend) * 0.45
 
-        # 1P Blended Wrist Output (FK_Hand <-> IK_Hand)
-        c_w_fk = pb_w_out.constraints.new('COPY_TRANSFORMS')
-        c_w_fk.name = "CW_FK_Base"
-        c_w_fk.target = rig
-        c_w_fk.subtarget = f"FK_Hand_{side}"
-        c_w_fk.influence = 1.0
+        # 1P Blended Shoulder Pivot Output (FK Shoulder+Hand <-> Shoulder-Pivoted IK_Hand)
+        c_w_fkloc = pb_w_out.constraints.new('COPY_LOCATION')
+        c_w_fkloc.name = "CW_FK_Loc"
+        c_w_fkloc.target = rig
+        c_w_fkloc.subtarget = f"FK_Upper_{side}"
+        c_w_fkloc.influence = 1.0
+
+        c_w_fkrot = pb_w_out.constraints.new('COPY_ROTATION')
+        c_w_fkrot.name = "CW_FK_Rot"
+        c_w_fkrot.target = rig
+        c_w_fkrot.subtarget = f"FK_Hand_{side}"
+        c_w_fkrot.influence = 1.0
 
         c_w_ik = pb_w_out.constraints.new('COPY_TRANSFORMS')
         c_w_ik.name = "CW_IK_Blend"
@@ -1573,7 +1704,7 @@ def build_chromeware_scene(context, rig_type):
         c_w_ik.subtarget = f"IK_Hand_{side}"
         c_w_ik.influence = float(scene.cw_ik_fk)
 
-        # 3P Stage Shoulder Arm Output: stays locked steady when cw_3p_follows_ik=False so rotating 1P hand NEVER turns 3P shoulder!
+        # 3P Stage Shoulder Arm Output: stays locked steady when cw_3p_follows_ik=False; copies IK_Hand cleanly when True!
         c_3p_fk = pb_3p.constraints.new('COPY_ROTATION')
         c_3p_fk.name = "CW_3P_FK"
         c_3p_fk.target = rig
@@ -1583,7 +1714,7 @@ def build_chromeware_scene(context, rig_type):
         c_3p_ik = pb_3p.constraints.new('COPY_ROTATION')
         c_3p_ik.name = "CW_3P_IK"
         c_3p_ik.target = rig
-        c_3p_ik.subtarget = f"IK_Upper_{side}"
+        c_3p_ik.subtarget = f"IK_Hand_{side}"
         c_3p_ik.influence = float(scene.cw_ik_fk) if scene.cw_3p_follows_ik else 0.0
 
         # Hide purely internal wiring bones
@@ -2120,13 +2251,250 @@ class CW_OT_KeyAllRig(bpy.types.Operator):
                 pb = rig.pose.bones.get(bname)
                 if not pb:
                     continue
+                if bname == mech_bone_name(rtype, side):
+                    pb.keyframe_insert("location", index=1, frame=f)
+                    continue
                 if not all(pb.lock_location):
                     pb.keyframe_insert("location", frame=f)
                 if not all(pb.lock_rotation):
                     keyframe_bone_rot(pb, f)
         smooth_action_curves(rig)
-        self.report({'INFO'}, f"Kare {f}: Tüm kol + mekanizma kontrolleri kaydedildi.")
+        self.report({'INFO'}, f"Kare {f}: Sol + Sağ kol + mekanizma tek tuşla kaydedildi (I)!")
         return {'FINISHED'}
+
+
+POSE_CLIPBOARD_PATH = os.path.join(tempfile.gettempdir(), "cwplus_pose_clipboard.json")
+
+
+def capture_universal_pose(rig):
+    """Captures universal Minecraft 1P + 3P + Mechanism pose (works identically on OLD wrist-pivot & NEW shoulder-pivot rigs!)."""
+    deps = bpy.context.evaluated_depsgraph_get()
+    re = rig.evaluated_get(deps)
+    out = {"rig_type": rig.get("cw_rig_type", "claws"), "sides": {}}
+    for side in ("L", "R"):
+        rest_head = rig.pose.bones[f"FP_Arm_{side}"].bone.head_local.copy()
+        ep_fp = re.pose.bones[f"FP_Arm_{side}"]
+        ep_3p = re.pose.bones[f"Arm_3P_{side}"]
+        r_arm = bone_world_rot_delta(ep_3p)
+        r_fp = bone_world_rot_delta(ep_fp)
+        r_cam = r_arm.transposed() @ r_fp
+        out["sides"][side] = {
+            "arm": blender_mat_to_mc_zyx_deg(r_arm),
+            "cam_rot": blender_mat_to_mc_zyx_deg(r_cam),
+            "cam_pos": blender_loc_to_mc_cam_pos(ep_fp.head - rest_head),
+            "morph": get_mech_morph(re, side),
+        }
+    return out
+
+
+def apply_universal_pose(rig, pose_data, frame):
+    sides = pose_data.get("sides", {})
+    for side, is_left in (("L", True), ("R", False)):
+        sd = sides.get(side)
+        if not sd:
+            continue
+        apply_pose_from_mc(
+            rig, is_left,
+            sd["arm"], sd["cam_rot"], sd["cam_pos"], sd.get("morph", 1.0),
+            insert_key=True, frame=frame,
+        )
+    smooth_action_curves(rig)
+    update_rig_morphs(bpy.context.scene)
+
+
+def list_available_blend_files(root):
+    items = []
+    anim_dir = os.path.join(root, "animations")
+    if os.path.isdir(anim_dir):
+        for fname in sorted(os.listdir(anim_dir)):
+            if fname.endswith(".blend"):
+                items.append((fname, fname, os.path.join(anim_dir, fname)))
+    return items if items else [("NONE", "(animations/ boş)", "")]
+
+
+def grab_pose_from_blend(context, blend_fname, target_frame):
+    """Loads a single frame pose from ANY old (wrist-pivot) or new (shoulder-pivot) .blend in animations/ with 0.000 deg error!"""
+    rig = bpy.data.objects.get("Chromeware_Rig")
+    if not rig or rig.type != 'ARMATURE':
+        return False, "Önce sahneyi kur!"
+    if not blend_fname or blend_fname == "NONE":
+        return False, "Geçerli bir .blend dosyası seçilmedi."
+    root = get_project_root(context)
+    blend_path = os.path.join(root, "animations", blend_fname)
+    if not os.path.isfile(blend_path):
+        return False, f"Dosya bulunamadı: {blend_fname}"
+
+    loaded_acts = []
+    loaded_arms = []
+    try:
+        with bpy.data.libraries.load(blend_path, link=False) as (data_from, data_to):
+            arm_cands = [n for n in data_from.armatures if "Chromeware" in n] or list(data_from.armatures[:1])
+            act_cands = [n for n in data_from.actions if "Chromeware" in n] or list(data_from.actions[:1])
+            data_to.armatures = arm_cands
+            data_to.actions = act_cands
+        loaded_arms = [a for a in data_to.armatures if a is not None]
+        loaded_acts = [a for a in data_to.actions if a is not None]
+        if not loaded_arms or not loaded_acts:
+            return False, f"{blend_fname} içinde Chromeware rig/aksiyon bulunamadı."
+
+        old_arm = loaded_arms[0]
+        old_act = loaded_acts[0]
+
+        # Resolve target_frame: 0 means last keyframed frame in the action!
+        all_kf = [kp.co.x for fc in old_act.fcurves for kp in fc.keyframe_points]
+        f_eval = float(round(max(all_kf))) if (target_frame <= 0 and all_kf) else float(max(1, target_frame))
+
+        def eval_fc(bname, prop, idx, default):
+            dp = f'pose.bones["{bname}"].{prop}'
+            for fc in old_act.fcurves:
+                if fc.data_path == dp and fc.array_index == idx:
+                    return float(fc.evaluate(f_eval))
+            return default
+
+        def has_fc(bname, prop):
+            dp = f'pose.bones["{bname}"].{prop}'
+            return any(fc.data_path == dp for fc in old_act.fcurves)
+
+        def read_bone_rot_local(bname):
+            if has_fc(bname, "rotation_quaternion"):
+                q = Quaternion((
+                    eval_fc(bname, "rotation_quaternion", 0, 1.0),
+                    eval_fc(bname, "rotation_quaternion", 1, 0.0),
+                    eval_fc(bname, "rotation_quaternion", 2, 0.0),
+                    eval_fc(bname, "rotation_quaternion", 3, 0.0),
+                ))
+                if q.magnitude > 1e-6:
+                    q.normalize()
+                return q.to_matrix()
+            if has_fc(bname, "rotation_euler"):
+                e = Euler((
+                    eval_fc(bname, "rotation_euler", 0, 0.0),
+                    eval_fc(bname, "rotation_euler", 1, 0.0),
+                    eval_fc(bname, "rotation_euler", 2, 0.0),
+                ), 'XYZ')
+                return e.to_matrix()
+            return Matrix.Identity(3)
+
+        rtype = rig.get("cw_rig_type", "claws")
+        cur_f = context.scene.frame_current
+        gp_arm = GUARD_POSES.get(rtype, GUARD_POSES["claws"])["arm"]
+
+        for side, is_left in (("L", True), ("R", False)):
+            ik_name = f"IK_Hand_{side}"
+            old_b = old_arm.bones.get(ik_name)
+            if not old_b:
+                continue
+            r0 = old_b.matrix_local.to_3x3()
+            loc = Vector((
+                eval_fc(ik_name, "location", 0, 0.0),
+                eval_fc(ik_name, "location", 1, 0.0),
+                eval_fc(ik_name, "location", 2, 0.0),
+            ))
+            rot_local = read_bone_rot_local(ik_name)
+            r_fp = r0 @ rot_local @ r0.transposed()
+            head_delta = r0 @ loc
+
+            # Auto-detect WRIST_OLD vs SHOULDER pivot and convert cleanly to universal shoulder_delta!
+            shoulder_z = FLOOR_OFFSET - SHOULDER_Y_DOWN
+            is_wrist_old = abs(old_b.head_local.z - shoulder_z) > 0.05
+            if is_wrist_old:
+                wrist_rest = old_b.head_local.copy()
+                s_pos = Vector((old_b.head_local.x, 0.0, shoulder_z))
+                wrist_world = wrist_rest + head_delta
+                p_fp = wrist_world - (r_fp @ Vector((0.0, 0.0, -WRIST_LEN)))
+                shoulder_delta = p_fp - s_pos
+            else:
+                shoulder_delta = head_delta
+
+            # Read 3P shoulder arm rotation (fallback to guard pose if unkeyed)
+            b3_name = f"Arm_3P_{side}"
+            old_b3 = old_arm.bones.get(b3_name)
+            if old_b3 and (has_fc(b3_name, "rotation_quaternion") or has_fc(b3_name, "rotation_euler")):
+                r0_3 = old_b3.matrix_local.to_3x3()
+                r_arm = r0_3 @ read_bone_rot_local(b3_name) @ r0_3.transposed()
+            else:
+                ax, ay, az = gp_arm
+                r_arm = mc_zyx_deg_to_blender_mat(ax, ay if is_left else -ay, az if is_left else -az)
+
+            # Read mechanism slide (check all 3 possible mechanism prefixes!)
+            morph = 1.0
+            for mpref in ("Claw_Slide", "Fist_Clench", "Mantis_Deploy"):
+                mb = f"{mpref}_{side}"
+                if has_fc(mb, "location"):
+                    morph = max(0.0, min(1.0, eval_fc(mb, "location", 1, MECH_TRAVEL) / MECH_TRAVEL))
+                    break
+
+            r_cam = r_arm.transposed() @ r_fp
+            apply_pose_from_mc(
+                rig, is_left,
+                blender_mat_to_mc_zyx_deg(r_arm),
+                blender_mat_to_mc_zyx_deg(r_cam),
+                blender_loc_to_mc_cam_pos(shoulder_delta),
+                morph,
+                insert_key=True, frame=cur_f,
+            )
+
+        smooth_action_curves(rig)
+        update_rig_morphs(context.scene)
+        return True, f"'{blend_fname}' Kare {int(round(f_eval))} pozu -> Kare {cur_f} üzerine sorunsuz aktarıldı!"
+    finally:
+        for a in loaded_acts:
+            try:
+                bpy.data.actions.remove(a)
+            except Exception:
+                pass
+        for ar in loaded_arms:
+            try:
+                bpy.data.armatures.remove(ar)
+            except Exception:
+                pass
+
+
+class CW_OT_CopyPoseFile(bpy.types.Operator):
+    bl_idname = "chromeware.copy_pose_file"
+    bl_label = "Poz Kopyala (Pano)"
+    bl_description = "Mevcut karenin 1P + 3P + Mekanizma pozunu başka Blender penceresine aktarmak için panoya kopyalar"
+
+    def execute(self, context):
+        rig = bpy.data.objects.get("Chromeware_Rig")
+        if not rig:
+            self.report({'WARNING'}, "Rig bulunamadı!")
+            return {'CANCELLED'}
+        data = capture_universal_pose(rig)
+        with open(POSE_CLIPBOARD_PATH, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+        self.report({'INFO'}, f"Kare {context.scene.frame_current} pozu panoya kopyalandı (her dosyaya yapıştırabilirsin)!")
+        return {'FINISHED'}
+
+
+class CW_OT_PastePoseFile(bpy.types.Operator):
+    bl_idname = "chromeware.paste_pose_file"
+    bl_label = "Poz Yapıştır (Pano)"
+    bl_description = "Panodaki pozu mevcut kareye (eski/yeni rig otomatik dönüştürerek) yapıştırır ve keyframe'ler"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    def execute(self, context):
+        rig = bpy.data.objects.get("Chromeware_Rig")
+        if not rig or not os.path.isfile(POSE_CLIPBOARD_PATH):
+            self.report({'WARNING'}, "Önce 'Poz Kopyala (Pano)' yap veya aşağıdan .blend dosyasından çek!")
+            return {'CANCELLED'}
+        with open(POSE_CLIPBOARD_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        apply_universal_pose(rig, data, context.scene.frame_current)
+        self.report({'INFO'}, f"Panodaki poz Kare {context.scene.frame_current} üzerine yapıştırıldı!")
+        return {'FINISHED'}
+
+
+class CW_OT_GrabBlendPose(bpy.types.Operator):
+    bl_idname = "chromeware.grab_blend_pose"
+    bl_label = "Eski .blend Karesini Bu Kareye Çek"
+    bl_description = "animations/ klasöründeki eski veya yeni herhangi bir .blend dosyasının seçili karesini anlık mevcut kareye (hata olmadan) aktarır"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    def execute(self, context):
+        ok, msg = grab_pose_from_blend(context, context.scene.cw_blend_pose_file, context.scene.cw_blend_pose_frame)
+        self.report({'INFO' if ok else 'ERROR'}, msg)
+        return {'FINISHED' if ok else 'CANCELLED'}
 
 
 class CW_OT_ImportClip(bpy.types.Operator):
@@ -2156,8 +2524,16 @@ def _on_rig_param_changed(self, context):
     apply_rig_mode_constraints(context.scene)
 
 
+def _on_camera_param_changed(self, context):
+    apply_camera_fov_and_crosshair(context.scene)
+
+
 def _import_clip_items(self, context):
     return list_available_json_clips(get_project_root(context))
+
+
+def _blend_pose_items(self, context):
+    return list_available_blend_files(get_project_root(context))
 
 
 class CW_PT_StudioPanel(bpy.types.Panel):
@@ -2176,6 +2552,9 @@ class CW_PT_StudioPanel(bpy.types.Panel):
         box.label(text="1. Sahne & Çift Ekran (1P | 3P)", icon='ARMATURE_DATA')
         box.prop(scene, "cw_project_root", text="Mod Klasörü")
         box.prop(scene, "cw_rig_type", text="İmplant")
+        r_cam = box.row(align=True)
+        r_cam.prop(scene, "cw_camera_fov", text="Oyun FOV (°)")
+        r_cam.prop(scene, "cw_show_crosshair", text="Cross (+)", toggle=True)
         box.operator("chromeware.build_rig", icon='OUTLINER_OB_ARMATURE')
         box.operator("chromeware.setup_split", icon='SPLIT_HORIZONTAL')
 
@@ -2196,6 +2575,9 @@ class CW_PT_StudioPanel(bpy.types.Panel):
         row = box2.row(align=True)
         row.operator("chromeware.apply_guard", icon='POSE_HLT')
         row.operator("chromeware.mirror_l_to_r", icon='MOD_MIRROR')
+        rp = box2.row(align=True)
+        rp.operator("chromeware.copy_pose_file", icon='COPYDOWN')
+        rp.operator("chromeware.paste_pose_file", icon='PASTEDOWN')
         box2.operator("chromeware.key_all", icon='KEY_HLT')
         box2.operator("chromeware.smooth_curves", icon='IPO_BEZIER')
 
@@ -2218,8 +2600,13 @@ class CW_PT_StudioPanel(bpy.types.Panel):
             o_open.side = "BOTH"; o_open.target_val = 1.0
 
         box3 = layout.box()
-        box3.label(text="3. Mevcut Klibi İçe Aktar", icon='IMPORT')
-        box3.prop(scene, "cw_import_clip", text="")
+        box3.label(text="3. Eski .blend / JSON Poz & Klip Al", icon='IMPORT')
+        box3.prop(scene, "cw_blend_pose_file", text=".blend")
+        r3b = box3.row(align=True)
+        r3b.prop(scene, "cw_blend_pose_frame", text="Kare (0=Son)")
+        box3.operator("chromeware.grab_blend_pose", icon='PASTEDOWN')
+        box3.separator()
+        box3.prop(scene, "cw_import_clip", text="JSON")
         box3.operator("chromeware.import_clip", icon='ACTION')
 
         box4 = layout.box()
@@ -2247,15 +2634,49 @@ CLASSES = (
     CW_OT_SmoothCurves,
     CW_OT_MirrorPoseLtoR,
     CW_OT_KeyAllRig,
+    CW_OT_CopyPoseFile,
+    CW_OT_PastePoseFile,
+    CW_OT_GrabBlendPose,
     CW_OT_ImportClip,
     CW_OT_ExportClip,
     CW_PT_StudioPanel,
 )
 
 
+_ADDON_KEYMAPS = []
+
+
+def _register_keymaps():
+    _unregister_keymaps()
+    try:
+        wm = bpy.context.window_manager
+        kc = wm.keyconfigs.addon if wm else None
+        if not kc:
+            return
+        km = kc.keymaps.new(name='Pose', space_type='EMPTY')
+        # Single-tap 'I' in Pose Mode -> INSTANTLY keyframes BOTH Left & Right arms + mechanisms (NO menu, NO selecting both!)
+        kmi = km.keymap_items.new("chromeware.key_all", type='I', value='PRESS')
+        _ADDON_KEYMAPS.append((km, kmi))
+        # Shift+I preserves Blender's standard Insert Keyframe menu if ever needed
+        kmi_menu = km.keymap_items.new("anim.keyframe_insert_menu", type='I', value='PRESS', shift=True)
+        _ADDON_KEYMAPS.append((km, kmi_menu))
+    except Exception:
+        pass
+
+
+def _unregister_keymaps():
+    for km, kmi in _ADDON_KEYMAPS:
+        try:
+            km.keymap_items.remove(kmi)
+        except Exception:
+            pass
+    _ADDON_KEYMAPS.clear()
+
+
 def register():
     for cls in CLASSES:
         bpy.utils.register_class(cls)
+    _register_keymaps()
 
     bpy.types.Scene.cw_project_root = StringProperty(
         name="Mod Klasörü",
@@ -2270,6 +2691,18 @@ def register():
             ('mantis', "Mantis Blades", "Create: Chromeware 21-kemikli Mantis Blades + Mantis_Deploy sürgü kemiği"),
         ],
         default='claws',
+    )
+    bpy.types.Scene.cw_camera_fov = FloatProperty(
+        name="Oyun FOV",
+        description="Minecraft 1. Şahıs Dikey FOV (Minecraft el/implant kamerası oyun içinde 70° sabitlenir)",
+        min=30.0, max=110.0, default=70.0, step=100, precision=0,
+        update=_on_camera_param_changed,
+    )
+    bpy.types.Scene.cw_show_crosshair = BoolProperty(
+        name="1P Crosshair (+)",
+        description="1. Şahıs kamera ortasında Minecraft '+' nişangah referansını göster",
+        default=True,
+        update=_on_camera_param_changed,
     )
     bpy.types.Scene.cw_ik_fk = FloatProperty(
         name="IK / FK Karışımı",
@@ -2288,6 +2721,16 @@ def register():
         description="Kapalıyken 1P eli döndürüp taşırken 3P omuz SABİT kalır; açınca 3P omuz da 1P eli takip eder",
         default=False,
         update=_on_rig_param_changed,
+    )
+    bpy.types.Scene.cw_blend_pose_file = EnumProperty(
+        name="Eski .blend Dosyası",
+        description="animations/ klasöründeki eski veya yeni bir .blend dosyasından poz çek",
+        items=_blend_pose_items,
+    )
+    bpy.types.Scene.cw_blend_pose_frame = IntProperty(
+        name="Kaynak Kare",
+        description="Çekilecek kare numarası (0 yazarsan o animasyonun SON karesini otomatik alır!)",
+        min=0, max=10000, default=0,
     )
     bpy.types.Scene.cw_import_clip = EnumProperty(
         name="Mevcut Klip",
@@ -2333,12 +2776,15 @@ def register():
 
 
 def unregister():
+    _unregister_keymaps()
     for hlist in (bpy.app.handlers.frame_change_post, bpy.app.handlers.depsgraph_update_post):
         if cw_frame_change_handler in hlist:
             hlist.remove(cw_frame_change_handler)
 
     for prop in (
-        "cw_project_root", "cw_rig_type", "cw_ik_fk", "cw_auto_bend", "cw_3p_follows_ik",
+        "cw_project_root", "cw_rig_type", "cw_camera_fov", "cw_show_crosshair",
+        "cw_ik_fk", "cw_auto_bend", "cw_3p_follows_ik",
+        "cw_blend_pose_file", "cw_blend_pose_frame",
         "cw_import_clip", "cw_export_clip_name", "cw_export_target", "cw_export_loop",
         "cw_export_indep_lr", "cw_export_morph", "cw_copy_to_build",
     ):

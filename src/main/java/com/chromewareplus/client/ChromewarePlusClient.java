@@ -1,8 +1,6 @@
 package com.chromewareplus.client;
 
 import com.chromewareplus.ChromewarePlus;
-import com.chromewareplus.cyberware.CyberClawsImplant;
-import com.chromewareplus.item.ChromewareStyleTooltips;
 import com.chromewareplus.item.ModItems;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
@@ -23,7 +21,6 @@ import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 @EventBusSubscriber(modid = ChromewarePlus.MOD_ID, value = Dist.CLIENT)
 public final class ChromewarePlusClient {
@@ -41,6 +38,11 @@ public final class ChromewarePlusClient {
 
     @SubscribeEvent
     public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAbove(
+                VanillaGuiLayers.CAMERA_OVERLAYS,
+                ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "madness_fury_overlay"),
+                MadnessHudOverlay.INSTANCE
+        );
         event.registerAbove(
                 VanillaGuiLayers.CROSSHAIR,
                 ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "spark_glitch_overlay"),
@@ -72,6 +74,8 @@ public final class ChromewarePlusClient {
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
+        MadnessClientHandler.clientTick();
+        SmartLinkClientHandler.clientTick();
         SparkClientHandler.clientTick();
         CyberClawsAnimation.tickAll();
         ArmInspectClient.clientTick();
@@ -98,18 +102,8 @@ public final class ChromewarePlusClient {
     }
 
     @SubscribeEvent
-    public static void onItemTooltip(ItemTooltipEvent event) {
-        if (event.getItemStack().is(ModItems.CLAWS_BLOODLUST.get())) {
-            var tooltip = event.getToolTip();
-            ChromewareStyleTooltips.addBlank(tooltip);
-            tooltip.add(ChromewareStyleTooltips.statLine("0s", ChromewareStyleTooltips.GOOD, "tooltip.chromeware_plus.claws_bloodlust.reset"));
-            tooltip.add(ChromewareStyleTooltips.statLine("100%", ChromewareStyleTooltips.GOOD, "tooltip.chromeware_plus.claws_bloodlust.bleed"));
-            ChromewareStyleTooltips.addCapacity(tooltip, CyberClawsImplant.bloodlustCapacityCost());
-        }
-    }
-
-    @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        MadnessClientHandler.clear();
         SparkClientHandler.clear();
         CyberClawsClientRenderer.clearMorphCache();
         ArmInspectClient.clear();

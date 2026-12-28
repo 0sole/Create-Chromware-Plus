@@ -4,6 +4,7 @@ import com.chromeware.config.ChromewareConfig;
 import com.chromeware.humanity.Humanity;
 import com.chromeware.humanity.ImmunosuppressantItem;
 import com.chromewareplus.config.ChromewarePlusConfig;
+import com.chromewareplus.madness.MadnessManager;
 import com.chromewareplus.profile.CyberpunkAdvancementEvents;
 import com.chromewareplus.profile.HiddenSanityManager;
 import com.chromewareplus.profile.NeuralProfileAttachments;
@@ -14,6 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -42,17 +44,48 @@ public final class HumanityDrainMixin {
         return chromewarePlus$scaleLoss(amount, player);
     }
 
+    @Inject(method = "psychosis", at = @At("HEAD"), cancellable = true)
+    private static void chromewarePlus$suppressPsychosisInMadness(ServerPlayer player, CallbackInfo ci) {
+        if (MadnessManager.isActive(player)) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "episode", at = @At("HEAD"), cancellable = true)
+    private static void chromewarePlus$suppressEpisodeInMadness(
+            ServerPlayer player,
+            @Coerce Object watch,
+            double humanity,
+            CallbackInfoReturnable<Boolean> cir
+    ) {
+        if (MadnessManager.isActive(player)) {
+            cir.setReturnValue(false);
+        }
+    }
+
+    @Inject(method = "malfunction", at = @At("HEAD"), cancellable = true)
+    private static void chromewarePlus$suppressMalfunctionInMadness(ServerPlayer player, double chance, CallbackInfo ci) {
+        if (MadnessManager.isActive(player)) {
+            ci.cancel();
+        }
+    }
+
     @Inject(method = "used", at = @At("TAIL"))
     private static void chromewarePlus$trackChromeUsed(Player player, int capacity, CallbackInfo ci) {
         if (player instanceof ServerPlayer sp && capacity > 0) {
-            HiddenSanityManager.onChromeUsed(sp, Math.max(1.0D, capacity * 0.12D));
+            double amt = Math.max(1.0D, capacity * 0.12D);
+            if (MadnessManager.isActive(sp)) {
+                amt *= 0.5D; // Reduced immediate trauma during Madness; comedown pays the rebound bill
+            }
+            HiddenSanityManager.onChromeUsed(sp, amt);
         }
     }
 
     @Inject(method = "activated", at = @At("TAIL"))
     private static void chromewarePlus$trackChromeActivated(Player player, ItemStack stack, CallbackInfo ci) {
         if (player instanceof ServerPlayer sp && stack != null && !stack.isEmpty()) {
-            HiddenSanityManager.onChromeUsed(sp, 1.5D);
+            double amt = MadnessManager.isActive(sp) ? 0.75D : 1.5D;
+            HiddenSanityManager.onChromeUsed(sp, amt);
         }
     }
 
@@ -91,14 +124,17 @@ public final class HumanityDrainMixin {
         if (amount <= 0.0D || player == null || player.level().isClientSide()) {
             return amount;
         }
-        if (!ChromewarePlusConfig.SERVER_SPEC.isLoaded()
-                || !ChromewarePlusConfig.SERVER.enableInnateProfile.get()) {
-            return amount;
+        double scaled = amount;
+        if (ChromewarePlusConfig.SERVER_SPEC.isLoaded()
+                && ChromewarePlusConfig.SERVER.enableInnateProfile.get()) {
+            NeuralProfileData profile = player.getData(NeuralProfileAttachments.NEURAL_PROFILE);
+            if (profile.initialized()) {
+                scaled *= profile.humanityDrainMultiplier();
+            }
         }
-        NeuralProfileData profile = player.getData(NeuralProfileAttachments.NEURAL_PROFILE);
-        if (!profile.initialized()) {
-            return amount;
+        if (MadnessManager.isActive(player)) {
+            scaled *= MadnessManager.humanityDrainMultiplier();
         }
-        return amount * profile.humanityDrainMultiplier();
+        return scaled;
     }
 }

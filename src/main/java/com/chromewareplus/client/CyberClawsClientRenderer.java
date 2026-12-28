@@ -75,19 +75,32 @@ public final class CyberClawsClientRenderer {
     }
 
     public static boolean shown(LivingEntity entity, HumanoidArm armSide) {
-        LivingEntity source = AfterimagePlayerEntity.real(entity);
-        return CyberClawsImplant.hasHardware(source, armSide)
-                && !ImplantDisplay.hidden(source, "cyber_claws");
+        // Only render/cut out on player-derived entities (LocalPlayer, RemotePlayer,
+        // AfterimagePlayerEntity, BuildDraft/Mannequin) — never cut out forearms on a
+        // Faceplate mob disguise proxy where CyberClawsRenderLayer does not run.
+        if (!(entity instanceof AbstractClientPlayer)) {
+            return false;
+        }
+        // Query `entity` directly (matching 1.5.5 MantisRenderer.shown & ExtendoRenderer.shown):
+        //  - FaceplateClient.dress / EngramLook.dress temporarily swap `chromeware:*` attachments
+        //    (ARM_IMPLANT, IMPLANT_DISPLAY, IMPLANT_COLORS, LIMBS, FRAMES) onto `entity` itself,
+        //    hiding retracted implants in 3rd-person & on disguised afterimages while keeping them
+        //    in 1st-person, CyberwareScreen/Customize preview, and when actively deployed.
+        //  - AfterimagePlayerEntity.apply already copies all `chromeware:*` attachments onto the
+        //    afterimage entity itself.
+        //  - CyberClawsImplant.hasHardware delegates to ArmHardware.fitted, which also enforces
+        //    isAlive(), !isSpectator(), and missing BODY/arm/hand checks.
+        return CyberClawsImplant.hasHardware(entity, armSide)
+                && !ImplantDisplay.hidden(entity, "cyber_claws");
     }
 
     /**
      * Returns {@code true} when V5 skin-integrated Cyber Claws owns the carved biological arm
      * geometry (so {@code LimbRenderContext} hides vanilla arm/sleeve cleanly without interfering
-     * with Chrome Arm overlays or hidden-implant mode).
+     * with Chrome Arm overlays, Faceplate disguises, or hidden-implant mode).
      */
     public static boolean replacesVanillaArm(LivingEntity entity, HumanoidArm armSide) {
-        LivingEntity source = AfterimagePlayerEntity.real(entity);
-        return shown(entity, armSide) && !CyberLimbRenderer.chrome(source, armSide);
+        return shown(entity, armSide) && !CyberLimbRenderer.chrome(entity, armSide);
     }
 
     private static long morphKey(LivingEntity entity, HumanoidArm armSide) {
@@ -225,9 +238,9 @@ public final class CyberClawsClientRenderer {
             // CRITICAL MC 1.21.1 RULE: NEVER hold two VertexConsumers simultaneously!
             // Pass 1: Player skin + sealed outer jacket sleeve (upper arm is rendered natively by
             //         Create: Chromeware's MantisForearmCutout; skipped entirely when Chrome Arm is installed!)
-            boolean isChrome = CyberLimbRenderer.chrome(source, armSide);
+            boolean isChrome = CyberLimbRenderer.chrome(entity, armSide);
             if (!isChrome && skinTex != null) {
-                boolean showSleeve = CyberwareRig.sleeved(source, armSide, skinTex);
+                boolean showSleeve = CyberwareRig.sleeved(entity, armSide, skinTex);
                 VertexConsumer skinVc = buffers.getBuffer(RenderType.entityCutoutNoCull(skinTex));
                 CyberClawsMesh.emitPass(variant.upper(), true, showSleeve, false, pose, skinVc, packedLight, packedOverlay);
                 CyberClawsMesh.emitPass(variant.forearm(), true, showSleeve, false, pose, skinVc, packedLight, packedOverlay);
@@ -240,7 +253,7 @@ public final class CyberClawsClientRenderer {
 
             // Pass 2: Cyberware hardware routed through Create: Chromeware's native ImplantTint
             //         for live Customize screen recoloring (blades / chassis / cables / brass / copper) & Glint!
-            VertexConsumer hwVc = ImplantTint.hardware(buffers, source, armSide, "cyber_claws");
+            VertexConsumer hwVc = ImplantTint.hardware(buffers, entity, armSide, "cyber_claws");
             CyberClawsMesh.emitPass(variant.forearm(), false, false, true, pose, hwVc, packedLight, packedOverlay);
             CyberClawsMesh.emitPass(variant.hand(), false, false, true, pose, hwVc, packedLight, packedOverlay);
             CyberClawsMesh.emitArticulated(

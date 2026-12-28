@@ -12,14 +12,89 @@ import java.util.Map;
 public final class ChromewarePlusConfig {
     public static final ServerConfig SERVER;
     public static final ModConfigSpec SERVER_SPEC;
+    public static final ClientConfig CLIENT;
+    public static final ModConfigSpec CLIENT_SPEC;
 
     static {
         Pair<ServerConfig, ModConfigSpec> pair = new ModConfigSpec.Builder().configure(ServerConfig::new);
         SERVER = pair.getLeft();
         SERVER_SPEC = pair.getRight();
+
+        Pair<ClientConfig, ModConfigSpec> clientPair = new ModConfigSpec.Builder().configure(ClientConfig::new);
+        CLIENT = clientPair.getLeft();
+        CLIENT_SPEC = clientPair.getRight();
     }
 
     private ChromewarePlusConfig() {}
+
+    // --- Safe client accessibility readers (never throw before client config load) ---
+
+    public static boolean reduceFlashes() {
+        return CLIENT_SPEC.isLoaded() && CLIENT.reduceFlashes.get();
+    }
+
+    public static float cameraShakeIntensity() {
+        return CLIENT_SPEC.isLoaded() ? CLIENT.cameraShakeIntensity.get().floatValue() : 1.0F;
+    }
+
+    public static float madnessTintIntensity() {
+        return CLIENT_SPEC.isLoaded() ? CLIENT.madnessTintIntensity.get().floatValue() : 1.0F;
+    }
+
+    public static float madnessLaughVolume() {
+        return CLIENT_SPEC.isLoaded() ? CLIENT.madnessLaughVolume.get().floatValue() : 1.0F;
+    }
+
+    public static float sparkShaderIntensity() {
+        float base = CLIENT_SPEC.isLoaded() ? CLIENT.sparkShaderIntensity.get().floatValue() : 1.0F;
+        return reduceFlashes() ? base * 0.45F : base;
+    }
+
+    public static float blackoutMaxOpacity() {
+        float base = CLIENT_SPEC.isLoaded() ? CLIENT.blackoutMaxOpacity.get().floatValue() : 0.94F;
+        return reduceFlashes() ? Math.min(base, 0.42F) : base;
+    }
+
+    public static boolean showSmartLinkLockHighlight() {
+        return !CLIENT_SPEC.isLoaded() || CLIENT.showSmartLinkLockHighlight.get();
+    }
+
+    public static final class ClientConfig {
+        public final ModConfigSpec.BooleanValue reduceFlashes;
+        public final ModConfigSpec.DoubleValue cameraShakeIntensity;
+        public final ModConfigSpec.DoubleValue madnessTintIntensity;
+        public final ModConfigSpec.DoubleValue madnessLaughVolume;
+        public final ModConfigSpec.DoubleValue sparkShaderIntensity;
+        public final ModConfigSpec.DoubleValue blackoutMaxOpacity;
+        public final ModConfigSpec.BooleanValue showSmartLinkLockHighlight;
+
+        ClientConfig(ModConfigSpec.Builder builder) {
+            builder.comment("Accessibility & visual comfort settings (client-side only; does not affect server gameplay)")
+                    .push("accessibility");
+            reduceFlashes = builder
+                    .comment("Photosensitivity safe mode: disables rapid Madness ending flicker, softens kill flashes, caps Micro-Blackout darkening to a mild veil, and softens Spark psychosis distortion pulses.")
+                    .define("reduceFlashes", false);
+            cameraShakeIntensity = builder
+                    .comment("Intensity multiplier for neurological camera twitches and 1st-person hand tremor during Spark events (0.0 = completely off, 1.0 = full).")
+                    .defineInRange("cameraShakeIntensity", 1.0D, 0.0D, 1.0D);
+            madnessTintIntensity = builder
+                    .comment("Intensity multiplier for the golden-amber Madness screen wash, peripheral vignette, and comedown fade (0.0 = off, 1.0 = full).")
+                    .defineInRange("madnessTintIntensity", 1.0D, 0.0D, 1.0D);
+            madnessLaughVolume = builder
+                    .comment("Independent volume multiplier for Madness onset, distant manic background laughter, kill chuckles, and fade cues (0.0 = mute, 1.0 = default).")
+                    .defineInRange("madnessLaughVolume", 1.0D, 0.0D, 1.5D);
+            sparkShaderIntensity = builder
+                    .comment("Intensity multiplier for native Chromeware psychosis distortion pulses triggered by Spark events (0.0 = disable distortion pulses, 1.0 = full).")
+                    .defineInRange("sparkShaderIntensity", 1.0D, 0.0D, 1.0D);
+            blackoutMaxOpacity = builder
+                    .comment("Maximum screen darkness opacity during Micro-Blackout dissociation (0.0 = no blackout overlay, 0.94 = default; capped at 0.42 when reduceFlashes is true).")
+                    .defineInRange("blackoutMaxOpacity", 0.94D, 0.0D, 0.95D);
+            showSmartLinkLockHighlight = builder
+                    .comment("If true, Smart Link highlights the entity you are currently gazing at via Create: Chromeware's native Kiroshi highlight while holding a ranged weapon or gun.")
+                    .define("showSmartLinkLockHighlight", true);
+            builder.pop();
+        }
+    }
 
     public static final class ServerConfig {
         public final ModConfigSpec.BooleanValue enableInnateProfile;
@@ -58,12 +133,33 @@ public final class ChromewarePlusConfig {
         public final ModConfigSpec.DoubleValue hiddenTraumaRateMultiplier;
         public final ModConfigSpec.DoubleValue hiddenRecoveryRateMultiplier;
 
+        // Independent "Delilik" (Madness / Edgerunner Fury) mechanic
+        public final ModConfigSpec.BooleanValue enableMadness;
+        public final ModConfigSpec.DoubleValue madnessHumanityThreshold;
+        public final ModConfigSpec.DoubleValue madnessBaseChance;
+        public final ModConfigSpec.DoubleValue madnessMaxChance;
+        public final ModConfigSpec.IntValue madnessBaseDurationSeconds;
+        public final ModConfigSpec.IntValue madnessKillExtensionSeconds;
+        public final ModConfigSpec.IntValue madnessMaxDurationSeconds;
+        public final ModConfigSpec.IntValue madnessRefractoryCooldownSeconds;
+        public final ModConfigSpec.DoubleValue madnessSpeedBonus;
+        public final ModConfigSpec.DoubleValue madnessAttackSpeedBonus;
+        public final ModConfigSpec.DoubleValue madnessDamageBonus;
+        public final ModConfigSpec.DoubleValue madnessHumanityDrainMultiplier;
+        public final ModConfigSpec.DoubleValue madnessCooldownReduction;
+        public final ModConfigSpec.BooleanValue madnessCrashEnabled;
+
         // Smart Link homing projectile guidance & damage trade-off
         public final ModConfigSpec.BooleanValue enableSmartLinkHoming;
         public final ModConfigSpec.DoubleValue smartLinkDamageMultiplier;
         public final ModConfigSpec.DoubleValue smartLinkLockRange;
         public final ModConfigSpec.DoubleValue smartLinkMaxTurnDegrees;
         public final ModConfigSpec.DoubleValue smartLinkLockConeDot;
+        public final ModConfigSpec.DoubleValue smartLinkSpeedMultiplier;
+        public final ModConfigSpec.DoubleValue smartLinkMinCruiseSpeed;
+        public final ModConfigSpec.DoubleValue smartLinkMaxCruiseSpeed;
+        public final ModConfigSpec.DoubleValue smartLinkCurveKickDegrees;
+        public final ModConfigSpec.IntValue smartLinkGazeMemoryTicks;
 
         // Limitbreaker (Sandevistan Overdrive) rebalance
         public final ModConfigSpec.BooleanValue enableLimitbreakerRebalance;
@@ -193,23 +289,84 @@ public final class ChromewarePlusConfig {
                     .defineInRange("hiddenRecoveryRateMultiplier", 1.0D, 0.1D, 5.0D);
             builder.pop();
 
-            builder.comment("Smart Link hand implant: real mid-air curving homing guidance for arrows & gun bullets, balanced by reduced weapon damage.")
+            builder.comment("Independent 'Delilik' (Madness / Edgerunner Fury) mechanic — completely separate from Chromeware's 0%-Humanity Cyberpsychosis.")
+                    .push("madness");
+            enableMadness = builder
+                    .comment("If true, killing living entities while below the Humanity threshold has a scaling chance to trigger Madness.")
+                    .define("enableMadness", true);
+            madnessHumanityThreshold = builder
+                    .comment("Maximum Humanity % at which Madness can begin triggering on kills (default 60.0 = below 60% Humanity).")
+                    .defineInRange("humanityThreshold", 60.0D, 5.0D, 100.0D);
+            madnessBaseChance = builder
+                    .comment("Base Madness trigger probability per kill just below the Humanity threshold (0.005 = 0.5%).")
+                    .defineInRange("baseChance", 0.005D, 0.0001D, 1.0D);
+            madnessMaxChance = builder
+                    .comment("Maximum base Madness trigger probability per kill as Humanity approaches 0% (0.08 = 8.0%).")
+                    .defineInRange("maxChance", 0.08D, 0.001D, 1.0D);
+            madnessBaseDurationSeconds = builder
+                    .comment("Initial duration of Madness in seconds upon triggering (default 8s).")
+                    .defineInRange("baseDurationSeconds", 8, 2, 120);
+            madnessKillExtensionSeconds = builder
+                    .comment("Extra seconds added to Madness remaining duration for every living kill while active (default +4s).")
+                    .defineInRange("killExtensionSeconds", 4, 0, 60);
+            madnessMaxDurationSeconds = builder
+                    .comment("Maximum remaining Madness duration cap in seconds (0 = uncapped, default 45s).")
+                    .defineInRange("maxDurationSeconds", 45, 0, 600);
+            madnessRefractoryCooldownSeconds = builder
+                    .comment("Cooldown in seconds after a Madness episode ends before it can naturally re-trigger (default 30s).")
+                    .defineInRange("refractoryCooldownSeconds", 30, 0, 600);
+            madnessSpeedBonus = builder
+                    .comment("Multiplicative movement speed bonus during Madness (0.20 = +20%).")
+                    .defineInRange("speedBonus", 0.20D, 0.0D, 2.0D);
+            madnessAttackSpeedBonus = builder
+                    .comment("Multiplicative attack speed bonus during Madness for melee weapons and arm implants (0.25 = +25%).")
+                    .defineInRange("attackSpeedBonus", 0.25D, 0.0D, 2.0D);
+            madnessDamageBonus = builder
+                    .comment("Multiplicative damage bonus during Madness for melee, arm implants, bows, and firearms (0.25 = +25%).")
+                    .defineInRange("damageBonus", 0.25D, 0.0D, 3.0D);
+            madnessHumanityDrainMultiplier = builder
+                    .comment("Multiplier applied to implant Humanity consumption during Madness (0.45 = -55% Humanity cost).")
+                    .defineInRange("humanityDrainMultiplier", 0.45D, 0.0D, 1.0D);
+            madnessCooldownReduction = builder
+                    .comment("Cooldown reduction applied to all Chromeware implants during Madness (0.35 = -35% cooldowns).")
+                    .defineInRange("cooldownReduction", 0.35D, 0.0D, 0.75D);
+            madnessCrashEnabled = builder
+                    .comment("If true, surviving Madness ends with a brief comedown crash (Slowness/Weakness + delayed hidden trauma rebound).")
+                    .define("crashEnabled", true);
+            builder.pop();
+
+            builder.comment("Smart Link hand implant: gaze-locked, slowed, visibly curving ('falsolu') homing guidance for arrows & gun bullets, balanced by reduced weapon damage.")
                     .push("smart_link");
             enableSmartLinkHoming = builder
-                    .comment("If true, Smart Link steers fired arrows and supported gun bullets mid-air toward nearby targets in front of the shot.")
+                    .comment("If true, Smart Link locks onto the target you look at and slows/curves fired arrows and supported gun bullets toward it.")
                     .define("enableSmartLinkHoming", true);
             smartLinkDamageMultiplier = builder
                     .comment("Damage multiplier for ranged & firearm shots while Smart Link is installed (0.80 = -20% weapon damage trade-off for homing).")
                     .defineInRange("damageMultiplier", 0.80D, 0.25D, 1.50D);
             smartLinkLockRange = builder
-                    .comment("Maximum target acquisition distance in blocks for Smart Link homing shots.")
+                    .comment("Maximum gaze target-lock distance in blocks for Smart Link.")
                     .defineInRange("lockRange", 48.0D, 8.0D, 128.0D);
             smartLinkMaxTurnDegrees = builder
-                    .comment("Base maximum steering turn angle (degrees per tick) for curving projectiles (scales smoothly for fast gun bullets).")
-                    .defineInRange("maxTurnDegrees", 16.0D, 2.0D, 60.0D);
+                    .comment("Base maximum steering turn angle (degrees per tick) for curving projectiles toward the locked target.")
+                    .defineInRange("maxTurnDegrees", 18.0D, 4.0D, 60.0D);
             smartLinkLockConeDot = builder
-                    .comment("Minimum dot product between shot direction and target direction to lock on (0.86 = ~30 deg cone).")
-                    .defineInRange("lockConeDot", 0.86D, 0.50D, 0.99D);
+                    .comment("Tight gaze tolerance dot product for small targets near your look ray (0.992 = ~7 deg tight gaze cone).")
+                    .defineInRange("lockConeDot", 0.992D, 0.90D, 0.999D);
+            smartLinkSpeedMultiplier = builder
+                    .comment("Speed multiplier applied to locked Smart Link projectiles so their curved flight is clearly visible (0.45 = 45% speed).")
+                    .defineInRange("projectileSpeedMultiplier", 0.45D, 0.15D, 1.0D);
+            smartLinkMinCruiseSpeed = builder
+                    .comment("Minimum cruise speed (blocks/tick) for slowed Smart Link projectiles.")
+                    .defineInRange("minCruiseSpeed", 0.58D, 0.25D, 2.0D);
+            smartLinkMaxCruiseSpeed = builder
+                    .comment("Maximum cruise speed cap (blocks/tick) so even high-velocity gun bullets visibly cruise and curve mid-air.")
+                    .defineInRange("maxCruiseSpeed", 1.05D, 0.40D, 4.0D);
+            smartLinkCurveKickDegrees = builder
+                    .comment("Initial sideways/upward curve kick ('falso' arc in degrees) added when firing straight at a locked target so every shot visibly arcs.")
+                    .defineInRange("curveKickDegrees", 24.0D, 0.0D, 50.0D);
+            smartLinkGazeMemoryTicks = builder
+                    .comment("Ticks (20 = 1s) that Smart Link remembers the entity you just looked at, letting you flick sideways/upward to curve shots around cover.")
+                    .defineInRange("gazeMemoryTicks", 24, 4, 100);
             builder.pop();
 
             builder.comment("Sandevistan Limitbreaker (Overdrive) speed-scaled heating and gentler overheat burn rebalance.")

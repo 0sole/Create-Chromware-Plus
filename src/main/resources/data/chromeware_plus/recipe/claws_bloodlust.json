@@ -1,0 +1,65 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "minecraft:iron_sword"
+  },
+  "loops": 2,
+  "results": [
+    {
+      "id": "chromeware_plus:claws_bloodlust"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "chromeware:incomplete_augment"
+        },
+        {
+          "item": "minecraft:redstone"
+        }
+      ],
+      "results": [
+        {
+          "id": "chromeware:incomplete_augment"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "chromeware:incomplete_augment"
+        },
+        {
+          "item": "create:pulse_repeater"
+        }
+      ],
+      "results": [
+        {
+          "id": "chromeware:incomplete_augment"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "chromeware:incomplete_augment"
+        },
+        {
+          "item": "create:precision_mechanism"
+        }
+      ],
+      "results": [
+        {
+          "id": "chromeware:incomplete_augment"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "chromeware:incomplete_augment"
+  }
+}

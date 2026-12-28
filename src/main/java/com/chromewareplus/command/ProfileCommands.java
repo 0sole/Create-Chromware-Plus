@@ -1,9 +1,12 @@
 package com.chromewareplus.command;
 
 import com.chromeware.cyberware.CyberwareItems;
+import com.chromeware.humanity.Humanity;
+import com.chromeware.humanity.HumanityRules;
 import com.chromeware.mob.ChromedMobs;
 import com.chromeware.surgery.Sockets;
 import com.chromeware.surgery.Surgery;
+import com.chromewareplus.madness.MadnessManager;
 import com.chromewareplus.profile.CapacityTier;
 import com.chromewareplus.profile.HiddenPsycheTier;
 import com.chromewareplus.profile.HiddenTraumaData;
@@ -90,6 +93,32 @@ public final class ProfileCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("madness")
+                                .requires(src -> src.hasPermission(2))
+                                .then(Commands.literal("start")
+                                        .then(Commands.argument("target", EntityArgument.player())
+                                                .executes(ctx -> startMadness(ctx, EntityArgument.getPlayer(ctx, "target"), MadnessManager.baseDurationTicks()))
+                                                .then(Commands.argument("seconds", IntegerArgumentType.integer(2, 300))
+                                                        .executes(ctx -> startMadness(
+                                                                ctx,
+                                                                EntityArgument.getPlayer(ctx, "target"),
+                                                                IntegerArgumentType.getInteger(ctx, "seconds") * 20
+                                                        ))
+                                                )
+                                        )
+                                )
+                                .then(Commands.literal("stop")
+                                        .then(Commands.argument("target", EntityArgument.player())
+                                                .executes(ctx -> stopMadness(ctx, EntityArgument.getPlayer(ctx, "target")))
+                                        )
+                                )
+                                .then(Commands.literal("status")
+                                        .executes(ProfileCommands::madnessStatusSelf)
+                                        .then(Commands.argument("target", EntityArgument.player())
+                                                .executes(ctx -> madnessStatus(ctx, EntityArgument.getPlayer(ctx, "target")))
+                                        )
+                                )
+                        )
                         .then(Commands.literal("test")
                                 .requires(src -> src.hasPermission(2))
                                 .then(Commands.literal("spawn_psycho")
@@ -100,6 +129,58 @@ public final class ProfileCommands {
                                 )
                         )
         );
+    }
+
+    private static int startMadness(CommandContext<CommandSourceStack> ctx, ServerPlayer target, int ticks) {
+        MadnessManager.start(target, ticks);
+        int secs = Math.max(1, ticks / 20);
+        ctx.getSource().sendSuccess(
+                () -> Component.translatable("command.chromeware_plus.madness.started", target.getScoreboardName(), secs),
+                true
+        );
+        return 1;
+    }
+
+    private static int stopMadness(CommandContext<CommandSourceStack> ctx, ServerPlayer target) {
+        MadnessManager.stop(target, true);
+        ctx.getSource().sendSuccess(
+                () -> Component.translatable("command.chromeware_plus.madness.stopped", target.getScoreboardName()),
+                true
+        );
+        return 1;
+    }
+
+    private static int madnessStatusSelf(CommandContext<CommandSourceStack> ctx) {
+        if (!(ctx.getSource().getEntity() instanceof ServerPlayer player)) {
+            ctx.getSource().sendFailure(Component.translatable("command.chromeware_plus.error.player_required"));
+            return 0;
+        }
+        return madnessStatus(ctx, player);
+    }
+
+    private static int madnessStatus(CommandContext<CommandSourceStack> ctx, ServerPlayer target) {
+        boolean active = MadnessManager.isActive(target);
+        double humanity = HumanityRules.humanity(Humanity.state(target).loss());
+        if (active) {
+            String remSec = String.format(Locale.ROOT, "%.1fs", MadnessManager.remainingTicks(target) / 20.0D);
+            int kills = MadnessManager.killsInCurrentRun(target);
+            ctx.getSource().sendSuccess(
+                    () -> Component.translatable("command.chromeware_plus.madness.status_active",
+                            target.getScoreboardName(), remSec, kills),
+                    false
+            );
+        } else {
+            double chancePct = MadnessManager.computeTriggerChance(target, 1) * 100.0D;
+            long cdSec = MadnessManager.cooldownRemainingTicks(target) / 20L;
+            String humStr = String.format(Locale.ROOT, "%.1f%%", humanity);
+            String chStr = String.format(Locale.ROOT, "%.2f%%", chancePct);
+            ctx.getSource().sendSuccess(
+                    () -> Component.translatable("command.chromeware_plus.madness.status_idle",
+                            target.getScoreboardName(), humStr, chStr, cdSec),
+                    false
+            );
+        }
+        return 1;
     }
 
     private static int spawnCyberpsycho(CommandContext<CommandSourceStack> ctx) {
@@ -231,6 +312,11 @@ public final class ProfileCommands {
             HiddenTraumaData trauma = target.getData(NeuralProfileAttachments.HIDDEN_TRAUMA);
             String latentFormatted = String.format(Locale.ROOT, "%.1f", trauma.latentTrauma());
             String depStatus = trauma.medicationDependent() ? "DEPENDENT" : "OK";
+            String flavor = String.format(Locale.ROOT, "V:%.0f/I:%.0f/C:%.0f",
+                    trauma.violenceWeight(), trauma.isolationWeight(), trauma.chromeWeight());
+            String madnessStr = MadnessManager.isActive(target)
+                    ? String.format(Locale.ROOT, "ACTIVE(%.1fs)", MadnessManager.remainingTicks(target) / 20.0D)
+                    : String.format(Locale.ROOT, "%.2f%%", MadnessManager.computeTriggerChance(target, 1) * 100.0D);
 
             ctx.getSource().sendSuccess(() -> Component.translatable(
                     "command.chromeware_plus.profile.hidden_info",
@@ -238,7 +324,7 @@ public final class ProfileCommands {
                     curFormatted,
                     maxFormatted,
                     hidDrainFormatted
-            ).append(Component.literal(" | Latent: " + latentFormatted + " | Meds: " + depStatus))
+            ).append(Component.literal(" | Latent: " + latentFormatted + " [" + flavor + "] | Meds: " + depStatus + " | Madness: " + madnessStr))
                     .withStyle(ChatFormatting.GRAY), false);
         }
         return 1;

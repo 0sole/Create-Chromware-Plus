@@ -2,8 +2,10 @@ package com.chromewareplus.network;
 
 import com.chromewareplus.ChromewarePlus;
 import com.chromewareplus.client.ArmInspectClient;
+import com.chromewareplus.client.MadnessClientHandler;
 import com.chromewareplus.client.SparkClientHandler;
 import com.chromewareplus.cyberware.ArmInspectManager;
+import com.chromewareplus.madness.MadnessEventPayload;
 import com.chromewareplus.spark.SparkEventPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -32,6 +34,11 @@ public final class ModNetworking {
                 ArmInspectBroadcastPayload.TYPE,
                 ArmInspectBroadcastPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ArmInspectClient.handleBroadcast(payload))
+        );
+        registrar.playToClient(
+                MadnessEventPayload.TYPE,
+                MadnessEventPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> MadnessClientHandler.handle(payload))
         );
     }
 }

@@ -3,6 +3,7 @@ package com.chromewareplus.mixin.client;
 import com.chromeware.client.body.LimbRenderContext;
 import com.chromewareplus.client.CyberClawsClientRenderer;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Final;
@@ -50,7 +51,13 @@ public final class LimbRenderContextMixin {
     private boolean rightMantis;
 
     @Inject(method = "<init>", at = @At("TAIL"))
-    private void chromewarePlus$enableForearmCutoutForClaws(CallbackInfo ci) {
+    private void chromewarePlus$enableForearmCutoutForClaws(
+            LivingEntity playerArg,
+            boolean inherit,
+            MultiBufferSource buffers,
+            boolean firstPerson,
+            CallbackInfo ci
+    ) {
         if (this.player == null) {
             return;
         }

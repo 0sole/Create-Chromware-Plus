@@ -18,9 +18,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * 1st-person and 3rd-person multiplayer observers see and hear the inspect animation.
  */
 public final class ArmInspectManager {
-    private static final long GORILLA_COOLDOWN_TICKS = 42L;
+    private static final long GORILLA_COOLDOWN_TICKS = 36L; // matches 1.73s gorilla_inspect clip
     private static final long MANTIS_COOLDOWN_TICKS = 106L; // matches 5.32s mantis_inspect clip
-    private static final long CLAWS_COOLDOWN_TICKS = 44L;
+    private static final long CLAWS_COOLDOWN_TICKS = 58L; // matches 2.80s claws_inspect clip
     private static final Map<UUID, Long> NEXT_ALLOWED_TICK = new ConcurrentHashMap<>();
 
     private ArmInspectManager() {}

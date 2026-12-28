@@ -13,6 +13,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -36,7 +37,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class ArmInspectClient {
     public static final ResourceLocation GORILLA_INSPECT_ID =
             ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "gorilla_inspect");
-    public static final int GORILLA_INSPECT_TICKS = 40; // 2.00s @ 20 tps
+    public static final ResourceLocation GORILLA_INSPECT_RIGHT_ID =
+            ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "gorilla_inspect_right");
+    public static final int GORILLA_INSPECT_TICKS = 35; // 1.73s @ 20 tps
 
     public static final ResourceLocation MANTIS_INSPECT_LEFT_ID =
             ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "mantis_inspect_left");
@@ -46,7 +49,9 @@ public final class ArmInspectClient {
 
     public static final ResourceLocation CLAWS_INSPECT_ID =
             ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "claws_inspect");
-    public static final int CLAWS_INSPECT_TICKS = 44; // fallback @ 20 tps
+    public static final ResourceLocation CLAWS_INSPECT_RIGHT_ID =
+            ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "claws_inspect_right");
+    public static final int CLAWS_INSPECT_TICKS = 56; // 2.80s @ 20 tps
 
     public static int durationTicks(ResourceLocation clipId, int fallbackTicks) {
         Animation anim = PlayerAnimResources.getAnimation(clipId);
@@ -67,6 +72,10 @@ public final class ArmInspectClient {
     private static final Map<Integer, ActiveInspect> ACTIVE = new ConcurrentHashMap<>();
     /** Bitmask per entityId (bit 0 = LEFT, bit 1 = RIGHT) tick-locked to MantisAnimation's actual inspect playback. */
     private static final Map<Integer, Integer> MANTIS_POSE_MASK = new ConcurrentHashMap<>();
+    /** Bitmask per entityId (bit 0 = LEFT, bit 1 = RIGHT) tick-locked to GorillaAnimation's actual inspect playback. */
+    private static final Map<Integer, Integer> GORILLA_POSE_MASK = new ConcurrentHashMap<>();
+    /** Bitmask per entityId (bit 0 = LEFT, bit 1 = RIGHT) tick-locked to CyberClawsAnimation's actual inspect playback. */
+    private static final Map<Integer, Integer> CLAWS_POSE_MASK = new ConcurrentHashMap<>();
 
     private static final class ActiveInspect {
         final byte kind;
@@ -117,6 +126,46 @@ public final class ArmInspectClient {
         return mask != null && (mask & bit) != 0 && MantisImplant.deployed(entity, arm);
     }
 
+    public static void setGorillaInspectPoseActive(LivingEntity entity, HumanoidArm arm, boolean active) {
+        if (entity == null) {
+            return;
+        }
+        int bit = (arm == HumanoidArm.LEFT) ? 1 : 2;
+        GORILLA_POSE_MASK.compute(entity.getId(), (id, cur) -> {
+            int next = (cur == null ? 0 : cur);
+            next = active ? (next | bit) : (next & ~bit);
+            return next == 0 ? null : next;
+        });
+    }
+
+    public static boolean isPlayingGorillaInspect(LivingEntity entity) {
+        Integer mask = GORILLA_POSE_MASK.get(entity.getId());
+        return mask != null && mask != 0 && GorillaCombat.deployed(entity);
+    }
+
+    public static boolean isPlayingGorillaInspect(LivingEntity entity, HumanoidArm arm) {
+        Integer mask = GORILLA_POSE_MASK.get(entity.getId());
+        int bit = (arm == HumanoidArm.LEFT) ? 1 : 2;
+        return mask != null && (mask & bit) != 0 && GorillaCombat.deployed(entity, arm);
+    }
+
+    public static void setClawsInspectPoseActive(LivingEntity entity, HumanoidArm arm, boolean active) {
+        if (entity == null) {
+            return;
+        }
+        int bit = (arm == HumanoidArm.LEFT) ? 1 : 2;
+        CLAWS_POSE_MASK.compute(entity.getId(), (id, cur) -> {
+            int next = (cur == null ? 0 : cur);
+            next = active ? (next | bit) : (next & ~bit);
+            return next == 0 ? null : next;
+        });
+    }
+
+    public static boolean isPlayingClawsInspect(LivingEntity entity) {
+        Integer mask = CLAWS_POSE_MASK.get(entity.getId());
+        return mask != null && mask != 0 && CyberClawsImplant.deployed(entity);
+    }
+
     /**
      * Polls whether a newer inspect sequence has started for {@code entity} of the given {@code kind}.
      * Returns the new sequence number if newer than {@code lastSeenSeq}, otherwise returns {@code lastSeenSeq}.
@@ -164,10 +213,10 @@ public final class ArmInspectClient {
                     it.remove();
                     continue;
                 }
-                // User's custom Gorilla Inspect fist-bump impact frames:
-                //   Bump #1 @ 0.583s (tick 12) and Bump #2 @ 1.167s (tick 23)
-                if (state.elapsedTicks == 12 || state.elapsedTicks == 23) {
-                    playGorillaFistClash(level, living, state.elapsedTicks == 23);
+                // User's custom 1.73s Gorilla Inspect 3x knuckle-clash impact frames:
+                //   Slam #1 @ 0.73s (tick 15), Slam #2 @ 1.15s (tick 23), Slam #3 @ 1.57s (tick 31)
+                if (state.elapsedTicks == 15 || state.elapsedTicks == 23 || state.elapsedTicks == 31) {
+                    playGorillaFistClash(level, living, state.elapsedTicks == 31);
                 }
             } else if (state.kind == ArmInspectBroadcastPayload.KIND_MANTIS) {
                 if (!MantisImplant.deployed(living) || !isAllMantisResting(living)) {
@@ -184,9 +233,29 @@ public final class ArmInspectClient {
                     playMantisUnfoldCue(level, living, state.elapsedTicks == 91);
                 }
             } else if (state.kind == ArmInspectBroadcastPayload.KIND_CLAWS) {
-                if (!CyberClawsImplant.deployed(living)) {
+                if (!CyberClawsImplant.deployed(living)
+                        || CyberClawsImplant.charging(living, HumanoidArm.LEFT)
+                        || CyberClawsImplant.charging(living, HumanoidArm.RIGHT)
+                        || (state.elapsedTicks >= 2 && living instanceof AbstractClientPlayer && !isPlayingClawsInspect(living))) {
                     it.remove();
                     continue;
+                }
+                // Synced to 2.80s Cyber Claws internal grindstone sharpening & predatory flex inspect:
+                //   tick 12 (0.60s) -> pull blades #1 back into recessed grindstone bay
+                //   tick 17 (0.85s) -> internal grindstone sharpening bite + spark spray
+                //   tick 21 (1.05s) -> quick hydraulic polish pop-out #1
+                //   tick 29 (1.45s) -> second deeper grindstone stroke (right-led stagger)
+                //   tick 34 (1.70s) -> final full razor lock-out + electric spark fan
+                if (state.elapsedTicks == 12) {
+                    playClawsGrindRetractCue(level, living, false);
+                } else if (state.elapsedTicks == 17) {
+                    playClawsGrindBiteCue(level, living);
+                } else if (state.elapsedTicks == 21) {
+                    playClawsSnapExtendCue(level, living, false);
+                } else if (state.elapsedTicks == 29) {
+                    playClawsGrindRetractCue(level, living, true);
+                } else if (state.elapsedTicks == 34) {
+                    playClawsSnapExtendCue(level, living, true);
                 }
             }
 
@@ -251,8 +320,88 @@ public final class ArmInspectClient {
         }
     }
 
+    private static void playClawsGrindRetractCue(ClientLevel level, LivingEntity entity, boolean secondPass) {
+        Vec3 center = clawsCenterPos(entity, 0.56D, -0.22D);
+        level.playLocalSound(center.x, center.y, center.z, SoundEvents.PISTON_CONTRACT, SoundSource.PLAYERS,
+                0.28F, secondPass ? 1.74F : 1.66F, false);
+        level.playLocalSound(center.x, center.y, center.z, SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS,
+                secondPass ? 0.34F : 0.24F, secondPass ? 1.94F : 1.62F, false);
+        spawnClawsBaySparks(level, entity, secondPass ? 4 : 3, secondPass ? 1 : 0, 0.58D);
+    }
+
+    private static void playClawsGrindBiteCue(ClientLevel level, LivingEntity entity) {
+        Vec3 center = clawsCenterPos(entity, 0.58D, -0.21D);
+        level.playLocalSound(center.x, center.y, center.z, SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS,
+                0.38F, 1.86F, false);
+        spawnClawsBaySparks(level, entity, 5, 2, 0.58D);
+    }
+
+    private static void playClawsSnapExtendCue(ClientLevel level, LivingEntity entity, boolean finalSnap) {
+        Vec3 center = clawsCenterPos(entity, 0.64D, -0.23D);
+        level.playLocalSound(center.x, center.y, center.z, SoundEvents.PISTON_EXTEND, SoundSource.PLAYERS,
+                finalSnap ? 0.34F : 0.28F, finalSnap ? 1.88F : 1.76F, false);
+        if (finalSnap) {
+            level.playLocalSound(center.x, center.y, center.z, SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS,
+                    0.40F, 2.08F, false);
+        } else {
+            level.playLocalSound(center.x, center.y, center.z, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.PLAYERS,
+                    0.18F, 1.92F, false);
+        }
+        spawnClawsBaySparks(level, entity, finalSnap ? 6 : 3, finalSnap ? 2 : 0, 0.64D);
+    }
+
+    private static Vec3 clawsCenterPos(LivingEntity entity, double forward, double yOffset) {
+        return entity.getEyePosition().add(entity.getLookAngle().scale(forward)).add(0.0D, yOffset, 0.0D);
+    }
+
+    private static void spawnClawsBaySparks(
+            ClientLevel level, LivingEntity entity, int sparkCountPerArm, int critCountPerArm, double forward
+    ) {
+        Vec3 look = entity.getLookAngle();
+        Vec3 right = look.cross(new Vec3(0.0D, 1.0D, 0.0D));
+        if (right.lengthSqr() < 1.0E-4D) {
+            right = new Vec3(1.0D, 0.0D, 0.0D);
+        } else {
+            right = right.normalize();
+        }
+        Vec3 base = clawsCenterPos(entity, forward, -0.24D);
+        var rand = level.getRandom();
+
+        for (HumanoidArm arm : HumanoidArm.values()) {
+            if (!CyberClawsImplant.deployed(entity, arm)) {
+                continue;
+            }
+            double sideSign = (arm == HumanoidArm.RIGHT) ? 1.0D : -1.0D;
+            Vec3 bay = base.add(right.scale(sideSign * 0.22D));
+            for (int i = 0; i < sparkCountPerArm; i++) {
+                level.addParticle(
+                        ParticleTypes.ELECTRIC_SPARK,
+                        bay.x + (rand.nextDouble() - 0.5D) * 0.06D,
+                        bay.y + (rand.nextDouble() - 0.5D) * 0.06D,
+                        bay.z + (rand.nextDouble() - 0.5D) * 0.06D,
+                        (rand.nextDouble() - 0.5D) * 0.11D,
+                        0.02D + rand.nextDouble() * 0.08D,
+                        (rand.nextDouble() - 0.5D) * 0.11D
+                );
+            }
+            for (int i = 0; i < critCountPerArm; i++) {
+                level.addParticle(
+                        ParticleTypes.CRIT,
+                        bay.x + (rand.nextDouble() - 0.5D) * 0.05D,
+                        bay.y + (rand.nextDouble() - 0.5D) * 0.05D,
+                        bay.z + (rand.nextDouble() - 0.5D) * 0.05D,
+                        look.x * 0.06D + (rand.nextDouble() - 0.5D) * 0.08D,
+                        0.02D + rand.nextDouble() * 0.05D,
+                        look.z * 0.06D + (rand.nextDouble() - 0.5D) * 0.08D
+                );
+            }
+        }
+    }
+
     public static void clear() {
         ACTIVE.clear();
         MANTIS_POSE_MASK.clear();
+        GORILLA_POSE_MASK.clear();
+        CLAWS_POSE_MASK.clear();
     }
 }

@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Places Create: Chromeware Plus items into Create: Chromeware's exact creative tab sections
- * (arms, hands, shards) so they sit alongside the base mod's own implants.
+ * (arms, hands) so they sit alongside the base mod's own implants.
  */
 @Mixin(value = ImplantCreativeSections.class, remap = false)
 public final class ImplantCreativeSectionsMixin {
@@ -21,8 +21,6 @@ public final class ImplantCreativeSectionsMixin {
             cir.setReturnValue("arms");
         } else if (stack.is(ModItems.SMART_LINK.get())) {
             cir.setReturnValue("hands");
-        } else if (stack.is(ModItems.OVERCLOCK_SHARD.get())) {
-            cir.setReturnValue("shards");
         }
     }
 }

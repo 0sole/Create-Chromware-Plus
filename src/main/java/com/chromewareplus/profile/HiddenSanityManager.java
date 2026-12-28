@@ -16,6 +16,7 @@ import com.chromeware.sandevistan.Sandevistan;
 import com.chromeware.surgery.Surgery;
 import com.chromewareplus.compat.GunCompatBridge;
 import com.chromewareplus.config.ChromewarePlusConfig;
+import com.chromewareplus.madness.MadnessManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
@@ -89,7 +90,6 @@ public final class HiddenSanityManager {
     private static final int ENV_CHECK_INTERVAL = 40;        // 2s
     private static final int SETTLE_CHECK_INTERVAL = 200;    // 10s slow settlement wave
     private static final int DEPENDENCY_INTERVAL = 120;      // 6s
-    private static final int PSYCHOSIS_CHECK_INTERVAL = 20;  // 1s
 
     private static final long SLAUGHTER_WINDOW_TICKS = 160L; // 8s chain window
     private static final long MANTIS_REAPER_WINDOW = 100L;   // 5s window for 10 kills
@@ -113,9 +113,6 @@ public final class HiddenSanityManager {
     private record InstallStamp(ResourceKey<Level> dimension, Vec3 pos, long tick) {}
     private static final Map<UUID, InstallStamp> RECENT_INSTALLS = new ConcurrentHashMap<>();
 
-    // Full cyberpsychosis survival state ("Fly High, Fall Hard")
-    private static final Map<UUID, Boolean> WAS_PSYCHOTIC = new ConcurrentHashMap<>();
-
     private record CloseCall(long firstSeenTick, double closestDistSq, Vec3 playerStartPos) {}
 
     private HiddenSanityManager() {}
@@ -135,7 +132,10 @@ public final class HiddenSanityManager {
         double rate = ChromewarePlusConfig.SERVER.hiddenTraumaRateMultiplier.get();
         double added = Math.min(0.35D, 0.05D + amount * 0.03D) * rate;
         HiddenTraumaData data = player.getData(NeuralProfileAttachments.HIDDEN_TRAUMA);
-        player.setData(NeuralProfileAttachments.HIDDEN_TRAUMA, data.addTrauma(added, player.level().getGameTime()));
+        player.setData(
+                NeuralProfileAttachments.HIDDEN_TRAUMA,
+                data.addTrauma(added, HiddenTraumaData.TraumaSource.CHROME, player.level().getGameTime())
+        );
     }
 
     /**
@@ -218,9 +218,8 @@ public final class HiddenSanityManager {
         }
         LivingEntity victim = event.getEntity();
 
-        // Dying during Cyberpsychosis does NOT count as surviving the storm!
+        // Clear combat streak trackers on player death
         if (victim instanceof ServerPlayer deadPlayer) {
-            WAS_PSYCHOTIC.remove(deadPlayer.getUUID());
             SANDY_CLOSE_CALLS.remove(deadPlayer.getUUID());
             MANTIS_SANDY_KILLS.remove(deadPlayer.getUUID());
         }
@@ -254,15 +253,26 @@ public final class HiddenSanityManager {
             }
         }
 
-        // 3. Delayed Hidden Sanity trauma from kills (aggressor-aware + undead-aware + slaughter chain!)
+        // Track rapid consecutive kill chain (8s window) for both Hidden Trauma & Madness momentum
+        Deque<Long> chain = SLAUGHTER_CHAIN.computeIfAbsent(killer.getUUID(), k -> new ArrayDeque<>());
+        chain.addLast(now);
+        while (!chain.isEmpty() && (now - chain.peekFirst()) > SLAUGHTER_WINDOW_TICKS) {
+            chain.pollFirst();
+        }
+        int rapidChainSize = chain.size();
+
+        // 3. Independent "Delilik" (Madness) trigger & +4s kill extension (completely independent of Cyberpsychosis!)
+        MadnessManager.onLivingKill(killer, victim, rapidChainSize);
+
+        // 4. Delayed Hidden Sanity trauma from kills (aggressor-aware + undead-aware + slaughter chain!)
         if (!killer.isCreative() && !killer.isSpectator()
                 && ChromewarePlusConfig.SERVER_SPEC.isLoaded()
                 && ChromewarePlusConfig.SERVER.enableHiddenSanityEngine.get()) {
-            accumulateKillTrauma(killer, victim, now);
+            accumulateKillTrauma(killer, victim, now, rapidChainSize);
         }
     }
 
-    private static void accumulateKillTrauma(ServerPlayer killer, LivingEntity victim, long now) {
+    private static void accumulateKillTrauma(ServerPlayer killer, LivingEntity victim, long now, int rapidChainSize) {
         UUID killerId = killer.getUUID();
         int victimId = victim.getId();
 
@@ -296,19 +306,16 @@ public final class HiddenSanityManager {
             aggressorMult = 1.0D;
         }
 
-        // Rapid consecutive slaughter spree multiplier (8s window)
-        Deque<Long> chain = SLAUGHTER_CHAIN.computeIfAbsent(killerId, k -> new ArrayDeque<>());
-        chain.addLast(now);
-        while (!chain.isEmpty() && (now - chain.peekFirst()) > SLAUGHTER_WINDOW_TICKS) {
-            chain.pollFirst();
-        }
-        double chainMult = 1.0D + 0.22D * Math.min(6, Math.max(0, chain.size() - 1));
+        double chainMult = 1.0D + 0.22D * Math.min(6, Math.max(0, rapidChainSize - 1));
 
         double rate = ChromewarePlusConfig.SERVER.hiddenTraumaRateMultiplier.get();
         double added = base * aggressorMult * chainMult * rate;
 
         HiddenTraumaData data = killer.getData(NeuralProfileAttachments.HIDDEN_TRAUMA);
-        killer.setData(NeuralProfileAttachments.HIDDEN_TRAUMA, data.addTrauma(added, now));
+        killer.setData(
+                NeuralProfileAttachments.HIDDEN_TRAUMA,
+                data.addTrauma(added, HiddenTraumaData.TraumaSource.VIOLENCE, now)
+        );
     }
 
     public static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -325,28 +332,23 @@ public final class HiddenSanityManager {
             SANDY_CLOSE_CALLS.remove(player.getUUID());
         }
 
-        // 2. Full Cyberpsychosis trigger -> end survival advancement ("Fly High, Fall Hard")
-        if ((player.tickCount % PSYCHOSIS_CHECK_INTERVAL) == 0) {
-            tickPsychosisTracker(player);
-        }
-
         if (player.isCreative() || player.isSpectator()
                 || !ChromewarePlusConfig.SERVER_SPEC.isLoaded()
                 || !ChromewarePlusConfig.SERVER.enableHiddenSanityEngine.get()) {
             return;
         }
 
-        // 3. Darkness, hostile crowd stress, & calm/de-chrome recovery (every 2 seconds)
+        // 2. Darkness, hostile crowd stress, & calm/de-chrome recovery (every 2 seconds)
         if (((player.tickCount + player.getId() * 5) % ENV_CHECK_INTERVAL) == 0) {
             tickEnvironmentAndRecovery(player, now);
         }
 
-        // 4. Delayed trauma settlement wave into HiddenPsyche (every 10 seconds)
+        // 3. Delayed trauma settlement wave into HiddenPsyche (every 10 seconds)
         if (((player.tickCount + player.getId() * 11) % SETTLE_CHECK_INTERVAL) == 0) {
             tickDelayedSettlement(player, now);
         }
 
-        // 5. Final-stage medication dependency (every 6 seconds)
+        // 4. Final-stage medication dependency (every 6 seconds)
         if (((player.tickCount + player.getId() * 13) % DEPENDENCY_INTERVAL) == 0) {
             tickMedicationDependency(player);
         }
@@ -415,21 +417,6 @@ public final class HiddenSanityManager {
         }
     }
 
-    private static void tickPsychosisTracker(ServerPlayer player) {
-        if (player.isCreative() || player.isSpectator() || !player.isAlive()) {
-            return;
-        }
-        double humanity = HumanityRules.humanity(Humanity.state(player).loss());
-        boolean inMadness = isPlayerCyberpsycho(player) || humanity <= 1.0D;
-        boolean was = WAS_PSYCHOTIC.getOrDefault(player.getUUID(), false);
-        if (inMadness) {
-            WAS_PSYCHOTIC.put(player.getUUID(), true);
-        } else if (was) {
-            WAS_PSYCHOTIC.put(player.getUUID(), false);
-            NeuralProfileAdvancements.grantFlyHighFallHard(player);
-        }
-    }
-
     private static void tickEnvironmentAndRecovery(ServerPlayer player, long now) {
         Level level = player.level();
         BlockPos pos = player.blockPosition();
@@ -464,7 +451,10 @@ public final class HiddenSanityManager {
         }
 
         if (stressAdded > 0.0D) {
-            player.setData(NeuralProfileAttachments.HIDDEN_TRAUMA, data.addTrauma(stressAdded, now));
+            player.setData(
+                    NeuralProfileAttachments.HIDDEN_TRAUMA,
+                    data.addTrauma(stressAdded, HiddenTraumaData.TraumaSource.ISOLATION, now)
+            );
         } else if (effectiveLight >= 9 && hostiles == 0 && (now - data.lastStressTick()) >= 20L * 45L) {
             // 3. Recovery / Hope Path: well-lit, safe, out of violence -> stripping chrome accelerates healing!
             double psycheHeal;
@@ -547,6 +537,11 @@ public final class HiddenSanityManager {
         // Check Create: Chromeware's authentic Immunosuppressant active window
         boolean medicated = Humanity.state(player).doseTicks() > 0;
         if (medicated) {
+            return;
+        }
+
+        // Skip withdrawal nausea/weakness while Madness adrenaline overrides the body
+        if (MadnessManager.isActive(player)) {
             return;
         }
 
@@ -704,7 +699,6 @@ public final class HiddenSanityManager {
         SANDY_CLOSE_CALLS.remove(id);
         LAST_PROJECTILE_HIT_TICK.remove(id);
         RECENT_INSTALLS.remove(id);
-        WAS_PSYCHOTIC.remove(id);
     }
 
     public static void onServerStopped(ServerStoppedEvent event) {
@@ -715,7 +709,6 @@ public final class HiddenSanityManager {
         SANDY_CLOSE_CALLS.clear();
         LAST_PROJECTILE_HIT_TICK.clear();
         RECENT_INSTALLS.clear();
-        WAS_PSYCHOTIC.clear();
     }
 
     private static int countSlotAttachment(LivingEntity entity, Supplier<AttachmentType<CyberwareSlots>> attachment) {

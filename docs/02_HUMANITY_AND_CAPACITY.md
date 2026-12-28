@@ -5,7 +5,7 @@ Oyuncu bir dünyaya/sunucuya ilk kez katıldığında, sunucu tarafında tek sef
 Bu profil üç temel bileşenden oluşur:
 1. **Maksimum Humanity Kapasitesi (`maxHumanity`)** — Oyuncunun ne kadar krom taşıyabileceği.
 2. **İnsanlık Yıpranma Direnci (`humanityResistance`)** — İnsanlığın ne kadar *zor* veya *kolay* düşeceği.
-3. **Gizli İnsanlık Profili (`hiddenPsycheMax` & `hiddenPsycheResistance`)** — Oyuncunun göremediği arka plan zihin dayanıklılığı *(Faz 3'te tam olay örgüsüne bağlanacak, ancak Faz 1'den itibaren her oyuncu için hesaplanıp saklanacak)*.
+3. **Gizli İnsanlık Profili (`hiddenPsycheMax` & `hiddenPsycheResistance`)** — Oyuncunun göremediği arka plan zihin dayanıklılığı *(aktif: gecikmeli travma motoru, ilaç bağımlılığı, dinamik halüsinasyon şekillendirme ve Delilik sinerjisiyle tam bağlıdır)*.
 
 > **Not:** Aşağıdaki tüm ağırlık (weight), aralık (min/max) ve katsayılar varsayılan denge değerleridir; tamamı `chromeware_plus-server.toml` dosyasından düzenlenebilir olacaktır.
 
@@ -99,49 +99,38 @@ humanityOrani = mevcutHumanity / maxHumanity
 | `%1 – %24` | **Eşikte (Critical)** | Sık halüsinasyonlar, dost/düşman karışıklığı, Voice Chat bozulmaları, kendi kendine çalışan implantlar. |
 | `%0` | **Siberpsikoz** | Ağır kriz durumu; en üst seviye client + server olayları, dışarıdan fark edilen belirtiler. |
 
-### Katman B — Arka Plan Gizli Zihin Değeri *(Faz 3 — Aktif Edilecek)*
-* Faz 1'de `hiddenPsycheCurrent`, `hiddenPsycheMax` ve `hiddenDrainMult` değerleri oyuncu profilinde **hesaplanıp saklanır**, fakat olay motoruna bağlanmaz.
-* Faz 3'te kararlar (halüsinasyonda dostu vurmak vs. sakin kalmak, tuzaklı Quickhack kullanımı, uzun süre düşük Humanity'de yaşamak) bu gizli değeri dinamik olarak değiştirip olay eşiklerini gizlice kaydıracaktır.
+### Katman B — Arka Plan Gizli Zihin & Travma Motoru *(Aktif)*
+* `hiddenPsycheCurrent`, `hiddenPsycheMax`, `hiddenDrainMult` ve `HiddenTraumaData` (`latentTrauma`, `medicationDependent`, `violenceWeight`, `isolationWeight`, `chromeWeight`) **yalnızca sunucuda** saklanır, istemciye asla sızdırılmaz.
+* Karanlıkta kalmak, kalabalık düşman grupları (`4+`), kışkırtılmamış öldürme zincirleri ve yoğun aktif krom kullanımı gecikmeli `latentTrauma` havuzunda birikir; eşik aşıldığında dalgalar halinde `hiddenPsycheCurrent` değerini aşındırır.
+* `hiddenPsycheRatio <= %15` kırılma noktasında **İmmünosüpresan Bağımlılığı** başlar (*"Hâlâ Bir Umut Var mı?"* gizli başarımı). Kromu söküp aydınlık ve sakin ortamlarda vakit geçirerek tam iyileşme mümkündür.
+* Biriken travmanın kaynağı (`VIOLENCE` / `ISOLATION` / `CHROME`), tetiklenen Spark halüsinasyonlarının türünü, sıklığını ve şiddetini dinamik olarak şekillendirir; aktif İmmünosüpresanlar ise halüsinasyon sıklığını `%68` azaltıp sert motor/ihanet krizlerini bastırır.
 
 ---
 
-## 6. Teknik Veri Modeli ve Algoritma Taslağı (NeoForge 1.21.1)
+## 6. Bağımsız "Delilik" (Madness / Edgerunner Fury) Mekaniği *(Aktif)*
 
-Kodlamaya geçtiğimizde bu yapı doğrudan aşağıdaki veri modeliyle (`AttachmentType<NeuralProfileData>`) uygulanacaktır:
+Create: Chromeware'in `%0` İnsanlık Siberpsikozundan tamamen **bağımsız** çalışan adrenalin/öfke taşması mekaniğidir:
 
-```java
-public record NeuralProfileData(
-    CapacityTier capacityTier,
-    int maxHumanity,
-    ResistanceTier resistanceTier,
-    float humanityDrainMultiplier,
-    HiddenPsycheTier hiddenPsycheTier,
-    float hiddenPsycheMax,
-    float hiddenPsycheCurrent,
-    float hiddenPsycheDrainMultiplier,
-    boolean initialized
-) {}
-```
+* **Tetiklenme Koşulu:** Oyuncunun İnsanlığı **`%60`'ın altına** düştüğünde herhangi bir canlıyı öldürmek düşük bir ihtimalle Delilik başlatabilir.
+* **Dinamik Olasılık Eğrisi:** `%60` sınırında **`%0.5`** (`baseChance`) ile başlar, İnsanlık `%0`'a yaklaştıkça **`%8.0`**'e (`maxChance`) kadar yükselir; kırılmış Gizli Akıl Sağlığı (`+%3`'e kadar) ve hızlı öldürme serileri (`+%2`'ye kadar) şansı hafifçe destekler.
+* **Süre ve Uzatma:** Başlangıç **`8 saniye`** sürer. Delilik aktifken öldürülen her canlı süreyi **`+4 saniye`** uzatır (varsayılan üst tavan `45 sn`, config'ten `0` ile sınırsız yapılabilir).
+* **Görsel & İşitsel Atmosfer:** Ekran yumuşak altın-sarı Fury atmosferiyle çevrelenir (öldürmelerde parlama nabzı + son 2 saniyede uyarı titreşimi), arka planda uzaktan yankılanan çılgınca kahkahalar (`chromeware_plus:madness_laugh`) çalar; çok oyunculuda diğer oyuncular altın kıvılcımlar ve hızlı göz glitch'i görür.
+* **Artılar (`+`):**
+  * **Sıfır Halüsinasyon:** Hem Spark olayları hem de Chromeware'in yerel `Hallucinations`, `PsychosisClient` ve `Shadows` efektleri tamamen bastırılır.
+  * **Tam Kontrol:** Karakter kontrolünü asla kaybetmez (`Cyberpsycho` ve `PsychosisBerserk` kilitlenir).
+  * **Hız & Savaş Patlaması:** `+%20` hareket hızı, `+%25` saldırı hızı (yakın dövüş + tüm kol implantları), `+%25` tüm silah/kol/menzilli hasar (Stats sekmesinde görünür).
+  * **Verimlilik:** `-%55` implant İnsanlık tüketimi, `-%35` tüm implant bekleme süreleri (`QuantumTuner.cooldowns` + başlangıçta `%15` ve her öldürmede `%5` anlık cooldown kısaltması).
+* **Bitiş Bedeli ("Yüksekten Uçan Sert Düşer"):**
+  * Süre hayattayken tamamlandığında **`Yüksekten Uçan Sert Düşer` (`fly_high_fall_hard`)** başarımı verilir (Delilik sırasında ölmek sayılmaz).
+  * Ardından kısa bir sinirsel çöküş (`3.5 sn` Yavaşlık I + `4 sn` Zayıflık I), geçici İnsanlık gerilimi ve öldürme sayısına bağlı gecikmeli Gizli Travma faturası işler (`30 sn` tekrar tetiklenmeme soğuması başlar).
 
-### Başlangıç Zar Algoritması (Server-Side, `PlayerLoggedInEvent`)
-```text
-1. Oyuncuda `NeuralProfileData.initialized == true` ise hiçbir şey yapma.
-2. Sunucu RNG (`RandomSource`) ile:
-   a. `capacityTier = weightedRoll(config.capacityWeights)`
-   b. `maxHumanity = randomInt(capacityTier.min, capacityTier.max)`
-   c. `resistanceWeights = applyBadLuckProtection(config.resistanceWeights, capacityTier)`
-   d. `resistanceTier = weightedRoll(resistanceWeights)`
-   e. `drainMult = randomFloat(resistanceTier.min, resistanceTier.max)`
-   f. `hiddenWeights = applySoftCoupling(config.hiddenWeights, capacityTier, 0.15f)`
-   g. `hiddenTier = weightedRoll(hiddenWeights)`
-   h. `hiddenMax = randomFloat(hiddenTier.minMax, hiddenTier.maxMax)`
-   i. `hiddenDrainMult = randomFloat(hiddenTier.minDrain, hiddenTier.maxDrain)`
-3. `NeuralProfileData` oluştur (`hiddenPsycheCurrent = hiddenMax`, `initialized = true`).
-4. Oyuncu `Attachment` verisine yaz ve **yalnızca görünen alanları** (`capacityTier`, `maxHumanity`, `resistanceTier`, `drainMult`) oyuncunun istemcisine senkronize et.
-   (ÖNEMLİ: `hiddenPsyche*` alanları HİÇBİR ZAMAN istemciye/client'a gönderilmez — hile/mod ile okunmasını önlemek için sadece sunucuda kalır!)
-```
+---
 
-### Admin & Test Komutları (Planlanan)
-* `/cwplus profile info <oyuncu>` — Oyuncunun profilini (admin için gizli değerler dahil) gösterir.
-* `/cwplus profile reroll <oyuncu>` — Oyuncunun sinirsel profilini yeniden zar atarak hesaplar.
-* `/cwplus profile set <oyuncu> <maxHumanity> <drainMultiplier>` — Test/RP amaçlı manuel değer atar.
+## 7. Teknik Veri Modeli & Admin Komutları (NeoForge 1.21.1)
+
+* `/cwplus profile info [oyuncu]` — Profil özeti (OP için gizli akıl sağlığı, `V/I/C` travma ağırlıkları, ilaç bağımlılığı ve Delilik ihtimali dahil).
+* `/cwplus profile reroll <oyuncu>` — Sinirsel profili yeniden zar atarak hesaplar.
+* `/cwplus profile simulate <adet>` — Nadirlik dağılımını simüle eder.
+* `/cwplus spark list` / `/cwplus spark trigger <oyuncu> <olay|random>` — 13 Spark olayını listeler ve test eder.
+* `/cwplus madness start <oyuncu> [saniye]` / `stop <oyuncu>` / `status [oyuncu]` — Delilik durumunu test eder veya anlık tetikleme oranını gösterir.
+* `/cwplus test spawn_psycho` / `make_psycho` — Siberpsikoz test mob'u oluşturur.

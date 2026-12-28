@@ -32,8 +32,10 @@ BBMODEL_PATH = os.path.join(SCRIPT_DIR, "cyber_claws_concept.bbmodel")
 EXPORT_MESH_PATH = os.path.join(SCRIPT_DIR, "export_preview", "cyber_claws_mesh.json")
 TEX_HW_PATH = os.path.join(SCRIPT_DIR, "cyber_claws_concept_64x64.png")
 TEX_SKIN_PATH = os.path.join(SCRIPT_DIR, "steve_skin_ref_64x64.png")
-CW_JAR_PATH = os.path.join(PROJECT_ROOT, ".inspect", "chromeware-1.5.1.jar")
-CW_REF_DIR = r"C:\Users\adcbu\.gemini\antigravity\brain\7ff46623-9327-478b-9bfe-222f6f9fec5f\scratch\cw_ref"
+_CW_155 = os.path.join(PROJECT_ROOT, ".inspect", "chromeware-1.5.5.jar")
+_CW_151 = os.path.join(PROJECT_ROOT, ".inspect", "chromeware-1.5.1.jar")
+CW_JAR_PATH = _CW_155 if os.path.exists(_CW_155) else _CW_151
+CW_REF_DIR = r"C:\Users\adcbu\.gemini\antigravity\brain\7ff46623-9327-478b-9bfe-222f6f9fec5f\scratch\cw_ref_155"
 RENDER_DIR = os.path.join(SCRIPT_DIR, "renders")
 os.makedirs(RENDER_DIR, exist_ok=True)
 os.makedirs(CW_REF_DIR, exist_ok=True)
@@ -543,30 +545,30 @@ def main():
         exp_data = json.load(f)
 
     # -------------------------------------------------------------------------
-    # SHOT 1: SIDE-BY-SIDE LINEUP (REAL MANTIS | GORILLA | V6 0% | V6 40% | V6 100%)
+    # SHOT 1: SIDE-BY-SIDE LINEUP (REAL MANTIS 1.5.5 | GORILLA | V7 0% | V7 35% | V7 100%)
     # -------------------------------------------------------------------------
     reset_scene(res_x=1760, res_y=980, samples=34)
     mat_hw, mat_sk, mat_sl, mat_gor, mat_man = make_mats()
 
     add_real_mantis_open((1.06, 0.0, 0.0), mat_sk, mat_sl, mat_man)
     add_real_gorilla_arms((0.52, 0.0, 0.0), mat_sk, mat_sl, mat_gor)
-    add_exported_v6_claws("V6_Ret", (0.02, 0.0, 0.0),  "retracted", exp_data, mat_sk, mat_sl, mat_hw)
-    add_exported_v6_claws("V6_Opn", (-0.50, 0.0, 0.0), "opening",   exp_data, mat_sk, mat_sl, mat_hw)
-    add_exported_v6_claws("V6_Dep", (-1.04, 0.0, 0.0), "deployed",  exp_data, mat_sk, mat_sl, mat_hw)
+    add_exported_v6_claws("V7_Ret", (0.02, 0.0, 0.0),  "retracted", exp_data, mat_sk, mat_sl, mat_hw)
+    add_exported_v6_claws("V7_Opn", (-0.50, 0.0, 0.0), "opening",   exp_data, mat_sk, mat_sl, mat_hw)
+    add_exported_v6_claws("V7_Dep", (-1.04, 0.0, 0.0), "deployed",  exp_data, mat_sk, mat_sl, mat_hw)
 
-    aim_camera(loc=(1.75, 3.65, 1.08), target=(0.02, 0.0, 0.82), lens=40.0)
+    aim_camera(loc=(1.75, 3.65, 1.08), target=(0.02, 0.0, 0.78), lens=40.0)
     p_ln = os.path.join(RENDER_DIR, "tmp_lineup.png")
     render_to(p_ln)
     w, h, buf = load_png_rgba(p_ln)
     draw_rect(buf, w, h, 0, 0, w, 54, (20, 24, 32, 232))
-    draw_rect(buf, w, h, 0, 51, w, 3, (200, 138, 56, 255))
-    draw_text(buf, w, h, 24, 17, "V6 MANTIS-GRADE LINEUP  -  MANTIS | GORILLA | CLAWS 0% | 40% | 100% (WITH REAL SLEEVE)", scale=2, color=(244, 238, 220, 255))
+    draw_rect(buf, w, h, 0, 51, w, 3, (215, 170, 94, 255))
+    draw_text(buf, w, h, 24, 17, "V7 ANTI-SLOP LINEUP  -  CW 1.5.5 MANTIS | GORILLA | CLAWS 0% | 35% Z-SLIDE | 100% FULL ROOT", scale=2, color=(244, 238, 220, 255))
     cols_lbl = [
-        (30,   "1. MANTIS BLADES",  (155, 170, 165, 255)),
-        (375,  "2. GORILLA ARMS",   (155, 170, 165, 255)),
-        (720,  "3. V6 KAPALI 0%",   (205, 195, 145, 255)),
-        (1065, "4. V6 ACILIS 40%",  (232, 198, 120, 255)),
-        (1410, "5. V6 ACIK 100%",   (250, 220, 125, 255)),
+        (30,   "1. MANTIS 1.5.5",    (180, 181, 168, 255)),
+        (375,  "2. GORILLA 1.5.5",   (180, 181, 168, 255)),
+        (720,  "3. V7 KAPALI 0%",    (205, 195, 155, 255)),
+        (1065, "4. V7 Z-KAPAK 35%",  (226, 200, 130, 255)),
+        (1410, "5. V7 ACIK 100%",    (238, 193, 104, 255)),
     ]
     for lx, txt, col in cols_lbl:
         draw_rect(buf, w, h, lx, h - 48, 320, 36, (14, 18, 24, 218))
@@ -575,48 +577,48 @@ def main():
     save_png_rgba_buf(os.path.join(RENDER_DIR, "01_chromeware_lineup.png"), w, h, buf)
 
     # -------------------------------------------------------------------------
-    # SHOT 2: 4-ANGLE INSPECTION (INCLUDING EXACT UNDER-ARM F5 & DEEP BAY CLOSEUP!)
+    # SHOT 2: 4-ANGLE INSPECTION (DIAGRAM VIEW + LITERAL Z-STEP + FULL ROOT!)
     # -------------------------------------------------------------------------
     turntable_views = [
-        ("tmp_t1.png", ( 1.80,  1.52, 0.96), (0.06, 0.0, 0.68), "1. OUTER-FRONT 3/4 (OVER-WRIST WOLVERINE)"),
-        ("tmp_t2.png", ( 1.65,  1.26, 0.24), (0.06, 0.0, 0.70), "2. UNDER-ARM F5 VIEW (DEPTH + STRAIGHT CLAWS)"),
-        ("tmp_t3.png", ( 1.15,  0.48, 1.06), (0.04, 0.0, 0.96), "3. DEEP 3.1PX HOLLOW BAY CLOSE-UP (EXIT GUIDES)"),
-        ("tmp_t4.png", (-1.78,  1.50, 0.94), (-0.02, 0.0, 0.70), "4. INNER-PALM 3/4 (CLEAN BARE FIST + LONG CLAWS)"),
+        ("tmp_t1.png", ( 1.95,  1.65, 0.90), (0.04, 0.0, 0.68), "1. OUTER-FRONT 3/4 (CLEAN CHANNEL + LONG CLAWS)"),
+        ("tmp_t2.png", ( 2.45,  0.00, 0.78), (0.04, 0.0, 0.70), "2. DIRECT OUTER VIEW (MATCHES USER DIAGRAM)"),
+        ("tmp_t3.png", ( 1.48,  0.00, -0.25), (0.08, 0.0, 0.88), "3. BOTTOM-UP Z-STEP PROFILE (FLAT PARALLEL DOORS)"),
+        ("tmp_t4.png", (-1.92,  1.60, 0.90), (-0.02, 0.0, 0.68), "4. INNER-PALM 3/4 (CLEAN SKIN + FULL-ROOT BLADES)"),
     ]
     tmp_files, labels = [], []
     for fname, cam_loc, cam_tgt, lbl in turntable_views:
         reset_scene(res_x=660, res_y=720, samples=30)
         mat_hw, mat_sk, mat_sl, _, _ = make_mats()
         add_exported_v6_claws("Turn", (0.0, 0.0, 0.0), "deployed", exp_data, mat_sk, mat_sl, mat_hw)
-        aim_camera(loc=cam_loc, target=cam_tgt, lens=48.0)
+        aim_camera(loc=cam_loc, target=cam_tgt, lens=44.0)
         p = os.path.join(RENDER_DIR, fname)
         render_to(p); tmp_files.append(p); labels.append(lbl)
     compose_grid(
         tmp_files, 2, 2,
         os.path.join(RENDER_DIR, "02_multi_angle_sheet.png"),
-        banner_title="CYBER CLAWS V6 - DEPTH, UNDER-ARM F5 & SEALED SLEEVE INSPECTION",
+        banner_title="CYBER CLAWS V7 - Z-STEP DOORS / CLEAN CHANNEL / FULL-ROOT BLADES",
         tile_labels=labels,
     )
 
     # -------------------------------------------------------------------------
-    # SHOT 3: 3-STAGE ARTICULATED SEQUENCE (0% -> 40% -> 100%)
+    # SHOT 3: 3-STAGE ARTICULATED SEQUENCE (0% -> 35% Z-STEP -> 100% FULL ROOT)
     # -------------------------------------------------------------------------
     reset_scene(res_x=1560, res_y=920, samples=32)
     mat_hw, mat_sk, mat_sl, _, _ = make_mats()
-    add_exported_v6_claws("S0", ( 0.56, 0.0, 0.0), "retracted", exp_data, mat_sk, mat_sl, mat_hw)
+    add_exported_v6_claws("S0", ( 0.62, 0.0, 0.0), "retracted", exp_data, mat_sk, mat_sl, mat_hw)
     add_exported_v6_claws("S1", ( 0.00, 0.0, 0.0), "opening",   exp_data, mat_sk, mat_sl, mat_hw)
-    add_exported_v6_claws("S2", (-0.56, 0.0, 0.0), "deployed",  exp_data, mat_sk, mat_sl, mat_hw)
-    aim_camera(loc=(2.35, 2.15, 0.98), target=(0.0, 0.0, 0.68), lens=44.0)
+    add_exported_v6_claws("S2", (-0.62, 0.0, 0.0), "deployed",  exp_data, mat_sk, mat_sl, mat_hw)
+    aim_camera(loc=(2.75, 2.55, 1.02), target=(0.0, 0.0, 0.72), lens=36.0)
     p_dr = os.path.join(RENDER_DIR, "tmp_dr.png")
     render_to(p_dr)
     w, h, buf = load_png_rgba(p_dr)
     draw_rect(buf, w, h, 0, 0, w, 52, (22, 26, 34, 225))
-    draw_rect(buf, w, h, 0, 49, w, 3, (200, 138, 56, 255))
-    draw_text(buf, w, h, 24, 16, "V6 3-STAGE DEPLOY:  0% FLUSH  ->  40% DOORS OPEN  ->  100% CLAWS LOCKED", scale=2, color=(244, 238, 220, 255))
+    draw_rect(buf, w, h, 0, 49, w, 3, (215, 170, 94, 255))
+    draw_text(buf, w, h, 24, 16, "V7 3-STAGE DEPLOY: 0% FLUSH / 35% Z-SLIDE DOORS / 100% FULL-ROOT CLAWS", scale=2, color=(244, 238, 220, 255))
     for lx, txt, col in (
-        (45,   "STAGE 0: KAPALI (0%)",     (155, 175, 170, 255)),
-        (560,  "STAGE 1: KAPAKLAR (40%)",  (230, 195, 118, 255)),
-        (1075, "STAGE 2: PENCELER (100%)", (250, 220, 125, 255)),
+        (45,   "STAGE 0: KAPALI (0%)",      (180, 181, 168, 255)),
+        (560,  "STAGE 1: Z-KAPAK (35%)",    (226, 200, 130, 255)),
+        (1075, "STAGE 2: PENCELER (100%)",  (238, 193, 104, 255)),
     ):
         draw_rect(buf, w, h, lx, h - 48, 430, 36, (16, 20, 26, 215))
         draw_rect(buf, w, h, lx, h - 48, 5, 36, col)
@@ -624,44 +626,42 @@ def main():
     save_png_rgba_buf(os.path.join(RENDER_DIR, "03_deployed_vs_retracted.png"), w, h, buf)
 
     # -------------------------------------------------------------------------
-    # SHOT 4: EXPLODED MODULAR MECHANICAL PARTS VIEW
+    # SHOT 4: EXPLODED MODULAR MECHANICAL PARTS VIEW (CLEAN V7 ARCHITECTURE)
     # -------------------------------------------------------------------------
     reset_scene(res_x=1480, res_y=1120, samples=32)
     mat_hw, mat_sk, _, _, _ = make_mats()
     objs = load_bbmodel_as_group_objects(bb_data, mat_hw, mat_sk, prefix="Exp")
     explode_offsets = {
-        "arm_skin_shell":         Vector((-0.34,  0.00,  0.04)),
-        "forearm_hollow_chassis": Vector((-0.08,  0.00,  0.02)),
-        "scissor_links":          Vector(( 0.08,  0.00, -0.02)),
-        "door_struts_front":      Vector(( 0.14,  0.22,  0.04)),
-        "door_struts_back":       Vector(( 0.14, -0.22,  0.04)),
-        "skin_door_front":        Vector(( 0.30,  0.34,  0.06)),
-        "skin_door_back":         Vector(( 0.30, -0.34,  0.06)),
-        "claw_carriage":          Vector(( 0.24,  0.00, -0.08)),
-        "claws_assembly":         Vector(( 0.46,  0.00, -0.14)),
+        "arm_skin_shell":         Vector((-0.44,  0.00,  0.04)),
+        "forearm_hollow_chassis": Vector((-0.10,  0.00,  0.02)),
+        "z_rail_front":           Vector(( 0.14,  0.26,  0.02)),
+        "z_rail_back":            Vector(( 0.14, -0.26,  0.02)),
+        "skin_door_front":        Vector(( 0.34,  0.44,  0.04)),
+        "skin_door_back":         Vector(( 0.34, -0.44,  0.04)),
+        "claws_assembly":         Vector(( 0.54,  0.00, -0.06)),
     }
     for gname, obj in objs.items():
         if gname in explode_offsets:
             obj.location = explode_offsets[gname]
-    aim_camera(loc=(2.35, 2.25, 1.24), target=(0.06, 0.00, 0.80), lens=42.0)
+    aim_camera(loc=(2.35, 2.85, 1.15), target=(0.08, 0.00, 0.62), lens=38.0)
     p_exp = os.path.join(RENDER_DIR, "tmp_exp.png")
     render_to(p_exp)
     w, h, buf = load_png_rgba(p_exp)
     draw_rect(buf, w, h, 0, 0, w, 56, (22, 26, 34, 230))
-    draw_rect(buf, w, h, 0, 53, w, 3, (200, 138, 56, 255))
-    draw_text(buf, w, h, 24, 18, "V6 EXPLODED MECHANICAL BREAKDOWN (MANTIS-GRADE HOLLOW ARCHITECTURE)", scale=2, color=(244, 238, 220, 255))
+    draw_rect(buf, w, h, 0, 53, w, 3, (215, 170, 94, 255))
+    draw_text(buf, w, h, 24, 18, "V7 EXPLODED BREAKDOWN - CLEAN ANTI-SLOP LOW-POLY ARCHITECTURE", scale=2, color=(244, 238, 220, 255))
     legend = [
-        "1. 0.35PX HOLLOW SKIN SHELL + BARE FIST",
-        "2. 3.1PX DEEP CHASSIS + PISTON + CABLE",
-        "3. SCISSOR LIFT LINKS + TELESCOPING STRUTS",
-        "4. L-WRAPPED ARMORED SKIN+SLEEVE DOORS",
-        "5. RISING CARRIAGE + ROTARY BRASS HUB",
-        "6. 3X 2-TONE BEVELED CURVED CLAW BLADES",
+        "1. FULL-LENGTH SPLIT SKIN SHELL (Y 12..18)",
+        "2. QUIET DARK CHARCOAL CHANNEL (7 CUBES)",
+        "3. COMPACT Z-STEP SLIDER RAILS (NO HINGES)",
+        "4. FLAT PARALLEL SKIN+SLEEVE Z-DOORS",
+        "5. 3X FULL-ROOT STRAIGHT BONE-STEEL CLAWS",
+        "6. ONLY 12 CHROMEWARE 1.5.5 COLORS (1:1 UV)",
     ]
     lw, lh = 560, 186
     lx, ly = w - lw - 24, 74
     draw_rect(buf, w, h, lx, ly, lw, lh, (14, 17, 22, 218))
-    draw_rect(buf, w, h, lx, ly, 5, lh, (200, 138, 56, 255))
+    draw_rect(buf, w, h, lx, ly, 5, lh, (215, 170, 94, 255))
     for i, line in enumerate(legend):
         draw_text(buf, w, h, lx + 16, ly + 14 + i * 27, line, scale=2, color=(232, 234, 226, 255))
     save_png_rgba_buf(os.path.join(RENDER_DIR, "04_exploded_parts.png"), w, h, buf)
@@ -670,12 +670,12 @@ def main():
     # SHOT 5: 6-PANEL INDIVIDUAL PART CLOSE-UPS
     # -------------------------------------------------------------------------
     part_panels = [
-        ("tmp_p1.png", ["arm_skin_shell"],                              (0.95, 0.78, 1.18), (0.00, 0.00, 1.05), "1. HOLLOW 0.35PX SKIN FRAME + FIST"),
-        ("tmp_p2.png", ["forearm_hollow_chassis"],                      (0.68, 0.44, 1.06), (0.00, 0.00, 1.00), "2. DEEP CHASSIS + PISTON + CABLE"),
-        ("tmp_p3.png", ["skin_door_front","skin_door_back","door_struts_front","door_struts_back"], (0.78, 0.56, 1.06), (0.12, 0.00, 1.00), "3. ARMORED DOORS + TELESCOPING STRUTS"),
-        ("tmp_p4.png", ["scissor_links", "claw_carriage"],              (0.76, 0.52, 0.96), (0.08, 0.00, 0.90), "4. SCISSOR LINKS + CARRIAGE + WRIST HUB"),
-        ("tmp_p5.png", ["claws_assembly"],                              (1.16, 0.88, 0.58), (0.08, 0.00, 0.52), "5. 3X 2-TONE BEVELED CURVED CLAWS"),
-        ("tmp_p6.png", ["forearm_hollow_chassis","scissor_links","door_struts_front","door_struts_back","claw_carriage","claws_assembly"], (1.35, 1.00, 0.78), (0.08, 0.00, 0.68), "6. FULL 3D HARDWARE CORE (CHROME ARM)"),
+        ("tmp_p1.png", ["arm_skin_shell"],                                                   (0.95, 0.78, 1.15), (0.00, 0.00, 1.04), "1. FULL-LENGTH SPLIT SKIN SHELL"),
+        ("tmp_p2.png", ["forearm_hollow_chassis"],                                           (0.72, 0.46, 0.98), (0.00, 0.00, 0.94), "2. QUIET DARK CHANNEL + ROOT ANCHOR"),
+        ("tmp_p3.png", ["skin_door_front", "skin_door_back", "z_rail_front", "z_rail_back"], (0.84, 0.62, 0.98), (0.10, 0.00, 0.94), "3. FLAT Z-DOORS + Z-STEP SLIDER RAILS"),
+        ("tmp_p4.png", ["z_rail_front", "z_rail_back", "forearm_hollow_chassis"],            (0.84, 0.56, 0.98), (0.08, 0.00, 0.94), "4. Z-RAIL TO CHANNEL CONNECTION"),
+        ("tmp_p5.png", ["claws_assembly"],                                                   (1.70, 1.25, 0.56), (0.08, 0.00, 0.52), "5. 3X FULL-ROOT STRAIGHT BONE CLAWS"),
+        ("tmp_p6.png", ["forearm_hollow_chassis", "z_rail_front", "z_rail_back", "claws_assembly"], (1.72, 1.28, 0.62), (0.08, 0.00, 0.56), "6. FULL HARDWARE CORE (NO SLOP)"),
     ]
     p_files, p_labels = [], []
     for fname, grp_list, cam_loc, cam_tgt, lbl in part_panels:
@@ -689,7 +689,7 @@ def main():
     compose_grid(
         p_files, 3, 2,
         os.path.join(RENDER_DIR, "05_parts_closeup_grid.png"),
-        banner_title="V6 MODULAR MECHANICAL SUB-ASSEMBLIES CLOSE-UP",
+        banner_title="V7 MODULAR SUB-ASSEMBLIES CLOSE-UP (ANTI-SLOP AUDIT)",
         tile_labels=p_labels,
     )
 
@@ -701,22 +701,22 @@ def main():
 
     r_objs = add_exported_v6_claws("FP_R", (0, 0, 0), "deployed", exp_data, mat_sk, mat_sl, mat_hw)
     r_pivot = bpy.data.objects.new("FP_RightPivot", None)
-    r_pivot.location = Vector((0.44, 0.06, 1.14))
+    r_pivot.location = Vector((0.52, 0.14, 1.18))
     bpy.context.collection.objects.link(r_pivot)
     for o in r_objs:
         o.location = Vector((0.0, 0.0, -1.375))
         o.parent = r_pivot
-    r_pivot.rotation_euler = Euler((math.radians(102), math.radians(-102), math.radians(20)), "XYZ")
+    r_pivot.rotation_euler = Euler((math.radians(96), math.radians(-100), math.radians(12)), "XYZ")
 
     l_objs = add_exported_v6_claws("FP_L", (0, 0, 0), "deployed", exp_data, mat_sk, mat_sl, mat_hw)
     l_pivot = bpy.data.objects.new("FP_LeftPivot", None)
-    l_pivot.location = Vector((-0.44, 0.06, 1.14))
+    l_pivot.location = Vector((-0.52, 0.14, 1.18))
     bpy.context.collection.objects.link(l_pivot)
     for o in l_objs:
         o.location = Vector((0.0, 0.0, -1.375))
         o.parent = l_pivot
     l_pivot.scale = Vector((-1.0, 1.0, 1.0))
-    l_pivot.rotation_euler = Euler((math.radians(98), math.radians(102), math.radians(-18)), "XYZ")
+    l_pivot.rotation_euler = Euler((math.radians(96), math.radians(100), math.radians(-12)), "XYZ")
 
     cam = aim_camera(loc=(0.0, -0.02, 1.62), target=(0.0, 1.8, 1.38), lens=24.0)
     cam.data.sensor_fit = "VERTICAL"
@@ -728,21 +728,21 @@ def main():
     draw_rect(buf, w, h, cx - 10, cy - 1, 21, 3, (255, 255, 255, 180))
     draw_rect(buf, w, h, cx - 1, cy - 10, 3, 21, (255, 255, 255, 180))
     draw_rect(buf, w, h, 0, 0, w, 48, (18, 22, 28, 215))
-    draw_rect(buf, w, h, 0, 45, w, 3, (200, 138, 56, 255))
-    draw_text(buf, w, h, 22, 15, "V6 1ST-PERSON POV PREVIEW (DEEP HOLLOW BAY + SEALED SLEEVE + 2-TONE CLAWS)", scale=2, color=(244, 238, 220, 255))
+    draw_rect(buf, w, h, 0, 45, w, 3, (215, 170, 94, 255))
+    draw_text(buf, w, h, 22, 15, "V7 1ST-PERSON POV PREVIEW (Z-SLIDE DOORS + WARM BONE-STEEL CLAWS)", scale=2, color=(244, 238, 220, 255))
     save_png_rgba_buf(os.path.join(RENDER_DIR, "06_first_person_preview.png"), w, h, buf)
 
     # -------------------------------------------------------------------------
-    # SHOT 7: 64x64 TEXTURE ATLAS + IMPLANTTINT GUIDE
+    # SHOT 7: 64x64 TEXTURE ATLAS + 12-COLOR CHROMEWARE 1.5.5 PALETTE AUDIT
     # -------------------------------------------------------------------------
     tw, th, tbuf = load_png_rgba(TEX_HW_PATH)
     scale = 10
-    W, H = tw * scale + 480, th * scale + 88
+    W, H = tw * scale + 500, th * scale + 88
     buf = bytearray(W * H * 4)
     draw_rect(buf, W, H, 0, 0, W, H, (18, 21, 26, 255))
     draw_rect(buf, W, H, 0, 0, W, 56, (24, 29, 36, 255))
-    draw_rect(buf, W, H, 0, 53, W, 3, (200, 138, 56, 255))
-    draw_text(buf, W, H, 22, 18, "V6 64X64 HARDWARE ATLAS + IMPLANTTINT COLOR GROUPS", scale=2, color=(244, 238, 220, 255))
+    draw_rect(buf, W, H, 0, 53, W, 3, (215, 170, 94, 255))
+    draw_text(buf, W, H, 22, 18, "V7 64X64 1:1 TEXEL ATLAS - EXACT CHROMEWARE 1.5.5 12-COLOR PALETTE", scale=2, color=(244, 238, 220, 255))
     ox, oy = 24, 72
     for y in range(th):
         for x in range(tw):
@@ -753,21 +753,32 @@ def main():
                 draw_rect(buf, W, H, ox + x * scale, oy + y * scale, scale, scale, (tbuf[s], tbuf[s+1], tbuf[s+2], tbuf[s+3]))
     lx = ox + tw * scale + 28
     zones = [
-        ("BLADES (2-TONE MANTIS)",  (220, 228, 238, 255), "X 0..31  Y 24..55"),
-        ("CHASSIS (HOLLOW BAY)",    (57,  66,  79,  255), "X 0..31  Y 0..23"),
-        ("BRAIDED CABLES + RAILS",  (39,  45,  56,  255), "X 32..63 Y 0..31"),
-        ("WRIST HUB + BRASS",       (224, 185, 84,  255), "X 32..63 Y 32..47"),
-        ("COPPER HYDRAULIC PISTON", (194, 106, 65,  255), "X 32..63 Y 48..63"),
+        ("BLADES (BONE-OLIVE)",  (226, 224, 201, 255), "X 0..31  Y 24..55"),
+        ("CHASSIS (CHARCOAL)",   (48,  54,  57,  255), "X 0..31  Y 0..23"),
+        ("RAILS + Z-SLIDERS",    (73,  79,  81,  255), "X 32..63 Y 0..23"),
+        ("BRASS PINS (MAX 3%)",  (215, 170, 94,  255), "X 32..47 Y 24..39"),
     ]
     draw_text(buf, W, H, lx, oy + 6, "IMPLANTTINT COLOR GROUPS:", scale=2, color=(244, 238, 220, 255))
     for i, (zname, zcol, zbox) in enumerate(zones):
-        zy = oy + 48 + i * 96
+        zy = oy + 48 + i * 86
         draw_rect(buf, W, H, lx, zy, 34, 34, zcol)
         draw_text(buf, W, H, lx + 48, zy + 2, zname, scale=2, color=(240, 238, 230, 255))
         draw_text(buf, W, H, lx + 48, zy + 24, zbox, scale=2, color=(160, 172, 180, 255))
-    draw_text(buf, W, H, lx, oy + 550, "NATIVE MANTIS CUTOUT", scale=2, color=(232, 188, 88, 255))
-    draw_text(buf, W, H, lx, oy + 576, "3.1PX DEEP HOLLOW BAY", scale=2, color=(160, 210, 165, 255))
-    draw_text(buf, W, H, lx, oy + 602, "SEALED +0.25PX SLEEVE", scale=2, color=(160, 210, 165, 255))
+
+    # Draw exact 12-color swatch bar matching mantis_blades_bio.png
+    swatches = [
+        (30,33,38),(39,43,48),(48,54,57),(58,64,67),(73,79,81),(98,105,106),
+        (130,137,130),(180,181,168),(226,224,201),(191,142,85),(215,170,94),(238,193,104),
+    ]
+    draw_text(buf, W, H, lx, oy + 408, "12 EXACT CW 1.5.5 COLORS:", scale=2, color=(244, 238, 220, 255))
+    for i, rgb in enumerate(swatches):
+        sx = lx + (i % 6) * 44
+        sy = oy + 440 + (i // 6) * 40
+        draw_rect(buf, W, H, sx, sy, 36, 30, (rgb[0], rgb[1], rgb[2], 255))
+
+    draw_text(buf, W, H, lx, oy + 536, "TRUE 1:1 TEXEL DENSITY", scale=2, color=(238, 193, 104, 255))
+    draw_text(buf, W, H, lx, oy + 564, "ZERO LERP / NOISE / CHECKS", scale=2, color=(180, 210, 165, 255))
+    draw_text(buf, W, H, lx, oy + 592, "MATCHES MANTIS_BLADES_BIO", scale=2, color=(180, 210, 165, 255))
     save_png_rgba_buf(os.path.join(RENDER_DIR, "07_texture_atlas_sheet.png"), W, H, buf)
 
     for fn in os.listdir(RENDER_DIR):
@@ -776,7 +787,7 @@ def main():
                 os.remove(os.path.join(RENDER_DIR, fn))
             except OSError:
                 pass
-    print("[ALL V6 RENDERS COMPLETE]", flush=True)
+    print("[ALL V7 RENDERS COMPLETE]", flush=True)
 
 
 if __name__ == "__main__":

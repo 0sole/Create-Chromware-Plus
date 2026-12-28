@@ -17,8 +17,18 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+sourceSets {
+    // Empty source set so clientBase launches with all runtime deps (Create: Chromeware, Create, test mods)
+    // WITHOUT chromeware_plus classes/resources/mixins on the classpath.
+    baseClient {
+        java.setSrcDirs([])
+        resources.setSrcDirs([])
+    }
+}
+
 neoForge {
     version = project.neo_version
+    addModdingDependenciesTo(sourceSets.baseClient)
 
     parchment {
         mappingsVersion = project.parchment_mappings_version
@@ -31,6 +41,16 @@ neoForge {
             programArguments.addAll '--username', '0Sole', '--uuid', 'e7344a54-8f00-4f9a-93f1-7f9b859f1674'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             // Work around Temurin 21 C2 JIT crash on heavily-mixined ServerChunkCache#tickChunks
+            jvmArgument '-XX:CompileCommand=exclude,net/minecraft/server/level/ServerChunkCache,tickChunks'
+            jvmArgument '-Xmx4G'
+        }
+
+        clientBase {
+            client()
+            sourceSet = sourceSets.baseClient
+            gameDirectory = project.file('run-base')
+            loadedMods = []
+            programArguments.addAll '--username', '0Sole_Base'
             jvmArgument '-XX:CompileCommand=exclude,net/minecraft/server/level/ServerChunkCache,tickChunks'
             jvmArgument '-Xmx4G'
         }
@@ -65,6 +85,7 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    baseClientRuntimeClasspath.extendsFrom implementation, runtimeOnly, localRuntime
 }
 
 repositories {
@@ -86,7 +107,7 @@ repositories {
 }
 
 dependencies {
-    // Base mod: Create: Chromeware 1.5.1 (compile + runtime)
+    // Base mod: Create: Chromeware 1.5.5 (compile + runtime)
     implementation "curse.maven:cyberpunk2077-mod-${chromeware_cf_project}:${chromeware_cf_file}"
 
     // Required base mod runtime/compile dependencies

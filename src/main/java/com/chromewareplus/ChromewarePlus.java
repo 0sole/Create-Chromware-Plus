@@ -5,11 +5,13 @@ import com.chromewareplus.command.ProfileCommands;
 import com.chromewareplus.config.ChromewarePlusConfig;
 import com.chromewareplus.cyberware.CyberClawsImplant;
 import com.chromewareplus.item.ModItems;
+import com.chromewareplus.madness.MadnessManager;
 import com.chromewareplus.network.ModNetworking;
 import com.chromewareplus.profile.CyberpunkAdvancementEvents;
 import com.chromewareplus.profile.HiddenSanityManager;
 import com.chromewareplus.profile.NeuralProfileAttachments;
 import com.chromewareplus.profile.NeuralProfileEvents;
+import com.chromewareplus.sound.ModSounds;
 import com.chromewareplus.spark.SparkEventManager;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
@@ -26,18 +28,28 @@ public final class ChromewarePlus {
 
     public ChromewarePlus(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.SERVER, ChromewarePlusConfig.SERVER_SPEC);
+        modContainer.registerConfig(ModConfig.Type.CLIENT, ChromewarePlusConfig.CLIENT_SPEC);
 
         NeuralProfileAttachments.ATTACHMENTS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        ModSounds.SOUND_EVENTS.register(modEventBus);
         modEventBus.addListener(ModItems::onBuildCreativeTabs);
         modEventBus.addListener(ModNetworking::onRegisterPayloads);
 
         NeoForge.EVENT_BUS.addListener(NeuralProfileEvents::onPlayerLogin);
         NeoForge.EVENT_BUS.addListener(NeuralProfileEvents::onPlayerClone);
+        NeoForge.EVENT_BUS.addListener(MadnessManager::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(MadnessManager::onPlayerDeath);
+        NeoForge.EVENT_BUS.addListener(MadnessManager::onPlayerLogin);
+        NeoForge.EVENT_BUS.addListener(MadnessManager::onPlayerClone);
+        NeoForge.EVENT_BUS.addListener(MadnessManager::onPlayerLogout);
+        NeoForge.EVENT_BUS.addListener(MadnessManager::onServerStopped);
         NeoForge.EVENT_BUS.addListener(CyberClawsImplant::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(CyberClawsImplant::onPlayerLogout);
         NeoForge.EVENT_BUS.addListener(CyberClawsImplant::onServerStopped);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onEntityJoinLevel);
+        NeoForge.EVENT_BUS.addListener(CombatEvents::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(CombatEvents::onPlayerLogout);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onServerTick);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onServerStopped);

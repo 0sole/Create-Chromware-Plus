@@ -8,6 +8,7 @@ import com.zigythebird.playeranim.animation.PlayerAnimResources;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.animation.PlayerRawAnimationBuilder;
 import com.zigythebird.playeranimcore.animation.RawAnimation;
+import com.zigythebird.playeranimcore.animation.layered.IAnimation;
 import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
 import com.zigythebird.playeranimcore.easing.EasingType;
 import com.zigythebird.playeranimcore.enums.PlayState;
@@ -21,6 +22,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Hooks custom H-key Mantis Blades ping-pong inspect animations
@@ -46,6 +48,20 @@ public abstract class MantisAnimationMixin extends PlayerAnimationController {
 
     protected MantisAnimationMixin(AbstractClientPlayer player) {
         super(player, (controller, state, setter) -> PlayState.CONTINUE);
+    }
+
+    /**
+     * Prevents Create: Chromeware 1.5.5's 3rd-person {@code BodyMotion.pose} from flattening
+     * the inspecting arm with a zeroed {@code pose_arm}, letting PlayerAnimationLib's
+     * {@code left_arm}/{@code right_arm} and 27 Mantis bones animate cleanly in 3rd person.
+     */
+    @Inject(method = "playing", at = @At("HEAD"), cancellable = true)
+    private static void chromewarePlus$skipBodyMotionDuringMantisInspect(
+            AbstractClientPlayer player, HumanoidArm arm, CallbackInfoReturnable<IAnimation> cir
+    ) {
+        if (player != null && ArmInspectClient.isPlayingMantisInspect(player, arm)) {
+            cir.setReturnValue(null);
+        }
     }
 
     @Inject(method = "updateState", at = @At("TAIL"))

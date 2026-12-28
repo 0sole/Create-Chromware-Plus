@@ -5,10 +5,10 @@
 | Alan | Değer |
 |------|-------|
 | **Görünen Ad** | Create: Chromeware Plus |
-| **Mod ID** | `<ana_mod_id>_plus` *(Create: Chromeware 1.5.1'in kesin `modid` değeri doğrulandığında sabitlenecek; geçici: `chromeware_plus`)* |
+| **Mod ID** | `chromeware_plus` |
 | **Hedef Platform** | Minecraft `1.21.1` — `NeoForge` |
-| **Zorunlu Bağımlılıklar** | `Create`, `Create: Chromeware 1.5.1` |
-| **Opsiyonel Entegrasyonlar** | `TaCZ`, `Point Blank`, `Simple Voice Chat` *(ve ileride `Plasmo Voice`)* |
+| **Zorunlu Bağımlılıklar** | `Create 6.0.10+`, `Create: Chromeware 1.5.5` |
+| **Opsiyonel Entegrasyonlar** | `TaCZ`, `Point Blank`, `Scorched Guns`, `Superb Warfare`, *(opsiyonel/v1.1+)* `Simple Voice Chat` |
 
 ---
 
@@ -31,8 +31,9 @@ Halüsinasyon ve olaylar sabit bir zamanlayıcıya veya tekrar eden ucuz korku e
 * **Bağlama duyarlı tetikleyiciler:** Çevredeki dost oyuncular, evcil hayvanlar, taşınan silahlar, aktif implantlar ve ışık/çevre koşullarına göre dinamik olaylar seçilir.
 * **Soğuma (Cooldown) ve Sürpriz:** Oyuncu "5 dakikada bir aynı efekt geliyor" hissiyatına kapılmaz. Bazen uzun süre hiçbir şey olmaz, bazen en kritik anda beklenmedik bir algı kırılması yaşanır.
 
-### Prensip 4: İki Yüzlü Araçlar (Gizli Bedel)
-Bazı yeni mekanikler (özellikle belirli **Quickhack**'ler ve yüksek seviye implantlar) ilk kullanıldığında oyuncuya büyük avantaj sağlıyor gibi görünür. Ancak gerçek bedeli ya çok geç fark edilir ya da oyuncuyu yavaş yavaş geri dönülmez bir eşiğe sürükler.
+### Prensip 4: Gecikmeli Psikolojik Bedel ve "Delilik" (Yüksekten Uçan Sert Düşer)
+* Krom takmak ilk anda masum görünür; asıl bedel **aktif krom kullanımı**, karanlık/çatışma travması ve şiddet zincirleri üzerinden **Gizli Akıl Sağlığı** havuzunda sessizce birikir ve gecikmeli dalgalar halinde geri döner.
+* Bağımsız **Delilik (Madness)** durumu oyuncuya kısa süreliğine durdurulamaz bir berraklık ve güç patlaması sunar; ancak fırtına dindiğinde sinirsel çöküş ve gizli travma faturasını keser.
 
 ### Prensip 5: Tekli ve Çok Oyunculu Eşitliği + Optimizasyon
 * Tekli oyuncuda (SP) moblar, köylüler, evcil hayvanlar ve çevre üzerinden çalışan olaylar; çok oyunculuda (MP) diğer oyuncuların pozisyonu, silahı, sesi ve etkileşimleriyle bambaşka bir sosyal gerilime dönüşür.
@@ -49,5 +50,5 @@ Bazı yeni mekanikler (özellikle belirli **Quickhack**'ler ve yüksek seviye im
 * Oyun içi sesli sohbet modlarıyla güvenli, atmosferik ses manipülasyonu yapmak.
 
 ### Yapılmayacaklar
-* **Harici uygulama müdahalesi yok:** Discord istemcisini dışarıdan susturma/deafen etme gibi OS/harici API müdahaleleri güvenlik, gizlilik ve platform (Modrinth/CurseForge) politikaları nedeniyle kapsam dışıdır. Bunun yerine oyun içi voice chat API'leri kullanılır.
-* **İlk aşamada aşırı kapsam şişmesi yok:** Arka planda çalışan **Gizli İnsanlık/Zihin Değeri** sistemi çok kapsamlı olduğundan Faz 1'de aktif oynanışa alınmaz; veri katmanı ve olay kancaları (hooks) şimdiden hazır bırakılır, tam implementasyon ileri faza ertelenir.
+* **Harici uygulama müdahalesi yok:** Discord istemcisini dışarıdan susturma/deafen etme gibi OS/harici API müdahaleleri güvenlik, gizlilik ve platform (Modrinth/CurseForge) politikaları nedeniyle kapsam dışıdır.
+* **Klişe iksir/chat spam eşyaları yok:** Basit sağ-tık buff eşyaları (ör. kaldırılan `Overclock Shard`) veya sahte chat fısıltıları yerine Create: Chromeware'in doğal sistemleriyle bütünleşen mekanikler kullanılır.

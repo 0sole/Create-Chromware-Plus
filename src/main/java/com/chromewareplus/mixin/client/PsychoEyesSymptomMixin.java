@@ -5,6 +5,7 @@ import com.chromeware.client.humanity.PsychoEyes;
 import com.chromeware.humanity.Humanity;
 import com.chromeware.humanity.HumanityState;
 import com.chromewareplus.client.SparkClientHandler;
+import com.chromewareplus.madness.MadnessManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -40,6 +41,14 @@ public final class PsychoEyesSymptomMixin {
             }
         }
         if (!(entity instanceof Player player)) {
+            return;
+        }
+        // Players currently in Madness ("Delilik") show rapid manic eye glitches to observers
+        if (MadnessManager.isActive(player)) {
+            long phase = Math.floorMod(gameTime + (player.getId() * 13L), 28L);
+            if (phase < 18L) {
+                cir.setReturnValue(true);
+            }
             return;
         }
         HumanityState.View view = Humanity.view(player);

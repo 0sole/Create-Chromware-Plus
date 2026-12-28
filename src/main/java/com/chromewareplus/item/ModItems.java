@@ -28,11 +28,6 @@ public final class ModItems {
             () -> new SmartLinkItem(new Item.Properties().stacksTo(1))
     );
 
-    public static final DeferredItem<OverclockShardItem> OVERCLOCK_SHARD = ITEMS.register(
-            "overclock_shard",
-            () -> new OverclockShardItem(new Item.Properties().stacksTo(1))
-    );
-
     private ModItems() {}
 
     /**
@@ -45,8 +40,6 @@ public final class ModItems {
             event.accept(SMART_LINK.get());
         } else if (event.getTabKey().equals(ChromewareTabs.AUGMENTS.getKey())) {
             event.accept(CLAWS_BLOODLUST.get());
-        } else if (event.getTabKey().equals(ChromewareTabs.NETRUNNING.getKey())) {
-            event.accept(OVERCLOCK_SHARD.get());
         }
     }
 }

@@ -1,6 +1,9 @@
-# 08 — Create: Chromeware 1.5.1 Mimarisi, Stil Rehberi ve Mevcut Mod Denetimi
+# 08 — Create: Chromeware Mimarisi, Stil Rehberi ve Tarihsel Mod Denetimi
 
-Bu doküman, temel mod olan **`Create: Chromeware 1.5.1`** (`chromeware-1.5.1.jar`) üzerinde yapılan derin bytecode ve asset incelemesinin kalıcı özetidir. Gelecek sohbetlerde ve geliştirmelerde, `Create: Chromeware Plus` eklemelerinin ana modun yanında **sırıtmaması** ve **çökmemesi** için tek kaynak (source of truth) olarak kullanılır.
+> [!NOTE]
+> **Güncel Durum Notu (28.12.2026):** Bu doküman ilk olarak `Create: Chromeware 1.5.1` analizi sırasında oluşturulmuş tarihsel mimari ve stil referansıdır. Proje artık **`Create: Chromeware 1.5.5`** (`chromeware-1.5.5.jar`) hedefine geçmiştir ve aşağıdaki Bölüm 2'de listelenen sorunların tamamı (V8 64×64 anti-slop model, 4 varyant + sleeve, 3D elde görünüm, PlayerAnimationLib animasyonları, `ImplantTint`, Create tarifleri, `overclock_shard` temizliği, Smart Link v3, yerel tooltip'ler, Madness & Spark entegrasyonu) giderilmiştir. Canlı durum ve güncel iş listesi için kök dizindeki **`CLAUDE.md`**, **`AGENTS.md`** ve **`docs/06_ROADMAP.md`** dosyalarına bakın.
+
+Bu doküman, temel mod olan **`Create: Chromeware`** üzerinde yapılan derin bytecode ve asset incelemesinin kalıcı özetidir. Gelecek sohbetlerde ve geliştirmelerde, `Create: Chromeware Plus` eklemelerinin ana modun yanında **sırıtmaması** ve **çökmemesi** için mimari stil rehberi olarak kullanılır.
 
 ---
 

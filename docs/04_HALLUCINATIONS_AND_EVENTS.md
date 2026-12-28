@@ -35,31 +35,36 @@ Bu yapı sayesinde:
 
 ---
 
-## 3. Olay Kategorileri
+## 3. Uygulanan 13 Yerel Spark Olayı *(Sıfır Chat Spam, Sıfır Sahte 2D Kutu)*
 
-### A. Algı ve Gerçeklik Bükülmeleri (Client-Side)
-* **Dost / Düşman Karışıklığı:** Başka bir oyuncunun veya dost mobun kısa süreliğine düşman bir varlık gibi görünmesi, isim etiketinin (nametag) kaybolması veya bozulması, düşmanca animasyon (nişan alma, kılıç çekme) sergilemesi.
-* **Sahte Varlıklar:** Görüş alanının kenarında beliren, bakıldığında kaybolan silüetler veya sahte moblar.
-* **HUD ve Arayüz Bozulmaları:** Can barının yanlış/titrek görünmesi, sahte mermi sayacı, sahte sistem uyarıları (`[WARNING: HOSTILE TARGET DETECTED]`), ekran kenarlarında kromatik sapma ve sinyal kopmaları.
-
-### B. Oynanışa Hafif Müdahale Eden Tepkiler (Dengeli / Abartısız)
-* **Kendi Kendine Çalışan İmplantlar:** Tehdit olmayan bir anda Sandevistan'ın, optik tarayıcının veya diğer aktif implantların beklenmedik şekilde tetiklenmesi.
-* **İstemsiz Silah Tepkileri (`TaCZ` / `Point Blank` uyumlu):**
-  * Hotbar'daki silahın istemsizce ele alınması.
-  * Kısa süreli istemsiz nişan alma (ADS) veya nişangahın yakındaki bir hedefe kayması.
-  * *Çok düşük Humanity'de ve çok seyrek olarak:* Tek atışlık istemsiz tetik çekme (oyuncuyu sürekli kilitlemeyecek, uzun cooldown'lu ve kontrollü).
-
-### C. Çok Oyunculu (MP) Sosyal & İşitsel Detaylar
-* **Oyun İçi Voice Chat Manipülasyonu (`Simple Voice Chat` vb.):**
-  * Düşük Humanity krizlerinde arkadaşların seslerinin anlık kesilmesi, su altındaymış gibi boğuklaşması, radyo parazitine dönüşmesi veya gecikmeli/yankılı gelmesi.
-  * *(Güvenlik Notu: Discord istemcisine dışarıdan müdahale edilmez; tüm ses efektleri yalnızca oyun içi voice chat mod API'leri üzerinden %100 güvenli biçimde uygulanır.)*
-* **Dışarıdan Fark Edilebilir Belirtiler (İleri Seviye):**
-  * Bir oyuncu ağır siberpsikoz krizine girdiğinde, yakındaki diğer oyuncular bunu ince ipuçlarıyla sezebilir (karakterin hafif titremesi, gözlerde anlık kıvılcım/parlama partikülü, kısa mekanik arıza sesi).
+Tüm olaylar doğrudan Create: Chromeware 1.5.5'in yerel sistemlerini (`PsychosisClient`, `Hallucinations`, `Holocall`, `KiroshiHighlights`, `PsychoEyes`, `HumanitySounds`) kullanır:
+1. **`BETRAYAL_SPARK`:** Yakındaki dost oyuncu/köylü/evcil hayvan tehdit gibi görünür, elinde kurulu silah tutar; Sandevistan varsa otomatik açılır (*Tetik Disiplini* vs *Mutlu Son Yok* seçimi).
+2. **`CHROME_REFLEX`:** Kol implantı, Sandevistan veya hotbar silahı refleksif olarak devreye girer.
+3. **`DECEPTIVE_HUD`:** Can barı kısa süreliğine kritik düşük görünür (`SparkDeceptiveHudMixin`).
+4. **`MICRO_BLACKOUT`:** Kısa bilinç kopması; gözler açıldığında silah veya kol implantı çekili uyanılır.
+5. **`PHANTOM_ECHO`:** Kendi ayak seslerin arkandan gecikmeli yankılanır.
+6. **`UNCANNY_STARE`:** 64 blok içindeki canlılar donup `PsychoEyes` ile sana kilitlenir — sen birini fark edip bakana kadar bozulmaz.
+7. **`PERIPHERAL_SHADOW`:** Görüş kenarında kromlu 3D ikiz gölge (`Hallucinations.illusion` + `PsychoEyes`).
+8. **`OPTIC_FALSE_HOSTILES`:** Barışçıl canlılar Kiroshi optiğinde düşman rengiyle vurgulanır.
+9. **`MOTOR_TREMOR_LOCK`:** Birinci şahıs elde gerçek titreme (`RenderHandEvent`) + 2 karelik sinir spazmları + kıvılcım.
+10. **`PHANTOM_WOUND`:** Sahte darbe/hasar hissi.
+11. **`HOTBAR_HIJACK`:** Silahı kınına koysan da birkaç kez eline geri sıçrar.
+12. **`BLIND_SPOT_BREACH`:** Kör noktadan anlık tehdit/ses yanılsaması.
+13. **`PHANTOM_HOLOCALL`:** Uzun çalan yerel Holocall kendi kendine açılır, bozuk sinyal (`... // 0x00 // ...`) geçip parazitle kesilir.
 
 ---
 
-## 4. Olay Yönetimi ve Anti-Tekrar Kuralları
+## 4. Gizli Akıl Sağlığı ↔ Halüsinasyon Bağlantısı ve Delilik Bastırması *(Aktif)*
 
-* **Kategori Soğuması (Per-Category Cooldown):** Aynı tür olay arka arkaya tetiklenmez.
-* **Genel Gerilim Bütçesi (Tension Budget):** Oyuncuyu sürekli efekt bombardımanına tutmak yerine, gerilimi yükseltip indiren bir dalga modeli kullanılır.
-* **Erişilebilirlik & Konfor Ayarları (Client Config):** Aşırı yanıp sönen efektler (fotosensitivite) veya yoğun ekran sallanması için istemci tarafında yumuşatma seçenekleri sunulur.
+* **Travma Türüne Göre Şekillenme (`HiddenTraumaData`):**
+  * **Şiddet Travması (`violenceWeight`):** `BETRAYAL_SPARK`, `OPTIC_FALSE_HOSTILES`, `CHROME_REFLEX`, `HOTBAR_HIJACK`, `PHANTOM_WOUND` ağırlığını artırır.
+  * **İzolasyon / Karanlık Travması (`isolationWeight`):** `UNCANNY_STARE`, `PERIPHERAL_SHADOW`, `PHANTOM_ECHO`, `BLIND_SPOT_BREACH`, `PHANTOM_HOLOCALL` ağırlığını artırır.
+  * **Krom Aşırı Kullanımı (`chromeWeight`):** `MOTOR_TREMOR_LOCK`, `CHROME_REFLEX`, `DECEPTIVE_HUD`, `MICRO_BLACKOUT`, `PHANTOM_HOLOCALL` ağırlığını artırır.
+* **Erken Çatlaklar & Zihin Kalkanı:** Gizli zihin kırıldığında görünen İnsanlık hâlâ yüksek (`< %86`) olsa bile ilk çatlaklar başlayabilir; sağlıklı/yüksek gizli zihin (`>= %85`) ise halüsinasyon ihtimalini `%35` azaltır.
+* **Dinamik Gerilim Dalgası:** Minimum olay aralığı sağlıklı zihinde `52 sn` iken, kırılma ve ilaç bağımlılığında `20 sn`'ye kadar sıkılaşır; aktif İmmünosüpresanlar şansı `0.32x`'e düşürüp ağır motor/ihanet krizlerini bastırır.
+* **Anomali Riski:** `CapacityTier.ANOMALY` oyuncuları `%25` İnsanlık altına düştüğünde `+%25` daha sık ve daha uzun halüsinasyon yaşar.
+* **3 Olaylık Anti-Tekrar Hafızası:** Son 3 olay ağırlığı sert düşürülerek A-B-A-B döngüsü engellenir.
+* **Delilik (Madness) Sırasında Tam Bastırma:** Bağımsız Delilik aktifken hem tüm Spark olayları hem de base Chromeware'in yerel `Hallucinations`, `PsychosisClient`, `Shadows`, `Cyberpsycho` ve `PsychosisBerserk` kontrol kaybı efektleri anında temizlenir ve kilitlenir.
+* **Çok Oyunculu Dış Belirtiler:** Düşük İnsanlıkta/Gizli Zihinde `PsychoEyes` + `HumanitySounds.GLITCH` + elektrik kıvılcımları; Delilik sırasında ise hızlı göz glitch'i + altın kıvılcımlar diğer oyuncular tarafından görülür.
+* **İstemci Erişilebilirlik Ayarları (`chromeware_plus-client.toml`):** `reduceFlashes` (fotosensitivite modu), `cameraShakeIntensity`, `madnessTintIntensity`, `madnessLaughVolume`, `sparkShaderIntensity`, `blackoutMaxOpacity` ve `showSmartLinkLockHighlight` üzerinden tüm görsel/sarsıntı/ses efektleri oyuncu tarafında yumuşatılabilir veya kapatılabilir.
+* *(Not: `Simple Voice Chat` ses bozulmaları v1.1+ opsiyonel listesine ayrılmıştır.)*
