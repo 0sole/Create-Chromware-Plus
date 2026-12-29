@@ -1,154 +1,331 @@
 # Create: Chromeware Plus
 
-**Create: Chromeware** için geliştirilmiş bir eklenti modu.  
-Minecraft `1.21.1` · NeoForge `21.1.268` · Temel Mod: `Create: Chromeware 1.5.5`
+An unofficial addon for **Create: Chromeware** by breenihilation. It adds new implants, and a price for using them.
 
----
+Minecraft `1.21.1` · NeoForge `21.1.235` or newer · Create: Chromeware `1.5.5` · version `0.1.0-alpha`
 
-## Nasıl yapıldı
+**[Türkçe için tıkla](#türkçe)**
 
-- **Kod:** Tamamı yapay zekâ ile yazıldı (Gemini Neon 4 ve Claude Opus 5.6). Fikirler, tasarım kararları ve oyun içi testler sole'a ait.
-- **Modeller:** Yarısı sole, yarısı Gemini Neon.
-- **Animasyonlar:** %80'i sole, kalanı yapay zekâ.
-- **Logo ve kapak görselleri:** Yapay zekâ ile yapıldı, fikir sole'a ait.
-- **Delilik kahkahaları:** Eldritch Grim'in [Evil Laughs Pack](https://opengameart.org/content/evil-laughs-pack) (CC0) ve AntumDeluge'un [Evil Laugh](https://opengameart.org/content/evil-laugh) (CC0) kayıtlarından kesilip düzenlendi.
+![Cyber Claws at night](branding/curseforge/web/claws_night.jpg)
 
----
+## Why this mod?
 
-## Depoda bilerek olmayanlar
+Create: Chromeware is great fun on its own, but after a while it gets easy to fill every slot and become unstoppable. This addon makes you stop for a second before each new implant and ask: can I pay for this?
 
-Create: Chromeware kapalı kaynaklıdır ve hakları breenihilation'a aittir. Bu yüzden ona ait hiçbir şeyi burada paylaşmıyoruz:
-- Gorilla kollarının gövde hareketleri ve Mantis bıçaklarının hareketi: oyun açılırken senin kurulu Chromeware'inden okunur.
-- Çalıştığımız Blender dosyaları, pençe animasyon aracı ve bazı görseller: içlerinde orijinal model ve dokular olduğu için yalnızca geliştiricide durur.
-- Orijinal modun iç yapısını ayrıntılı anlatan notlarımız ve renk tablolarımız.
+## New implants
 
-Buradaki her şey bizim yazdığımız kısımdır. Mod, Create: Chromeware kurulu olmadan çalışmaz.
+### Cyber Claws
 
----
+Arm implant. Blades slide out of your forearm. You can wear one on each arm.
 
-## Neden Böyle Bir Mod?
+- Press `R` to open and close them, like Chromeware's other arm implants.
+- Click for fast slashes. They sometimes cause bleeding.
+- Hold to charge, release to lunge forward. The lunge always causes bleeding.
+- They are weaker against armored enemies.
+- They take sword enchantments and can be recoloured in Chromeware's Customize screen.
+- Made with Create's Mechanical Crafters. One recipe gives two.
 
-`Create: Chromeware` zaten tek başına çok keyifli bir mod, ama bir süre oynadıktan sonra neredeyse her slota implant doldurup durdurulamaz bir makineye dönüşmek biraz fazla kolaylaşıyor. **Create: Chromeware Plus** oyunu sırf zor olsun diye cezalandırmak yerine, krom takmayı yeniden gerilimli, derin ve anlamlı hale getirmeyi amaçlıyor.
+### Augments for the Cyber Claws
 
-Yeni bir implantı takmadan önce iki saniye durup *"bunu gerçekten takmalı mıyım, bedelini kaldırabilir miyim?"* diye düşünüyorsan mod görevini yapıyor demektir.
+Two of the three fit at once. All of them are made with Create's Sequenced Assembly.
 
----
+- **Bloodlust:** normal slashes always cause bleeding, and killing with a lunge resets its cooldown.
+- **Armor Ripper:** armor weakens your claws only half as much, and every hit cracks the target's armor for a few seconds.
+- **Bio-Siphon:** you heal when you hit a bleeding enemy and when you kill with the claws.
 
-## Oyuna Neler Ekliyor?
+### Smart Link
 
-### Doğuştan Gelen Sinirsel Profil
-Dünyaya ilk girdiğinde her oyuncuya şansa bağlı olarak kendi **krom kapasitesi**, **insanlık direnci** ve **gizli zihin dayanıklılığı** profili atanıyor. Bazı oyuncular kromu daha zor taşırken, çok nadir de olsa herkesin üstünde yük kaldırabilen *Anomali* profiller çıkabiliyor. Kimse tamamen aynı başlangıçla oyuna girmiyor, ama kimse de sınırsız değil.
+Hand implant. Guides your shots to the target.
 
-### Takması Kolay, Kullanması Tehlikeli
-- **Kullanıma dayalı İnsanlık kaybı:** Kapasitenin içinde kaldığın sürece implant takmak ilk başta masum görünüyor. Asıl bedel, o kromları savaşın ortasında aktif olarak zorlamaya başladığında ortaya çıkıyor.
-- **Ana mod denge düzenlemeleri:** Aşırı güçlü kalan bazı implant ve kombolar (`Zetatech Berserk`, `Kerenzikov + Defenzikov`, `Chrome Compressor`, `Quantum Tuner`, `Axolotl`, `Second Heart`, `Chitin`, `Rara Avis`, `Epimorphic Skeleton`, `COX-2`, `Isometric Stabilizer`) daha dengeli değerlere çekildi. Sunucu yöneticileri isterse config üzerinden bunları kapatabilir veya kendi değerlerini koruyabilir.
-- **Hareket hızına duyarlı Limitbreaker:** `Sandevistan Limitbreaker` artık sabit bir süreyle değil, hareket hızına göre ısınıyor. Dururken veya yürürken daha yavaş, depar atıp uçarken çok daha hızlı ısınıyor. Aşırı ısınma hasarı da birkaç saniyede tek atmak yerine, insanlığını yakarak risk almana izin veren daha kontrollü bir yapıya geçti.
+- Look at a target to lock on. A frame on the screen marks it.
+- Your shot slows down and curves to the target in midair.
+- With your optics' scanner on, you can also lock targets it outlines behind walls. The shot flies around the cover.
+- The price: your ranged weapons deal 20% less damage.
+- Made at a crafting table.
 
-### Arka Planda İşleyen Gizli Akıl Sağlığı & Halüsinasyon Şekillendirme
-Karanlıkta uzun süre kalmak (**İzolasyon**), kışkırtılmadan katliama girmek (**Şiddet**) ve sürekli krom basmak (**Krom Aşırı Kullanımı**) anında seni cezalandırmıyor — başta hiçbir şey olmamış gibi devam ediyorsun. Ancak biriken stres zamanla dalgalar halinde çöküyor ve yaşadığın halüsinasyonların türünü doğrudan şekillendiriyor.
+It guides arrows, crossbow bolts, tridents, and bullets from Timeless and Classics Zero, Scorched Guns and Superb Warfare. It does **not** guide Vic's Point Blank: its guns hit instantly, so there is no bullet to bend.
 
-Kırılma eşiğine indiğinde artık `Immunosuppressant` olmadan ayakta kalmakta zorlanıyorsun. Yine de çıkışsız değil: kromlarını söküp aydınlık ve sakin ortamlarda vakit geçirirsen zihnin yavaş yavaş toparlanabiliyor.
+![Smart Link curving a shot](branding/curseforge/web/smart_link_curve.gif)
 
-### Bağımsız "Delilik" (Madness / Edgerunner Fury) Mekaniği
-Siberpsikozdan tamamen ayrı çalışan, yüksek riskli bir adrenalin taşkını:
-- İnsanlığın `%60`'ın altındayken her canlı öldürdüğünde düşük ama İnsanlık düştükçe yükselen bir ihtimalle (`%0.5` taban) tetiklenebilir.
-- **8 saniye** sürer ve bu sürede öldürdüğün her canlı başına **+4 saniye** uzar (varsayılan tavan `45 sn`).
-- Ekran altın-sarı bir atmosfere bürünür, uzaktan boğuk kahkahalar duyulur, dört bir yandan çarpık harfli yazılar belirip kaybolur; bu süre boyunca **sıfır halüsinasyon** ve **sıfır kontrol kaybı** ile hareket hızı (`+%20`), saldırı hızı (`+%25`), yakın/menzilli/ateşli silah hasarı (`+%25`), implant bekleme süresi azalması (`-%35`) ve İnsanlık tüketimi düşüşü (`-%55`) kazanırsın.
-- Delilik bittiğinde kısa bir çöküş bedeli ve gecikmeli travma yankısı gelir; sağ çıkarsan **`Yüksekten Uçan Sert Düşer`** başarımı açılır.
+## Humanity
 
-### Siberpsikoz & 13 Farklı "Kıvılcım" Olayı
-Sohbet ekranını dolduran sahte mesajlar ya da ucuz jumpscare'ler yok. İnsanlığın düştükçe algın ince ince seninle oynamaya başlıyor:
-- Etraftaki mob'lar sen onlara dönüp bakana kadar kafasını kilitleyip sana dik dik bakabiliyor.
-- Göz ucuyla tam kromlu kendi gölgeni görüp arkanı döndüğünde boşlukla karşılaşabiliyorsun.
-- Yanındaki bir dostun ya da evcil hayvanın, bir anlığına elinde silahla üstüne yürüyormuş gibi görünebiliyor — tetiğe basıp basmamak tamamen sana kalıyor.
-- Elin titremeye başlıyor, silah slotun kayıyor ya da kendi kendine açılıp bozuk sinyal veren hayalet bir Holocall çalıyor.
-- Çok oyunculuda yanındaki diğer oyuncular da gözlerindeki arızayı ve kollarından sıçrayan kıvılcımları dışarıdan fark edebiliyor.
+- **Everyone is different.** Each player starts with their own cyberware capacity and their own resistance to losing Humanity.
+- **Using chrome costs more than wearing it.** Installing implants costs less Humanity than in the base mod, using them costs more.
+- **Madness.** When your Humanity is low, a kill can start a short rush. You are faster and hit harder, and more kills keep it going. Then it ends.
+- **Hallucinations.** The lower your Humanity, the less you can trust what you see.
 
-### Yeni İmplantlar, Eklentiler & Create Tarifleri
-Hepsi doğrudan `Create: Chromeware 1.5.5`'in kendi menülerine, kol sistemine, tooltip/stat ekranlarına, renk özelleştirmesine ve Create üretim zincirine entegre:
+The rest is for you to find out in the game.
 
-- **Siber Pençeler (`cyber_claws`):** `R` tuşuyla açılıp kapanan, 3 aşamalı menteşeli önkol yuvasına ve dahili bileme taşı tasarımına sahip, çift kola takılabilen yakın dövüş kol implantı. Tıklayınca hızlı 3'lü pençe kombosu, basılı tutunca **Yırtıcı Atılım** ile ileri fırlayıp düşmanları yarar. `Customize` ekranından 4 bölge ayrı boyanabilir. *(Create 3×6 Mekanik Zanaatkar ile 2 adet üretilir.)*
-- **Kan Hırsı (`claws_bloodlust`):** Siber Pençeler eklentisi. Normal kesmelerde garanti kanama uygular, Yırtıcı Atılım ile hedef indirince bekleme süresini anında sıfırlar. *(Create 2 döngülü Sıralı Montaj ile üretilir.)*
-- **Zırh Yırtıcı (`claws_armor_ripper`):** Siber Pençeler eklentisi. Zırha karşı hasar cezasını yarıya indirir ve her vuruşta hedefin zırhını geçici olarak çatlatır.
-- **Biyo-Sifon (`claws_bio_siphon`):** Siber Pençeler eklentisi. Kanayan düşmanlara vurunca ve pençeyle düşman öldürünce can kazandırır.
-- **Akıllı Bağlantı (`smart_link`):** El slotuna takılır. Saf bakış kilidi (1.2 sn hedef hafızası + Kiroshi hedef vurgusu) ile okları, arbalet oklarını, üç dişli mızrakları ve desteklenen silah modlarındaki (`TaCZ`, `Scorched`, `Superb`) mermileri görünür şekilde yavaşlatılmış, parlayan **falsolu kavisli** izlerle hedefe yönlendirir. Göz tarayıcısı açıkken optiğin duvar arkasında gösterdiği hedeflere de kilitlenir ve atış siperin etrafından dolaşır; kapalıyken yalnızca doğrudan görülen hedefler geçerlidir. Karşılığında menzilli hasarından `-%20` feragat edersin. *(3×3 Çalışma Masası tarifi.)*
+![Madness](branding/curseforge/web/madness.jpg)
 
-### Kol İmplantlarını İnceleme (`J` Tuşu)
-`Gorilla Arms`, `Mantis Blades` veya `Siber Pençeler` açıkken **`J`** tuşuna basarak özel inceleme animasyonlarını oynatabilirsin (Siber Pençeler dahili bileme taşında 2 kademeli bileme ve kıvılcımlı fırlama yapar). Metal sesleri ve kıvılcım efektleriyle hem 1. şahısta hem çok oyunculuda senkronize çalışır.
+## Changes to Create: Chromeware
 
-### 35 Adet Cyberpunk & Edgerunners Başarımı
-Oynayış tarzına, aldığın risklere, dostlarınla aynı anda krom taktırmana, Delilik ve siberpsikoz krizlerinden sağ çıkmana ya da kromlarını bırakıp sakin bir gece geçirmene tepki veren (bazıları gizli) 35 özel başarım.
+- Some very strong implants are toned down: Zetatech Berserk, Kerenzikov, Defenzikov, Chrome Compressor, Quantum Tuner, Axolotl, Second Heart, Chitin, Rara Avis, Epimorphic Skeleton, COX-2 and Isometric Stabilizer.
+- The Sandevistan Limitbreaker heats up with your speed: slowly when you stand still, quickly when you sprint.
+- The Gorilla Arms have new animations.
 
----
+The first two can be turned off in the settings. Chromeware's own recipes are not changed.
 
-## Gereksinimler ve Uyumluluk
+## Also
 
-| Gereksinim | Sürüm |
+- Press `J` to inspect your Cyber Claws, Gorilla Arms or Mantis Blades. Other players see it too.
+- 35 advancements.
+- English and Turkish.
+
+## Requirements
+
+| | Version |
 |---|---|
-| **Minecraft** | `1.21.1` |
-| **NeoForge** | `21.1.268` |
-| **Create** | `6.0.10+` |
-| **Create: Chromeware** | `1.5.5` (`Player Animation Library` dahildir) |
+| Minecraft | `1.21.1` |
+| NeoForge | `21.1.235` or newer |
+| Create | `6.0.10` or newer `6.0.x` |
+| Create: Chromeware | `1.5.5` or newer `1.5.x` |
 
-- **Opsiyonel Silah Modu Desteği:** `Timeless & Classics Zero (TaCZ)`, `Vic's Point Blank`, `Scorched`, `Superb` (kuruluysa Smart Link ve silah etkileşimleri otomatik devreye girer).
-- **Dil Desteği:** Türkçe (`tr_tr`) ve İngilizce (`en_us`).
+Install the addon on the server and on every client. This is an alpha: numbers will change and there will be bugs, so back up your world.
 
----
+## Settings
 
-## Ayarlar ve Komutlar
+Both files are in the `config` folder. Every option has an explanation inside the file. These are the main ones.
 
-- **Sunucu Ayarları (`chromeware_plus-server.toml`):** Tüm denge çarpanları, gizli akıl sağlığı hızı, Delilik ihtimal/süre/bonusları, Smart Link güdüm ve hasar dengesi, Kıvılcım sıklığı ayarlanabilir veya tek tek kapatılabilir.
-- **İstemci Erişilebilirlik Ayarları (`chromeware_plus-client.toml`):** Fotosensitivite güvenli modu (`reduceFlashes`), kamera/el sarsıntı şiddeti, Delilik tonu & kahkaha ses seviyesi, Spark shader yoğunluğu, kararma maksimum opaklığı ve Kiroshi kilit vurgusu.
+**`chromeware_plus-client.toml`: only for you**
 
-Test ve sunucu yönetimi komutları:
-- `/cwplus profile info [oyuncu]` / `/cwplus profile reroll <oyuncu>` *(OP)*
-- `/cwplus madness start|stop|status [oyuncu]` *(OP)*
-- `/cwplus spark list` / `/cwplus spark trigger <oyuncu> <olay|random>` *(OP)*
-- `/cwplus test spawn_psycho` / `/cwplus test make_psycho` *(OP)*
+| Option | Default | What it does |
+|---|---|---|
+| `reduceFlashes` | `false` | **Turn this on if you are sensitive to flashing lights.** |
+| `cameraShakeIntensity` | `1.0` | Strength of camera shake, `0` is off |
+| `madnessTintIntensity` | `1.0` | Strength of the golden screen colour in Madness |
+| `madnessLaughVolume` | `1.0` | Volume of the laughs, `0` is silent |
+| `madnessWords` | `true` | Words on the screen in Madness |
+| `madnessWordsDensity` | `70` | How many words there are, `0` to `100` |
+| `madnessShake` | `true` | Light camera shake in Madness |
+| `smartLinkMarker` | `true` | The frame around your Smart Link target |
+| `showSmartLinkLockHighlight` | `true` | The outline on your Smart Link target |
 
----
+**`chromeware_plus-server.toml`: for the whole world**
 
-## Geliştirme Durumu (`0.1.0-alpha`)
+| Section | Option | Default | What it does |
+|---|---|---|---|
+| `general` | `enableInnateProfile` | `true` | Each player gets their own capacity and resistance |
+| `general` | `resetProfileOnDeath` | `false` | Roll them again after death |
+| `humanity_balance` | `enableUsageDrivenHumanity` | `true` | Using implants costs more, wearing them costs less |
+| `humanity_balance` | `enableBaseChromeBalance` | `true` | Toned down Chromeware implants |
+| `limitbreaker` | `enableLimitbreakerRebalance` | `true` | Limitbreaker heats up with speed |
+| `madness` | `enableMadness` | `true` | Madness on or off |
+| `spark` | `enableSparks` | `true` | This addon's hallucinations on or off |
+| `spark` | `frequencyMultiplier` | `1.0` | How often they happen |
+| `cyber_claws` | `capacity` | `6` | Capacity used by each claw |
+| `cyber_claws` | `damage` | `9.5` | Damage of a slash |
+| `smart_link` | `enableSmartLinkHoming` | `true` | Guiding on or off |
+| `smart_link` | `capacity` | `10` | Capacity used by Smart Link |
+| `smart_link` | `damageMultiplier` | `0.8` | Ranged damage with Smart Link, `0.8` means 20% less |
+| `smart_link` | `lockRange` | `48` | Lock distance in blocks |
 
-Çekirdek sistemlerin, tariflerin, Delilik mekaniğinin, Gizli Akıl Sağlığı ↔ Spark bağlantısının, Smart Link v3'ün ve Cyber Claws V8 + kol incelemenin tamamı eklendi. Sıradaki aktif hedefler:
+## Commands
 
-- **Animasyon Önceliği:** Siber Pençeler 3. şahıs tam vücut (`BodyMotion`) & V8 animasyon ince ayarı, Gorilla Arms düz vuruş rework'ü, Nano Kablo (Monowire) inceleme & parlayan **Kalp (`♡`)** kablo animasyonu
-- **Mekanik & Cila:** Sandevistan Blink hız + zıplamadan blok çıkma düzeltmesi, 35 başarım metin/UI temizliği, Siber Pençeler için 2 yeni augment (`Zırh Yırtıcı` & `Biyo-Sifon`), son SP/MP + `Sodium` / `Iris` / `ImmediatelyFast` QA testi
+Everyone can use `/cwplus profile info` to see their own capacity and resistance. The others need operator rights and are meant for testing and running a server.
 
-Tüm tasarım notları, mimari dokümanlar ve yol haritası `docs/` klasöründe, AI geliştirme rehberi ise [CLAUDE.md](CLAUDE.md) dosyasında yer alıyor.
+| Command | What it does |
+|---|---|
+| `/cwplus profile info <player>` | Shows a player's profile |
+| `/cwplus profile reroll <player>` | Rolls a new profile |
+| `/cwplus madness start <player> [seconds]` | Starts Madness |
+| `/cwplus madness stop <player>` | Stops Madness |
+| `/cwplus madness status [player]` | Shows whether Madness is active |
+| `/cwplus spark list` | Lists the hallucinations |
+| `/cwplus spark trigger <player> <event>` | Starts one, `random` picks for you |
+| `/cwplus test spawn_psycho` | Spawns a cyberpsycho |
+| `/cwplus test make_psycho` | Permanently turns the nearest mob into a cyberpsycho |
 
----
+## What comes next
 
-<details>
-<summary><strong>English Summary</strong></summary>
+- Testing on multiplayer servers and with Sodium, Iris and ImmediatelyFast
+- An inspect animation for the Monowire
+- Balance and bug fixes from your reports
 
-**Create: Chromeware Plus** is a `Minecraft 1.21.1` (`NeoForge 21.1.268`) addon for **Create: Chromeware 1.5.5** that shifts cyberware from effortless power stacking into a tense risk-reward experience.
+The design notes in [`docs/`](docs/) are in Turkish and full of spoilers.
 
-## How it was made
+## Left out on purpose
 
+Create: Chromeware is closed source and belongs to breenihilation, so nothing of it is shared here:
+
+- The Gorilla Arms body motions and the Mantis Blades motion are read from your installed Chromeware when the game starts.
+- Our Blender files, the claw animation tool and some renders contain original models and textures, so they stay with the developer.
+- The same goes for our detailed notes and colour tables on how the original mod works inside.
+
+Everything here is the part we made. The addon does not run without Create: Chromeware.
+
+## Credits
+
+- **Create: Chromeware:** breenihilation. This addon does nothing without it.
 - **Code:** Written entirely with AI (Gemini Neon 4 and Claude Opus 5.6). Ideas, design decisions and in-game testing by sole.
 - **Models:** Half by sole, half by Gemini Neon.
 - **Animations:** 80% by sole, the rest by AI.
 - **Logo and cover images:** Made with AI, idea by sole.
 - **Madness laughs:** Cut and edited from [Evil Laughs Pack](https://opengameart.org/content/evil-laughs-pack) by Eldritch Grim (CC0) and [Evil Laugh](https://opengameart.org/content/evil-laugh) by AntumDeluge (CC0).
 
-## Left out on purpose
+Not made or endorsed by the authors of Create or Create: Chromeware, and not affiliated with CD PROJEKT RED.
 
-Create: Chromeware is closed source and belongs to breenihilation, so nothing of it is shared here:
-- Gorilla Arms body motions and the Mantis blade motion are read from your installed Chromeware when the game starts.
-- Our Blender files, the claw animation tool and some renders contain original models and textures, so they stay with the developer.
-- Our detailed notes and colour tables on how the original mod works inside.
+Our own code is under the [MIT License](LICENSE).
 
-Everything here is the part we made. The mod does not run without Create: Chromeware.
+---
 
-## What it adds
+# Türkçe
 
-- **Innate Neural Profiles:** Every player rolls a capacity, humanity resistance, and hidden psyche tier — from fragile to rare Anomalies.
-- **Usage-Driven Humanity & Balance:** Installing chrome looks manageable at first, while actively pushing implants in combat burns humanity much faster. Includes optional config-gated balance tuning for outlier base Chromeware implants and speed-scaled `Sandevistan Limitbreaker` heating.
-- **Delayed Hidden Sanity & Trauma-Shaped Hallucinations:** Violence, darkness/isolation, and chrome overuse build unseen trauma that settles in waves and organically shapes which of the 13 native **Spark** perceptual events surface, with immunosuppressant calm relief and chrome-stripping recovery.
-- **Standalone Madness (Edgerunner Fury) Mechanic:** Separate from 0%-Humanity Cyberpsychosis — kills below 60% Humanity can ignite a timed golden-amber combat frenzy (`8s` base, `+4s` per kill) with distant manic laughter, crooked words flooding the screen, zero hallucinations, full control, combat/speed/cooldown/strain buffs, a post-fury comedown, and the *Fly High, Fall Hard* advancement.
-- **New Cyberware, Create Recipes & Native Tooltips:** Dual-arm **Cyber Claws v8** (3-stage articulated forearm bay, 3-hit combos, Predatory Lunge-Rend, 4-zone `Customize` tinting, Create mechanical crafting), **Bloodlust**, **Armor Ripper** and **Bio-Siphon** augments (Create sequenced assembly), gaze-locked curving-shot **Smart Link v3** (vanilla + `TaCZ` / `Point Blank` / `Scorched` / `Superb`, `-20%` ranged damage trade-off, red cinder-flour lens icon), **J-key arm inspect animations** for Gorilla Arms / Mantis Blades / Cyber Claws, **client accessibility config**, and **35 Cyberpunk advancements** in English and Turkish.
+breenihilation'ın **Create: Chromeware** modu için resmî olmayan bir eklenti. Yeni implantlar ve onları kullanmanın bir bedelini ekler.
 
-Active next steps: Cyber Claws 3rd-person `BodyMotion` & animation tuning, Gorilla Arms normal punch rework, Monowire heart-cable inspect, Sandevistan Blink auto-step/speed fix, advancement text polish, new Cyber Claws augments `Armor Ripper` & `Bio-Siphon` augments, and final SP/MP QA.
+Minecraft `1.21.1` · NeoForge `21.1.235` veya üstü · Create: Chromeware `1.5.5` · sürüm `0.1.0-alpha`
 
-</details>
+## Neden böyle bir mod?
+
+Create: Chromeware tek başına çok keyifli bir mod, ama bir süre sonra her slotu doldurup durdurulamaz hale gelmek kolaylaşıyor. Bu eklenti, yeni bir implant takmadan önce iki saniye durup "bunun bedelini kaldırabilir miyim?" diye düşündürmek için var.
+
+## Yeni implantlar
+
+### Siber Pençeler
+
+Kol implantı. Önkolundan bıçaklar çıkar. Her iki koluna da takabilirsin.
+
+- Chromeware'in diğer kol implantları gibi `R` ile açılıp kapanır.
+- Tıklayınca hızlı darbeler vurur. Bunlar bazen kanatır.
+- Basılı tutunca güç toplar, bırakınca ileri atılır. Atılım her zaman kanatır.
+- Zırhlı düşmanlara karşı daha zayıftır.
+- Kılıç büyüleri alır, rengi Chromeware'in Customize ekranından değişir.
+- Create'in Mekanik Zanaatkarlarıyla yapılır. Bir tariften iki tane çıkar.
+
+### Siber Pençeler eklentileri
+
+Üçünden ikisi aynı anda takılır. Hepsi Create'in Sıralı Montajıyla yapılır.
+
+- **Kan Hırsı:** normal darbeler her zaman kanatır, atılımla öldürmek bekleme süresini sıfırlar.
+- **Zırh Yırtıcı:** zırh pençelerini yarı yarıya daha az zayıflatır, her vuruş hedefin zırhını birkaç saniyeliğine çatlatır.
+- **Biyo-Sifon:** kanayan bir düşmana vurunca ve pençeyle öldürünce can kazanırsın.
+
+### Akıllı Bağlantı
+
+El implantı. Atışlarını hedefe yönlendirir.
+
+- Kilitlenmek için hedefe bak. Ekrandaki çerçeve onu gösterir.
+- Atışın havada yavaşlar ve kavis çizerek hedefe gider.
+- Göz tarayıcın açıkken duvar arkasında gösterdiği hedeflere de kilitlenebilirsin. Atış siperin etrafından dolaşır.
+- Bedeli: menzilli silahların %20 daha az hasar verir.
+- Çalışma masasında yapılır.
+
+Okları, arbalet oklarını, üç dişli mızrakları ve Timeless and Classics Zero, Scorched Guns, Superb Warfare mermilerini yönlendirir. Vic's Point Blank'i **yönlendirmez**: silahları anında vurduğu için bükülecek bir mermi yok.
+
+## İnsanlık
+
+- **Herkes farklıdır.** Her oyuncu kendi krom kapasitesi ve İnsanlık direnciyle başlar.
+- **Kromu kullanmak, takmaktan pahalıdır.** İmplant takmak ana moda göre daha az, kullanmak daha çok İnsanlık götürür.
+- **Delilik.** İnsanlığın düşükken birini öldürmek kısa bir taşkınlık başlatabilir. Daha hızlısın, daha sert vurursun ve öldürdükçe uzar. Sonra biter.
+- **Halüsinasyonlar.** İnsanlığın düştükçe gördüklerine daha az güvenebilirsin.
+
+Gerisini oyunda kendin keşfet.
+
+## Create: Chromeware'de değişenler
+
+- Çok güçlü bazı implantlar zayıflatıldı: Zetatech Berserk, Kerenzikov, Defenzikov, Chrome Compressor, Quantum Tuner, Axolotl, Second Heart, Chitin, Rara Avis, Epimorphic Skeleton, COX-2 ve Isometric Stabilizer.
+- Sandevistan Limitbreaker hızına göre ısınır: dururken yavaş, koşarken çabuk.
+- Gorilla Kolları'nın animasyonları yeni.
+
+İlk ikisi ayarlardan kapatılabilir. Chromeware'in kendi tarifleri değişmez.
+
+## Ayrıca
+
+- `J` ile Siber Pençeleri, Gorilla Kollarını ve Mantis Bıçaklarını incelersin. Diğer oyuncular da görür.
+- 35 başarım.
+- Türkçe ve İngilizce.
+
+## Gerekenler
+
+| | Sürüm |
+|---|---|
+| Minecraft | `1.21.1` |
+| NeoForge | `21.1.235` veya üstü |
+| Create | `6.0.10` veya üstü `6.0.x` |
+| Create: Chromeware | `1.5.5` veya üstü `1.5.x` |
+
+Eklenti hem sunucuya hem her oyuncuya kurulmalı. Bu bir alfa sürümü: sayılar değişecek, hatalar olacak, o yüzden dünyanı yedekle.
+
+## Ayarlar
+
+İki dosya da `config` klasöründe. Her ayarın açıklaması dosyanın içinde, İngilizce. Başlıcaları şunlar.
+
+**`chromeware_plus-client.toml`: yalnızca senin için**
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `reduceFlashes` | `false` | **Yanıp sönen ışıklara duyarlıysan bunu aç.** |
+| `cameraShakeIntensity` | `1.0` | Kamera sarsıntısının gücü, `0` kapalı |
+| `madnessTintIntensity` | `1.0` | Delilik'te ekranın altın renginin gücü |
+| `madnessLaughVolume` | `1.0` | Kahkahaların sesi, `0` sessiz |
+| `madnessWords` | `true` | Delilik'te ekrandaki yazılar |
+| `madnessWordsDensity` | `70` | Yazıların yoğunluğu, `0` ile `100` arası |
+| `madnessShake` | `true` | Delilik'te hafif kamera sarsıntısı |
+| `smartLinkMarker` | `true` | Akıllı Bağlantı hedefinin çerçevesi |
+| `showSmartLinkLockHighlight` | `true` | Akıllı Bağlantı hedefinin parlaması |
+
+**`chromeware_plus-server.toml`: bütün dünya için**
+
+| Bölüm | Ayar | Varsayılan | Ne yapar |
+|---|---|---|---|
+| `general` | `enableInnateProfile` | `true` | Her oyuncuya kendi kapasitesini ve direncini verir |
+| `general` | `resetProfileOnDeath` | `false` | Ölünce bunları yeniden belirler |
+| `humanity_balance` | `enableUsageDrivenHumanity` | `true` | Kullanmak daha pahalı, takmak daha ucuz |
+| `humanity_balance` | `enableBaseChromeBalance` | `true` | Zayıflatılan Chromeware implantları |
+| `limitbreaker` | `enableLimitbreakerRebalance` | `true` | Limitbreaker'ın hıza göre ısınması |
+| `madness` | `enableMadness` | `true` | Delilik açık ya da kapalı |
+| `spark` | `enableSparks` | `true` | Bu eklentinin halüsinasyonları açık ya da kapalı |
+| `spark` | `frequencyMultiplier` | `1.0` | Ne sıklıkta olacakları |
+| `cyber_claws` | `capacity` | `6` | Her pençenin kapladığı kapasite |
+| `cyber_claws` | `damage` | `9.5` | Bir darbenin hasarı |
+| `smart_link` | `enableSmartLinkHoming` | `true` | Yönlendirme açık ya da kapalı |
+| `smart_link` | `capacity` | `10` | Akıllı Bağlantı'nın kapladığı kapasite |
+| `smart_link` | `damageMultiplier` | `0.8` | Akıllı Bağlantı takılıyken menzilli hasar, `0.8` %20 daha az demek |
+| `smart_link` | `lockRange` | `48` | Blok olarak kilit mesafesi |
+
+## Komutlar
+
+`/cwplus profile info` ile herkes kendi kapasitesini ve direncini görebilir. Diğerleri operatör yetkisi ister, test ve sunucu yönetimi içindir.
+
+| Komut | Ne yapar |
+|---|---|
+| `/cwplus profile info <oyuncu>` | Oyuncunun profilini gösterir |
+| `/cwplus profile reroll <oyuncu>` | Yeni bir profil belirler |
+| `/cwplus madness start <oyuncu> [saniye]` | Delilik başlatır |
+| `/cwplus madness stop <oyuncu>` | Delilik'i bitirir |
+| `/cwplus madness status [oyuncu]` | Delilik sürüyor mu, gösterir |
+| `/cwplus spark list` | Halüsinasyonları listeler |
+| `/cwplus spark trigger <oyuncu> <olay>` | Birini başlatır, `random` rastgele seçer |
+| `/cwplus test spawn_psycho` | Bir sibersayko çağırır |
+| `/cwplus test make_psycho` | En yakın yaratığı kalıcı olarak sibersaykoya çevirir |
+
+## Sırada ne var?
+
+- Çok oyunculu sunucularda ve Sodium, Iris, ImmediatelyFast ile test
+- Nano Kablo için inceleme animasyonu
+- Bildirimlerinize göre denge ve hata düzeltmeleri
+
+[`docs/`](docs/) klasöründeki tasarım notları bol bol sürprizbozan içerir.
+
+## Depoda bilerek olmayanlar
+
+Create: Chromeware kapalı kaynaklıdır ve hakları breenihilation'a aittir. Bu yüzden ona ait hiçbir şeyi burada paylaşmıyoruz:
+
+- Gorilla Kolları'nın gövde hareketleri ve Mantis Bıçakları'nın hareketi, oyun açılırken senin kurulu Chromeware'inden okunur.
+- Blender dosyalarımız, pençe animasyon aracı ve bazı görseller orijinal model ve dokular içerdiği için yalnızca geliştiricide durur.
+- Orijinal modun iç yapısını anlatan ayrıntılı notlarımız ve renk tablolarımız da öyle.
+
+Buradaki her şey bizim yaptığımız kısımdır. Eklenti, Create: Chromeware kurulu olmadan çalışmaz.
+
+## Emeği geçenler
+
+- **Create: Chromeware:** breenihilation. Bu eklenti onsuz hiçbir işe yaramaz.
+- **Kod:** Tamamı yapay zekâ ile yazıldı (Gemini Neon 4 ve Claude Opus 5.6). Fikirler, tasarım kararları ve oyun içi testler sole'a ait.
+- **Modeller:** Yarısı sole, yarısı Gemini Neon.
+- **Animasyonlar:** %80'i sole, kalanı yapay zekâ.
+- **Logo ve kapak görselleri:** Yapay zekâ ile yapıldı, fikir sole'a ait.
+- **Delilik kahkahaları:** Eldritch Grim'in [Evil Laughs Pack](https://opengameart.org/content/evil-laughs-pack) (CC0) ve AntumDeluge'un [Evil Laugh](https://opengameart.org/content/evil-laugh) (CC0) kayıtlarından kesilip düzenlendi.
+
+Create'in ya da Create: Chromeware'in yapımcıları tarafından yapılmadı veya onaylanmadı, CD PROJEKT RED ile bağlantısı yoktur.
+
+Kendi yazdığımız kod [MIT lisansı](LICENSE) altındadır.
