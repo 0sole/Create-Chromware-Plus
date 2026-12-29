@@ -939,6 +939,38 @@ public final class PlusGameTests {
         }
     }
 
+    @GameTest(template = EMPTY)
+    public static void armClipsLeaveAndReturnToRest(GameTestHelper helper) throws IOException {
+        JsonObject gorilla = clips(ChromewarePlus.MOD_ID, "gorilla_arms");
+        for (String strike : List.of("gorilla_jab", "gorilla_hook", "gorilla_uppercut", "gorilla_yield")) {
+            for (String clip : List.of(strike, strike + "_rear")) {
+                assertReturns(helper, gorilla, clip, "left_arm", "rotation");
+                assertReturns(helper, gorilla, clip, "gorilla_camera", "rotation");
+                assertReturns(helper, gorilla, clip, "gorilla_camera", "position");
+            }
+        }
+        // Seen from outside, an inspect used to hold the arms still
+        JsonObject inspect = clips(ChromewarePlus.MOD_ID, "arm_inspect");
+        for (String clip : List.of("gorilla_inspect", "gorilla_inspect_right", "mantis_inspect_left", "mantis_inspect_right")) {
+            String arm = clip.equals("mantis_inspect_right") ? "right_arm" : "left_arm";
+            assertReturns(helper, inspect, clip, arm, "rotation");
+            long poses = bones(inspect, clip).getAsJsonObject(arm).getAsJsonObject("rotation").entrySet().stream()
+                    .map(key -> key.getValue().toString()).distinct().count();
+            helper.assertTrue(poses > 20, "The arm should move in " + clip + ", but has " + poses + " poses");
+        }
+        helper.succeed();
+    }
+
+    private static void assertReturns(GameTestHelper helper, JsonObject clips, String clip, String bone, String channel) {
+        JsonObject track = bones(clips, clip).getAsJsonObject(bone).getAsJsonObject(channel);
+        List<String> times = List.copyOf(track.keySet());
+        for (int axis = 0; axis < 3; axis++) {
+            float first = track.getAsJsonObject(times.getFirst()).getAsJsonArray("vector").get(axis).getAsFloat();
+            float last = track.getAsJsonObject(times.getLast()).getAsJsonArray("vector").get(axis).getAsFloat();
+            helper.assertTrue(Math.abs(first - last) < 0.1F, clip + " " + bone + " " + channel + " starts at " + first + " but ends at " + last);
+        }
+    }
+
     private static JsonObject clips(String namespace, String file) throws IOException {
         String path = "/assets/" + namespace + "/player_animations/" + file + ".json";
         try (InputStream in = (namespace.equals(ChromewarePlus.MOD_ID) ? ChromewarePlus.class : Humanity.class).getResourceAsStream(path)) {
