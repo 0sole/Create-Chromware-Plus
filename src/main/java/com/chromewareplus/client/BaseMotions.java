@@ -20,6 +20,7 @@ import java.util.TreeMap;
 /**
  * Completes our clips with the motions that belong to Create: Chromeware, taken from the installed mod each time the
  * animations load: the {@code pose_*} body bones of the Gorilla Arms clips and the blade mechanism of the Mantis inspect.
+ * Our own Cyber Claws body motion is added here too, because the Blender exporter rewrites whole clips and would drop it.
  */
 // Breen, olabildiğince senin orijinal kodunu gizlemeye çalıştım. Buradaki gövde hareketleri senin, o yüzden depoya koymadım, oyuncunun kurulu Chromeware'inden okunuyor. -sole
 // (Breen, I tried to keep your original work out of here as much as I could. These body motions are yours, so they are read from the player's installed Chromeware instead of being shipped. -sole)
@@ -28,6 +29,9 @@ public final class BaseMotions {
     private static final String BLADE_CURVE = "mantis_open";
     private static final String POSE_PREFIX = "pose_";
     private static final String LONG_BLADE = "long";
+
+    /** The second Monowire in the other arm: the same clip without the hand that holds the wire. */
+    private static final String MONOWIRE_INSPECT = "monowire_inspect";
 
     private BaseMotions() {}
 
@@ -40,7 +44,11 @@ public final class BaseMotions {
             put(gorilla, animations);
             JsonObject inspect = read(resources, ChromewarePlus.MOD_ID, "arm_inspect");
             incomplete.addAll(addBlades(inspect, readBase(resources, "mantis_blades")));
+            addMonowirePair(inspect);
             put(inspect, animations);
+            JsonObject claws = read(resources, ChromewarePlus.MOD_ID, "cyber_claws");
+            incomplete.addAll(addClawsBody(claws, readFile(resources, "body_motions/cyber_claws.json", ChromewarePlus.MOD_ID)));
+            put(claws, animations);
         } catch (IOException | RuntimeException e) {
             ChromewarePlus.LOGGER.warn("Could not add Create: Chromeware's body motions to our clips", e);
         }
@@ -55,7 +63,11 @@ public final class BaseMotions {
     }
 
     private static JsonObject read(ResourceManager resources, String namespace, String file) throws IOException {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace, "player_animations/" + file + ".json");
+        return readFile(resources, "player_animations/" + file + ".json", namespace);
+    }
+
+    private static JsonObject readFile(ResourceManager resources, String path, String namespace) throws IOException {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace, path);
         try (Reader reader = resources.openAsReader(id)) {
             return JsonParser.parseReader(reader).getAsJsonObject();
         }
@@ -86,6 +98,53 @@ public final class BaseMotions {
             }
         }
         return incomplete;
+    }
+
+    /** Fills in the body motion a claw clip does not bring itself, stretched to its length. Returns the clips without any. */
+    public static List<String> addClawsBody(JsonObject claws, JsonObject body) {
+        List<String> incomplete = new ArrayList<>();
+        JsonObject motions = body.getAsJsonObject("animations");
+        for (Map.Entry<String, JsonElement> entry : claws.getAsJsonObject("animations").entrySet()) {
+            JsonObject clip = entry.getValue().getAsJsonObject();
+            JsonObject motion = motions.getAsJsonObject(entry.getKey());
+            if (motion == null) {
+                incomplete.add(entry.getKey());
+                continue;
+            }
+            float stretch = clip.get("animation_length").getAsFloat() / motion.get("animation_length").getAsFloat();
+            JsonObject bones = clip.getAsJsonObject("bones");
+            for (Map.Entry<String, JsonElement> bone : motion.getAsJsonObject("bones").entrySet()) {
+                if (!bones.has(bone.getKey())) {
+                    bones.add(bone.getKey(), stretched(bone.getValue().getAsJsonObject(), stretch));
+                }
+            }
+        }
+        return incomplete;
+    }
+
+    private static JsonObject stretched(JsonObject bone, float stretch) {
+        if (Math.abs(stretch - 1.0F) < 1.0E-4F) {
+            return bone.deepCopy();
+        }
+        JsonObject result = new JsonObject();
+        for (Map.Entry<String, JsonElement> channel : bone.entrySet()) {
+            JsonObject track = new JsonObject();
+            for (Map.Entry<String, JsonElement> key : channel.getValue().getAsJsonObject().entrySet()) {
+                track.add(Float.toString(Float.parseFloat(key.getKey()) * stretch), key.getValue().deepCopy());
+            }
+            result.add(channel.getKey(), track);
+        }
+        return result;
+    }
+
+    public static void addMonowirePair(JsonObject inspect) {
+        JsonObject clips = inspect.getAsJsonObject("animations");
+        if (clips.has(MONOWIRE_INSPECT)) {
+            JsonObject alone = clips.getAsJsonObject(MONOWIRE_INSPECT).deepCopy();
+            alone.getAsJsonObject("bones").remove("left_arm");
+            alone.getAsJsonObject("bones").remove("offhand_view");
+            clips.add(MONOWIRE_INSPECT + "_alone", alone);
+        }
     }
 
     /** Replaces the blade curve of our Mantis inspect clips with the base deploy mechanism, opened as far as the curve says. */

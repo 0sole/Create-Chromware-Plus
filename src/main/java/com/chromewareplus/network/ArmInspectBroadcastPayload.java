@@ -15,6 +15,7 @@ public record ArmInspectBroadcastPayload(int entityId, byte kind) implements Cus
     public static final byte KIND_GORILLA = 1;
     public static final byte KIND_MANTIS = 2;
     public static final byte KIND_CLAWS = 3;
+    public static final byte KIND_MONOWIRE = 4;
 
     public static final Type<ArmInspectBroadcastPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "arm_inspect_broadcast"));

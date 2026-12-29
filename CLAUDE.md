@@ -80,7 +80,7 @@ All verified via `javap -cp .inspect/chromeware-1.5.5.jar`:
 ---
 
 ## 5. Complete Codebase Map (`com.chromewareplus`)
-All **44 mixins** are registered in `src/main/resources/chromeware_plus.mixins.json` (22 common, 22 client).
+All **47 mixins** are registered in `src/main/resources/chromeware_plus.mixins.json` (22 common, 25 client).
 
 ### Completed Features (Gold Standard — Builds Cleanly via `.\gradlew.bat build --no-daemon`)
 1. **Innate Neural Profile (`profile/`):**
@@ -113,7 +113,7 @@ All **44 mixins** are registered in `src/main/resources/chromeware_plus.mixins.j
    - Item names: `Cyber Claws` / `Siber Pençeler`, `Bloodlust` / `Kan Hırsı`, `Smart Link` / `Akıllı Bağlantı` (`overclock_shard` was completely removed).
    - Recipes in `data/chromeware_plus/recipe/`: `cyber_claws.json` (3×6 `create:mechanical_crafting`, `count: 2`, grindstone sharpening concept), `claws_bloodlust.json` (2-loop `create:sequenced_assembly`), `smart_link.json` (3×3 `minecraft:crafting_shaped`).
 8. **Arm Inspect (`J` key by default) (`cyberware/ArmInspectManager`, `client/ArmInspectClient`, `GorillaAnimationMixin`, `MantisAnimationMixin`, `CyberClawsAnimation`):**
-   - Live for **Gorilla Arms** (`1.733s`, 3 knuckle slams), **Mantis Blades** (`5.317s`, 28-bone fold/unfold), and **Cyber Claws** (`2.80s` 50Hz `claws_inspect` + `claws_inspect_right`, `claws_morph` internal grindstone sharpening cycle `1.00 → 0.355 → 1.00`, synced grindstone/piston audio & per-arm bay sparks, instant combat interrupt).
+   - Live for **Gorilla Arms** (`1.733s`, 3 knuckle slams), **Mantis Blades** (`5.317s`, 28-bone fold/unfold), and **Cyber Claws** (`2.88s` `claws_inspect` + `claws_inspect_right`, `claws_morph` slides the blades in and out once, synced grindstone/piston audio & per-arm bay sparks, instant combat interrupt).
 9. **Client Accessibility Config (`chromeware_plus-client.toml`):**
    - `reduceFlashes`, `cameraShakeIntensity`, `madnessTintIntensity`, `madnessLaughVolume`, `madnessWords`, `madnessWordsDensity`, `madnessShake`, `sparkShaderIntensity`, `blackoutMaxOpacity`, `showSmartLinkLockHighlight`.
 10. **Game Tests:** `gametest/PlusGameTests.java`, run with `.\gradlew.bat runGameTestServer -PnoLocalTestMods`. Not packed into the jar; add a test when you fix a Humanity, Madness or capacity bug.
@@ -130,12 +130,12 @@ The user explicitly set **Animations as #1 Priority** (most visible in-game) bef
 |---|---|---|---|---|
 | `gorilla_arms.json` | **38 clips** (ALL base Chromeware Gorilla clips: `deploy`, `retract`, `guard`, `jab`, `hook`, `uppercut`, `yield`, `charge`, `charged`, `smash`, `barrage_*`, `block*`, `grab`, `grip`, `throw` + `_rear`) | `GorillaAnimationMixin.redirectGorillaClips` redirects all 38 base lookups to `chromeware_plus:*` | Fully custom (`gorilla_camera`) | The base `pose_*` `BodyMotion` bones are not in the file; `client/BaseMotions` adds them from the installed Chromeware at load time. `jab`/`hook`/`uppercut` are the user's one M1 punch (`gorilla_arms_normal_punch_R_L_v2.blend`, strike 0.18 s, then our return to guard), `yield` is the other hand in the same file. |
 | `arm_inspect.json` | `gorilla_inspect`, `gorilla_inspect_right` (`1.733s`), `mantis_inspect_left`, `mantis_inspect_right` (`5.317s`, 28 bones) | `GorillaAnimationMixin`, `MantisAnimationMixin`, `ArmFirstPersonMixin` | Custom & polished | The arms move in 3rd person too: `left_arm`/`right_arm` carry our own motion and the camera bone cancels it out, because 1st person is arm × camera. Change both together. (Mantis's blade bones DO animate: the file holds only our open/close curve `mantis_open`, `BaseMotions` turns it into blade motion). |
-| `cyber_claws.json` | **20 clips:** `guard`, `deploy`, `retract`, `slash_1/2/3`, `charge`, `heavy`, `yield` (+ `_rear`) + `claws_inspect` / `claws_inspect_right` (`2.80s`, `claws_morph`) | `CyberClawsAnimation`, `ArmFirstPersonMixin` | Custom (`claws_camera` + `claws_morph`); **needs V8 review/tuning** | All 20 clips have `pose_*` (`BodyMotion`) bones, fed in by `GorillaAnimationMixin` (`playing` → `CyberClawsAnimation.playing`). Tune the values after an in-game look. |
-| *(Monowire)* | **None yet** (base Chromeware `monowire.json` untouched: 16 clips using `right_arm`, `left_arm`, `wire_view`, `offhand_view`, `monowire_gate`, `pose_*`) | *(Needs `MonowireAnimationMixin` + `MonowireClientMixin`)* | Base mod | **Needs inspect (`monowire_inspect`) + procedural glowing Heart (`♡`) wire curve!** |
+| `cyber_claws.json` | **22 clips:** `guard`, `deploy`, `retract`, `slash_1/2/3`, `charge`, `charge_hold` (loops while the charge is held), `heavy`, `yield` (+ `_rear`) + `claws_inspect` / `claws_inspect_right` (`2.88s`, `claws_morph`) | `CyberClawsAnimation`, `ArmFirstPersonMixin` | Custom (`claws_camera` + `claws_morph`); the user's own motions from `animations/cyber_claws_*.blend`. All three slashes are one punch; `yield` is the other hand in the same file. We added the ways back to rest. `retract` is still the older motion, joined to the new rest pose | The `pose_*` (`BodyMotion`) bones of all 22 clips live in `assets/chromeware_plus/body_motions/cyber_claws.json`, because the Blender exporter rewrites whole clips; `BaseMotions.addClawsBody` merges them at load time and stretches them to a new clip length. They are fed in by `GorillaAnimationMixin` (`playing` → `CyberClawsAnimation.playing`). Tune the values after an in-game look. |
+| *(Monowire)* `arm_inspect.json` | `monowire_inspect`: **waiting for the user's pose** (bones `right_arm`, `wire_view`, `left_arm`, `offhand_view`, `monowire_gate`, as the Blender exporter writes them). `BaseMotions.addMonowirePair` derives `monowire_inspect_alone` for two Monowire arms | `MonowireAnimationMixin`, `MonowireClientMixin` | Code ready: `client/MonowireHeart` bends the wire into a heart, same formula as the exporter's "Kalp (♡)" preview | Without the clip the inspect key does nothing for Monowire. Tune the heart timing (parts of the clip) and `MONOWIRE_COOLDOWN_TICKS` once the clip is there |
 
 ### User's Authoring Tools
 - `animations/` — User's working Blender files, local only (`gorilla_arms_idle.blend`, `gorilla_arms_R_use.blend`, `gorilla_arms_normal_punch_R_L_1.blend`, `gorilla_arms_inspect.blend`, `mantis_blades_inspect_1.blend`).
-- `tools/blender/` — Studio rigs; the `.blend` files are local only (`gorilla_arms_studio.blend`, `mantis_blades_studio.blend`, `cyber_claws_studio.blend`, `chromeware_animator_addon.py`, `open_*.bat`). *(No `monowire_studio.blend` yet — can be generated if user wants to author Monowire inspect in Blender.)*
+- `tools/blender/` — Studio rigs; the `.blend` files are local only (`gorilla_arms_studio.blend`, `mantis_blades_studio.blend`, `cyber_claws_studio.blend`, `monowire_studio.blend`, `chromeware_animator_addon.py`, `open_*.bat`).
 - `tools/claw_animator.html` (local only) — Offline interactive 3D keyframe studio for Cyber Claws.
 
 ---
@@ -149,8 +149,7 @@ The user explicitly set **Animations as #1 Priority** (most visible in-game) bef
 2. **Gorilla Arms Normal Punch Rework:**
    - **Done:** the user's punch on both arms, and 3rd-person arm motion for the Gorilla and Mantis inspects. Tune after the user's in-game look.
 3. **Monowire (Nano Kablo) Inspect Animation — Glowing Heart (`♡`):**
-   - Verified in `chromeware-1.5.5.jar`: `MonowireClient.snapshot(...)` / `MonowireClient.currentWires(...)` feeds a procedural `Vec3[]` curve to `MonowireCableRenderer.curve(...)` (with `MonowireCableRenderer.color(entity)` respecting user's `Customize` tint!).
-   - User authors the arm/hand/wrist-gate pose (`right_arm`, `left_arm`, `wire_view`, `offhand_view`, `monowire_gate`); code adds `KIND_MONOWIRE` in `ArmInspectManager`/`ArmInspectClient`, `MonowireAnimationMixin`, and `MonowireClientMixin` to sculpt the glowing procedural wire into a smooth 3D **Heart (`♡`)** during inspect!
+   - **Code done** (see the table above). Missing: the user's `monowire_inspect` clip from the Blender studio, then timing and sound.
 
 ### Priority 2: Mechanics, Balance & Polish
 4. **Sandevistan Blink Fix (Base Mod Compat):**

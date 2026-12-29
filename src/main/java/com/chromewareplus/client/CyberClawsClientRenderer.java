@@ -43,10 +43,10 @@ public final class CyberClawsClientRenderer {
             ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "textures/entity/cyber_claws.png");
 
     // Synced with user's custom claws_deploy & claws_retract:
-    //   Deploy : 0-600ms closed (0%), 600-940ms cubic easeOut burst open (0% -> 100%) + blade snap SFX at 600ms
+    //   Deploy : the clip's own claws_morph opens the blades; these times only cover the case that it does not play
     //   Retract: 0-200ms open (100%), 200-460ms easeInOut (100% -> 47%), 460-600ms easeOut (47% -> 0%) + piston SFX at 200ms
-    private static final float DEPLOY_DELAY_MS = 600.0F;
-    private static final float DEPLOY_SNAP_MS = 340.0F;
+    private static final float DEPLOY_DELAY_MS = 317.0F;
+    private static final float DEPLOY_SNAP_MS = 167.0F;
     private static final float RETRACT_DELAY_MS = 200.0F;
     private static final float RETRACT_MID_MS = 260.0F;  // 0.20s -> 0.46s (1.0 -> 0.47)
     private static final float RETRACT_END_MS = 140.0F;  // 0.46s -> 0.60s (0.47 -> 0.0)
@@ -123,15 +123,41 @@ public final class CyberClawsClientRenderer {
         return deployed ? 1.0F : 0.0F;
     }
 
+    private static void playSnap(LivingEntity entity) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && entity == mc.player) {
+            mc.level.playLocalSound(
+                    entity.getX(), entity.getY(), entity.getZ(),
+                    SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS, 0.48F, 1.95F, false
+            );
+        }
+    }
+
+    /** Keeps the timer in step with the clip, so the claws do not open a second time when the clip ends. */
+    private static void followClip(MorphTracker tracker, LivingEntity entity, boolean deployed, float animMorph, long nowNs) {
+        if (deployed != tracker.targetDeployed) {
+            tracker.targetDeployed = deployed;
+            tracker.cueSoundPlayed = false;
+        }
+        if (deployed && !tracker.cueSoundPlayed && animMorph > 0.05F) {
+            tracker.cueSoundPlayed = true;
+            playSnap(entity);
+        }
+        tracker.elapsedMs = 10000.0F;
+        tracker.progress = animMorph;
+        tracker.lastNs = nowNs;
+    }
+
     private static float sampleMorph(LivingEntity entity, HumanoidArm armSide, boolean deployed) {
+        long key = morphKey(entity, armSide);
+        long nowNs = System.nanoTime();
         if (entity instanceof AbstractClientPlayer cp) {
             float animMorph = CyberClawsAnimation.animatedMorph(cp, armSide);
             if (!Float.isNaN(animMorph)) {
+                followClip(MORPH_STATE.computeIfAbsent(key, k -> new MorphTracker(deployed, nowNs)), entity, deployed, animMorph, nowNs);
                 return animMorph;
             }
         }
-        long key = morphKey(entity, armSide);
-        long nowNs = System.nanoTime();
         if (MORPH_STATE.size() > 256) {
             MORPH_STATE.entrySet().removeIf(e -> (nowNs - e.getValue().lastNs) > 30_000_000_000L);
         }
@@ -159,12 +185,7 @@ public final class CyberClawsClientRenderer {
             } else {
                 if (!tracker.cueSoundPlayed) {
                     tracker.cueSoundPlayed = true;
-                    if (mc.level != null && entity == mc.player) {
-                        mc.level.playLocalSound(
-                                entity.getX(), entity.getY(), entity.getZ(),
-                                SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS, 0.48F, 1.95F, false
-                        );
-                    }
+                    playSnap(entity);
                 }
                 float u = Math.min(1.0F, (tracker.elapsedMs - DEPLOY_DELAY_MS) / DEPLOY_SNAP_MS);
                 float inv = 1.0F - u;

@@ -11,6 +11,9 @@ import com.chromeware.humanity.HumanityState;
 import com.chromeware.surgery.Sockets;
 import com.chromewareplus.ChromewarePlus;
 import com.chromewareplus.client.BaseMotions;
+import com.chromewareplus.client.MonowireHeart;
+import com.chromewareplus.cyberware.ArmInspectManager;
+import com.chromewareplus.network.ArmInspectBroadcastPayload;
 import com.chromewareplus.client.MadnessWords;
 import com.chromewareplus.client.ScreenProjection;
 import com.chromewareplus.combat.ArmorShred;
@@ -69,6 +72,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -949,6 +954,23 @@ public final class PlusGameTests {
                 assertReturns(helper, gorilla, clip, "gorilla_camera", "position");
             }
         }
+        JsonObject claws = clips(ChromewarePlus.MOD_ID, "cyber_claws");
+        for (String clip : List.of("claws_guard", "claws_slash_1", "claws_slash_2", "claws_slash_3", "claws_yield", "claws_charge_hold")) {
+            for (String variant : List.of(clip, clip + "_rear")) {
+                assertReturns(helper, claws, variant, "claws_camera", "rotation");
+                assertReturns(helper, claws, variant, "claws_camera", "position");
+            }
+        }
+        // One clip has to start where the one before it ended
+        for (String variant : List.of("", "_rear")) {
+            assertFollows(helper, claws, "claws_deploy" + variant, "claws_guard" + variant);
+            assertFollows(helper, claws, "claws_charge" + variant, "claws_charge_hold" + variant);
+            assertFollows(helper, claws, "claws_charge" + variant, "claws_heavy" + variant);
+            assertFollows(helper, claws, "claws_heavy" + variant, "claws_guard" + variant);
+            assertFollows(helper, claws, "claws_guard" + variant, "claws_retract" + variant);
+        }
+        assertFollows(helper, claws, "claws_inspect", "claws_guard");
+        assertFollows(helper, claws, "claws_inspect_right", "claws_guard_rear");
         // Seen from outside, an inspect used to hold the arms still
         JsonObject inspect = clips(ChromewarePlus.MOD_ID, "arm_inspect");
         for (String clip : List.of("gorilla_inspect", "gorilla_inspect_right", "mantis_inspect_left", "mantis_inspect_right")) {
@@ -958,6 +980,85 @@ public final class PlusGameTests {
                     .map(key -> key.getValue().toString()).distinct().count();
             helper.assertTrue(poses > 20, "The arm should move in " + clip + ", but has " + poses + " poses");
         }
+        helper.succeed();
+    }
+
+    private static void assertFollows(GameTestHelper helper, JsonObject clips, String before, String after) {
+        for (String channel : List.of("rotation", "position")) {
+            JsonObject ending = bones(clips, before).getAsJsonObject("claws_camera").getAsJsonObject(channel);
+            JsonObject starting = bones(clips, after).getAsJsonObject("claws_camera").getAsJsonObject(channel);
+            for (int axis = 0; axis < 3; axis++) {
+                float end = ending.getAsJsonObject(List.copyOf(ending.keySet()).getLast()).getAsJsonArray("vector").get(axis).getAsFloat();
+                float start = starting.getAsJsonObject(List.copyOf(starting.keySet()).getFirst()).getAsJsonArray("vector").get(axis).getAsFloat();
+                helper.assertTrue(Math.abs(end - start) < 0.1F, before + " ends at " + end + " but " + after + " starts at " + start + " (" + channel + ")");
+            }
+        }
+    }
+
+    /** The Blender exporter writes claw clips without body motion, so it has to come from its own file. */
+    @GameTest(template = EMPTY)
+    public static void clawClipsKeepTheirBodyMotion(GameTestHelper helper) throws IOException {
+        JsonObject body;
+        try (InputStream in = ChromewarePlus.class.getResourceAsStream("/assets/" + ChromewarePlus.MOD_ID + "/body_motions/cyber_claws.json")) {
+            body = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+        }
+        JsonObject claws = clips(ChromewarePlus.MOD_ID, "cyber_claws");
+        JsonObject slower = claws.deepCopy();
+        helper.assertTrue(BaseMotions.addClawsBody(claws, body).isEmpty(), "Every claw clip should find its body motion");
+        for (String clip : claws.getAsJsonObject("animations").keySet()) {
+            helper.assertTrue(bones(claws, clip).has("pose_chest"), clip + " should move the chest");
+        }
+        JsonObject slash = slower.getAsJsonObject("animations").getAsJsonObject("claws_slash_1");
+        slash.addProperty("animation_length", 0.68F);
+        BaseMotions.addClawsBody(slower, body);
+        float last = bones(slower, "claws_slash_1").getAsJsonObject("pose_chest").getAsJsonObject("rotation").keySet().stream()
+                .map(Float::parseFloat).max(Float::compare).orElse(0.0F);
+        helper.assertTrue(Math.abs(last - 0.68F) < 0.01F, "The body should move as long as the arm, but ends at " + last);
+        helper.succeed();
+    }
+
+    /** A new inspect must not start while the clip still runs. */
+    @GameTest(template = EMPTY)
+    public static void inspectCooldownsCoverTheClips(GameTestHelper helper) throws IOException {
+        Map<String, Byte> kinds = Map.of(
+                "gorilla_inspect", ArmInspectBroadcastPayload.KIND_GORILLA,
+                "mantis_inspect_left", ArmInspectBroadcastPayload.KIND_MANTIS,
+                "claws_inspect", ArmInspectBroadcastPayload.KIND_CLAWS,
+                "monowire_inspect", ArmInspectBroadcastPayload.KIND_MONOWIRE);
+        for (String file : List.of("arm_inspect", "cyber_claws")) {
+            JsonObject clips = clips(ChromewarePlus.MOD_ID, file).getAsJsonObject("animations");
+            for (Map.Entry<String, Byte> kind : kinds.entrySet()) {
+                if (clips.has(kind.getKey())) {
+                    int ticks = Math.round(clips.getAsJsonObject(kind.getKey()).get("animation_length").getAsFloat() * 20.0F);
+                    helper.assertTrue(ArmInspectManager.cooldownTicks(kind.getValue()) >= ticks, kind.getKey() + " runs " + ticks + " ticks");
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void monowireBendsIntoAHeart(GameTestHelper helper) {
+        Vec3 down = new Vec3(0.0, -1.0, 0.0);
+        Vec3[] wire = new Vec3[41];
+        for (int i = 0; i < wire.length; i++) {
+            wire[i] = new Vec3(0.2 - 0.01 * i, 0.0, 0.0);
+        }
+        helper.assertTrue(MonowireHeart.bend(wire, down, 0.0F, 1.0F) == wire, "Without an inspect the wire stays as it is");
+        Vec3[] heart = MonowireHeart.bend(wire, down, 1.0F, 1.0F);
+        helper.assertValueEqual(heart.length, wire.length, "points");
+        helper.assertTrue(heart[0].distanceTo(wire[0]) < 1.0E-6 && heart[40].distanceTo(wire[40]) < 1.0E-6, "Both hands keep the wire");
+        for (int i = 0; i <= 20; i++) {
+            Vec3 mirrored = new Vec3(-heart[40 - i].x, heart[40 - i].y, heart[40 - i].z);
+            helper.assertTrue(heart[i].distanceTo(mirrored) < 1.0E-6, "The heart should be symmetric at point " + i);
+        }
+        double top = Arrays.stream(heart).mapToDouble(point -> point.y).max().orElseThrow();
+        helper.assertTrue(top - heart[20].y > 0.02, "The heart needs a dip between its two halves");
+        helper.assertTrue(MonowireHeart.amount(0.0F) == 0.0F && MonowireHeart.amount(0.5F) == 1.0F && MonowireHeart.amount(1.0F) == 0.0F,
+                "The heart forms and dissolves inside the clip");
+        // One hand straight above the other must not produce NaN
+        Vec3[] upright = {Vec3.ZERO, new Vec3(0.0, 0.2, 0.0), new Vec3(0.0, 0.4, 0.0)};
+        helper.assertTrue(MonowireHeart.bend(upright, down, 1.0F, 1.0F) == upright, "An upright wire stays straight");
         helper.succeed();
     }
 

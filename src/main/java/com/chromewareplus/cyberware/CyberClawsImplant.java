@@ -310,7 +310,7 @@ public final class CyberClawsImplant {
         if (entity instanceof ServerPlayer sp) {
             NeuralProfileAdvancements.grantBuiltToBleed(sp);
         }
-        // Hydraulic lift sound at 0.0s; the metallic blade snap sound plays client-side at 0.60s when claws burst out!
+        // Hydraulic lift sound at 0.0s; the metallic blade snap sound plays client-side when the clip opens the claws
         entity.level().playSound(null, entity.blockPosition(), SoundEvents.PISTON_EXTEND, SoundSource.PLAYERS, 0.36F, 1.75F);
     }
 

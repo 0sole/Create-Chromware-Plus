@@ -40,6 +40,8 @@
     "client.ImplantTooltipsMixin",
     "client.LimbRenderContextMixin",
     "client.MantisAnimationMixin",
+    "client.MonowireAnimationMixin",
+    "client.MonowireClientMixin",
     "client.PlayerAnimResourcesMixin",
     "client.PsychoEyesSymptomMixin",
     "client.PsychosisBerserkMadnessMixin",

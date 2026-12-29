@@ -43,9 +43,10 @@ public abstract class CyberClawsAnimation extends PlayerAnimationController {
     private static final ResourceLocation RIGHT_ID = id("cyber_claws_right");
 
     private static final String[] SLASHES = {"claws_slash_1", "claws_slash_2", "claws_slash_3"};
-    private static final int[] SLASH_TICKS = {7, 7, 8};
+    private static final int[] SLASH_TICKS = {11, 11, 11};
     private static final int HEAVY_TICKS = 9;
-    private static final int DEPLOY_TICKS = 40;  // 2.00s custom user deploy clip (60 FPS backOut)
+    private static final int YIELD_TICKS = 11;
+    private static final int DEPLOY_TICKS = 25;  // 1.23s custom user deploy clip
     private static final int RETRACT_TICKS = 28; // 1.40s custom user retract clip
 
     private final HumanoidArm side;
@@ -251,17 +252,24 @@ public abstract class CyberClawsAnimation extends PlayerAnimationController {
             atRest = false;
         } else if (isCharging && !charging) {
             String clipName = clip("claws_charge");
-            playClip(clipName, hold(clipName), 3, EasingType.EASE_OUT_SINE);
+            String holdName = clip("claws_charge_hold");
+            RawAnimation windUpThenHold = PlayerAnimResources.hasAnimation(id(holdName))
+                    ? PlayerRawAnimationBuilder.begin().thenPlay(id(clipName)).thenLoop(id(holdName)).build()
+                    : hold(clipName);
+            playClip(clipName, windUpThenHold, 3, EasingType.EASE_OUT_SINE);
             transitionTicks = 0;
             yielding = false;
             atRest = false;
         } else if (isCharging) {
             // Hold coiled predator windup while charging
             atRest = false;
-        } else if (isDeployed && transitionTicks == 0 && otherSlashed
+        } else if (isDeployed && (transitionTicks == 0 || yielding) && otherSlashed
+                && !(oppSeq != otherSeq && state.lastHeavy(opposite)) // the free hand stays in guard during a lunge
                 && (!yielding || oppSeq != otherSeq || ArmHardware.strike(player, opposite) != otherStrike)) {
             String clipName = clip("claws_yield");
             playClip(clipName, hold(clipName), 2, EasingType.EASE_OUT_SINE);
+            // Claws only report the start of a slash, so the clip has to keep itself running
+            transitionTicks = oppSeq != otherSeq ? clipTicks(clipName, YIELD_TICKS) : 0;
             yielding = true;
             atRest = false;
         } else if (isDeployed && transitionTicks == 0 && !otherSlashed && !atRest) {

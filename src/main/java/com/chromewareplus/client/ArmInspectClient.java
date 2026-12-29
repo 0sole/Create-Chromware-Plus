@@ -2,6 +2,7 @@ package com.chromewareplus.client;
 
 import com.chromeware.cyberware.GorillaCombat;
 import com.chromeware.mantis.MantisImplant;
+import com.chromeware.monowire.MonowireImplant;
 import com.chromewareplus.ChromewarePlus;
 import com.chromewareplus.cyberware.CyberClawsImplant;
 import com.chromewareplus.network.ArmInspectBroadcastPayload;
@@ -51,7 +52,13 @@ public final class ArmInspectClient {
             ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "claws_inspect");
     public static final ResourceLocation CLAWS_INSPECT_RIGHT_ID =
             ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "claws_inspect_right");
-    public static final int CLAWS_INSPECT_TICKS = 56; // 2.80s @ 20 tps
+    public static final int CLAWS_INSPECT_TICKS = 58; // 2.88s @ 20 tps
+
+    public static final ResourceLocation MONOWIRE_INSPECT_ID =
+            ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "monowire_inspect");
+    public static final ResourceLocation MONOWIRE_INSPECT_ALONE_ID =
+            ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "monowire_inspect_alone");
+    private static final int MONOWIRE_INSPECT_TICKS = 80;
 
     public static int durationTicks(ResourceLocation clipId, int fallbackTicks) {
         Animation anim = PlayerAnimResources.getAnimation(clipId);
@@ -77,6 +84,9 @@ public final class ArmInspectClient {
     /** Bitmask per entityId (bit 0 = LEFT, bit 1 = RIGHT) tick-locked to CyberClawsAnimation's actual inspect playback. */
     private static final Map<Integer, Integer> CLAWS_POSE_MASK = new ConcurrentHashMap<>();
 
+    /** Bitmask per entityId (bit 0 = LEFT, bit 1 = RIGHT) tick-locked to MonowireAnimation's actual inspect playback. */
+    private static final Map<Integer, Integer> MONOWIRE_POSE_MASK = new ConcurrentHashMap<>();
+
     private static final class ActiveInspect {
         final byte kind;
         final int seq;
@@ -98,6 +108,7 @@ public final class ArmInspectClient {
             case ArmInspectBroadcastPayload.KIND_GORILLA -> durationTicks(GORILLA_INSPECT_ID, GORILLA_INSPECT_TICKS);
             case ArmInspectBroadcastPayload.KIND_MANTIS -> durationTicks(MANTIS_INSPECT_LEFT_ID, MANTIS_INSPECT_TICKS);
             case ArmInspectBroadcastPayload.KIND_CLAWS -> durationTicks(CLAWS_INSPECT_ID, CLAWS_INSPECT_TICKS);
+            case ArmInspectBroadcastPayload.KIND_MONOWIRE -> durationTicks(MONOWIRE_INSPECT_ID, MONOWIRE_INSPECT_TICKS);
             default -> 40;
         };
         ACTIVE.put(payload.entityId(), new ActiveInspect(payload.kind(), SEQ_GEN.getAndIncrement(), duration));
@@ -164,6 +175,32 @@ public final class ArmInspectClient {
     public static boolean isPlayingClawsInspect(LivingEntity entity) {
         Integer mask = CLAWS_POSE_MASK.get(entity.getId());
         return mask != null && mask != 0 && CyberClawsImplant.deployed(entity);
+    }
+
+    public static void setMonowireInspectPoseActive(LivingEntity entity, HumanoidArm arm, boolean active) {
+        int bit = (arm == HumanoidArm.LEFT) ? 1 : 2;
+        MONOWIRE_POSE_MASK.compute(entity.getId(), (id, cur) -> {
+            int mask = cur == null ? 0 : cur;
+            int next = active ? (mask | bit) : (mask & ~bit);
+            return next == 0 ? null : next;
+        });
+    }
+
+    public static boolean isPlayingMonowireInspect(LivingEntity entity, HumanoidArm arm) {
+        Integer mask = MONOWIRE_POSE_MASK.get(entity.getId());
+        int bit = (arm == HumanoidArm.LEFT) ? 1 : 2;
+        return mask != null && (mask & bit) != 0 && MonowireImplant.deployed(entity, arm);
+    }
+
+    /** Returns the wire as it is, or bent into a heart while this entity inspects its Monowire. */
+    public static Vec3[] monowireHeart(LivingEntity entity, Vec3[] wire, Vec3 down, float partialTick) {
+        ActiveInspect active = ACTIVE.get(entity.getId());
+        if (active == null || active.kind != ArmInspectBroadcastPayload.KIND_MONOWIRE
+                || !(isPlayingMonowireInspect(entity, HumanoidArm.LEFT) || isPlayingMonowireInspect(entity, HumanoidArm.RIGHT))) {
+            return wire;
+        }
+        float ticks = active.elapsedTicks + partialTick;
+        return MonowireHeart.bend(wire, down, MonowireHeart.amount(ticks / active.durationTicks), MonowireHeart.beat(ticks));
     }
 
     /**
@@ -240,22 +277,14 @@ public final class ArmInspectClient {
                     it.remove();
                     continue;
                 }
-                // Synced to 2.80s Cyber Claws internal grindstone sharpening & predatory flex inspect:
-                //   tick 12 (0.60s) -> pull blades #1 back into recessed grindstone bay
-                //   tick 17 (0.85s) -> internal grindstone sharpening bite + spark spray
-                //   tick 21 (1.05s) -> quick hydraulic polish pop-out #1
-                //   tick 29 (1.45s) -> second deeper grindstone stroke (right-led stagger)
-                //   tick 34 (1.70s) -> final full razor lock-out + electric spark fan
-                if (state.elapsedTicks == 12) {
-                    playClawsGrindRetractCue(level, living, false);
-                } else if (state.elapsedTicks == 17) {
+                // Synced to the user's claws_inspect (claws_morph): the blades slide in until 0.32s,
+                // stay inside while the hands turn over, and burst out from 0.87s to 1.05s
+                if (state.elapsedTicks == 3) {
+                    playClawsGrindRetractCue(level, living);
+                } else if (state.elapsedTicks == 11) {
                     playClawsGrindBiteCue(level, living);
-                } else if (state.elapsedTicks == 21) {
-                    playClawsSnapExtendCue(level, living, false);
-                } else if (state.elapsedTicks == 29) {
-                    playClawsGrindRetractCue(level, living, true);
-                } else if (state.elapsedTicks == 34) {
-                    playClawsSnapExtendCue(level, living, true);
+                } else if (state.elapsedTicks == 18) {
+                    playClawsSnapExtendCue(level, living);
                 }
             }
 
@@ -277,7 +306,8 @@ public final class ArmInspectClient {
     private static boolean hasInspectableArmOut(LivingEntity entity) {
         return GorillaCombat.deployed(entity)
                 || MantisImplant.deployed(entity)
-                || (CyberClawsImplant.deployed(entity) && PlayerAnimResources.hasAnimation(CLAWS_INSPECT_ID));
+                || (CyberClawsImplant.deployed(entity) && PlayerAnimResources.hasAnimation(CLAWS_INSPECT_ID))
+                || (MonowireImplant.deployed(entity) && PlayerAnimResources.hasAnimation(MONOWIRE_INSPECT_ID));
     }
 
     private static void playMantisFoldCue(ClientLevel level, LivingEntity entity, boolean secondArm) {
@@ -320,13 +350,13 @@ public final class ArmInspectClient {
         }
     }
 
-    private static void playClawsGrindRetractCue(ClientLevel level, LivingEntity entity, boolean secondPass) {
+    private static void playClawsGrindRetractCue(ClientLevel level, LivingEntity entity) {
         Vec3 center = clawsCenterPos(entity, 0.56D, -0.22D);
         level.playLocalSound(center.x, center.y, center.z, SoundEvents.PISTON_CONTRACT, SoundSource.PLAYERS,
-                0.28F, secondPass ? 1.74F : 1.66F, false);
+                0.28F, 1.66F, false);
         level.playLocalSound(center.x, center.y, center.z, SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS,
-                secondPass ? 0.34F : 0.24F, secondPass ? 1.94F : 1.62F, false);
-        spawnClawsBaySparks(level, entity, secondPass ? 4 : 3, secondPass ? 1 : 0, 0.58D);
+                0.24F, 1.62F, false);
+        spawnClawsBaySparks(level, entity, 3, 0, 0.58D);
     }
 
     private static void playClawsGrindBiteCue(ClientLevel level, LivingEntity entity) {
@@ -336,18 +366,13 @@ public final class ArmInspectClient {
         spawnClawsBaySparks(level, entity, 5, 2, 0.58D);
     }
 
-    private static void playClawsSnapExtendCue(ClientLevel level, LivingEntity entity, boolean finalSnap) {
+    private static void playClawsSnapExtendCue(ClientLevel level, LivingEntity entity) {
         Vec3 center = clawsCenterPos(entity, 0.64D, -0.23D);
         level.playLocalSound(center.x, center.y, center.z, SoundEvents.PISTON_EXTEND, SoundSource.PLAYERS,
-                finalSnap ? 0.34F : 0.28F, finalSnap ? 1.88F : 1.76F, false);
-        if (finalSnap) {
-            level.playLocalSound(center.x, center.y, center.z, SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS,
-                    0.40F, 2.08F, false);
-        } else {
-            level.playLocalSound(center.x, center.y, center.z, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.PLAYERS,
-                    0.18F, 1.92F, false);
-        }
-        spawnClawsBaySparks(level, entity, finalSnap ? 6 : 3, finalSnap ? 2 : 0, 0.64D);
+                0.34F, 1.88F, false);
+        level.playLocalSound(center.x, center.y, center.z, SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS,
+                0.40F, 2.08F, false);
+        spawnClawsBaySparks(level, entity, 6, 2, 0.64D);
     }
 
     private static Vec3 clawsCenterPos(LivingEntity entity, double forward, double yOffset) {
@@ -403,5 +428,6 @@ public final class ArmInspectClient {
         MANTIS_POSE_MASK.clear();
         GORILLA_POSE_MASK.clear();
         CLAWS_POSE_MASK.clear();
+        MONOWIRE_POSE_MASK.clear();
     }
 }

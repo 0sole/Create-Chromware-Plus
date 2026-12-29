@@ -3,6 +3,9 @@ package com.chromewareplus.cyberware;
 import com.chromeware.cyberware.GorillaCombat;
 import com.chromeware.cyberware.GorillaState;
 import com.chromeware.mantis.MantisImplant;
+import com.chromeware.monowire.MonowireCombat;
+import com.chromeware.monowire.MonowireImplant;
+import com.chromeware.monowire.MonowireState;
 import com.chromewareplus.network.ArmInspectBroadcastPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.HumanoidArm;
@@ -22,10 +25,21 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class ArmInspectManager {
     private static final long GORILLA_COOLDOWN_TICKS = 36L; // matches 1.73s gorilla_inspect clip
     private static final long MANTIS_COOLDOWN_TICKS = 106L; // matches 5.32s mantis_inspect clip
-    private static final long CLAWS_COOLDOWN_TICKS = 58L; // matches 2.80s claws_inspect clip
+    private static final long CLAWS_COOLDOWN_TICKS = 58L; // matches 2.88s claws_inspect clip
+    private static final long MONOWIRE_COOLDOWN_TICKS = 80L; // until the clip is there; a game test compares both
     private static final Map<UUID, Long> NEXT_ALLOWED_TICK = new ConcurrentHashMap<>();
 
     private ArmInspectManager() {}
+
+    /** How long the server waits before the next inspect of this kind. */
+    public static long cooldownTicks(byte kind) {
+        return switch (kind) {
+            case ArmInspectBroadcastPayload.KIND_MANTIS -> MANTIS_COOLDOWN_TICKS;
+            case ArmInspectBroadcastPayload.KIND_CLAWS -> CLAWS_COOLDOWN_TICKS;
+            case ArmInspectBroadcastPayload.KIND_MONOWIRE -> MONOWIRE_COOLDOWN_TICKS;
+            default -> GORILLA_COOLDOWN_TICKS;
+        };
+    }
 
     public static void handleRequest(ServerPlayer player) {
         if (player == null || !player.isAlive() || player.isSpectator()) {
@@ -42,12 +56,7 @@ public final class ArmInspectManager {
             return;
         }
 
-        long cooldown = switch (kind) {
-            case ArmInspectBroadcastPayload.KIND_MANTIS -> MANTIS_COOLDOWN_TICKS;
-            case ArmInspectBroadcastPayload.KIND_CLAWS -> CLAWS_COOLDOWN_TICKS;
-            default -> GORILLA_COOLDOWN_TICKS;
-        };
-        NEXT_ALLOWED_TICK.put(player.getUUID(), now + cooldown);
+        NEXT_ALLOWED_TICK.put(player.getUUID(), now + cooldownTicks(kind));
         if (NEXT_ALLOWED_TICK.size() > 256) {
             NEXT_ALLOWED_TICK.entrySet().removeIf(e -> now > e.getValue() + 1200L);
         }
@@ -92,7 +101,28 @@ public final class ArmInspectManager {
                 return ArmInspectBroadcastPayload.KIND_CLAWS;
             }
         }
+        // 4. Monowire (wire at rest between two hands)
+        if (monowireAtRest(player)) {
+            return ArmInspectBroadcastPayload.KIND_MONOWIRE;
+        }
         return 0;
+    }
+
+    /** The heart needs both ends of the wire: a free hand to hold it, or a second Monowire. */
+    private static boolean monowireAtRest(ServerPlayer player) {
+        boolean held = false;
+        int deployed = 0;
+        for (HumanoidArm arm : HumanoidArm.values()) {
+            if (MonowireImplant.deployed(player, arm)) {
+                MonowireState state = MonowireImplant.state(player, arm);
+                if (state.action() != MonowireState.IDLE || state.out()) {
+                    return false;
+                }
+                held |= MonowireCombat.otherHandFree(player, arm);
+                deployed++;
+            }
+        }
+        return held || deployed == 2;
     }
 
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
