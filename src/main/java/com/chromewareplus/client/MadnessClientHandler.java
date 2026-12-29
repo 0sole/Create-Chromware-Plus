@@ -100,6 +100,7 @@ public final class MadnessClientHandler {
 
                 // Immediately dispel any active Chromeware Plus Spark hallucinations/tremors!
                 SparkClientHandler.clear();
+                MadnessWordsOverlay.INSTANCE.onStart();
 
                 float volScale = ChromewarePlusConfig.madnessLaughVolume();
                 if (player != null && mc.level != null && volScale > 0.01F) {
@@ -116,6 +117,7 @@ public final class MadnessClientHandler {
                 maxTicks = Math.max(maxTicks, payload.maxTicks());
                 kills = payload.kills();
                 killFlashAlpha = 1.0F;
+                MadnessWordsOverlay.INSTANCE.onKill();
 
                 float volScale = ChromewarePlusConfig.madnessLaughVolume();
                 if (player != null && mc.level != null && volScale > 0.01F) {
@@ -129,6 +131,7 @@ public final class MadnessClientHandler {
             }
             case MadnessEventPayload.KIND_END_SURVIVED -> {
                 stopLaugh();
+                MadnessWordsOverlay.INSTANCE.onEnd();
                 active = false;
                 remainingTicks = 0;
                 kills = payload.kills();
@@ -147,6 +150,7 @@ public final class MadnessClientHandler {
             }
             case MadnessEventPayload.KIND_END_ABORTED -> {
                 stopLaugh();
+                MadnessWordsOverlay.INSTANCE.clear();
                 active = false;
                 remainingTicks = 0;
                 kills = 0;
@@ -211,6 +215,8 @@ public final class MadnessClientHandler {
             fadeAlpha = Math.max(0.0F, fadeAlpha - 0.055F);
         }
 
+        MadnessWordsOverlay.INSTANCE.tick(active, remainingTicks, kills);
+
         if (killFlashAlpha > 0.0F) {
             killFlashAlpha = Math.max(0.0F, killFlashAlpha - 0.085F);
         }
@@ -252,11 +258,13 @@ public final class MadnessClientHandler {
         float pitch = 0.88F + player.getRandom().nextFloat() * 0.26F;
         laugh = new LaughSound(vol, pitch, sx, sy, sz);
         mc.getSoundManager().play(laugh);
+        MadnessWordsOverlay.INSTANCE.onLaugh();
         return Mth.ceil(LAUGH_TICKS / pitch);
     }
 
     public static void clear() {
         stopLaugh();
+        MadnessWordsOverlay.INSTANCE.clear();
         active = false;
         remainingTicks = 0;
         maxTicks = 160;

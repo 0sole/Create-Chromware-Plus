@@ -20,6 +20,7 @@ run/
 run-base/
 run-gametest/
 run-data/
+run-shots/
 logs/
 crash-reports/
 

@@ -46,6 +46,18 @@ public final class ChromewarePlusConfig {
         return CLIENT_SPEC.isLoaded() ? CLIENT.madnessLaughVolume.get().floatValue() : 1.0F;
     }
 
+    public static boolean madnessWords() {
+        return !CLIENT_SPEC.isLoaded() || CLIENT.madnessWords.get();
+    }
+
+    public static int madnessWordsDensity() {
+        return CLIENT_SPEC.isLoaded() ? CLIENT.madnessWordsDensity.get() : 70;
+    }
+
+    public static boolean madnessShake() {
+        return !CLIENT_SPEC.isLoaded() || CLIENT.madnessShake.get();
+    }
+
     public static float sparkShaderIntensity() {
         float base = CLIENT_SPEC.isLoaded() ? CLIENT.sparkShaderIntensity.get().floatValue() : 1.0F;
         return reduceFlashes() ? base * 0.45F : base;
@@ -83,6 +95,9 @@ public final class ChromewarePlusConfig {
         public final ModConfigSpec.DoubleValue cameraShakeIntensity;
         public final ModConfigSpec.DoubleValue madnessTintIntensity;
         public final ModConfigSpec.DoubleValue madnessLaughVolume;
+        public final ModConfigSpec.BooleanValue madnessWords;
+        public final ModConfigSpec.IntValue madnessWordsDensity;
+        public final ModConfigSpec.BooleanValue madnessShake;
         public final ModConfigSpec.DoubleValue sparkShaderIntensity;
         public final ModConfigSpec.DoubleValue blackoutMaxOpacity;
         public final ModConfigSpec.BooleanValue showSmartLinkLockHighlight;
@@ -103,6 +118,15 @@ public final class ChromewarePlusConfig {
             madnessLaughVolume = builder
                     .comment("Independent volume multiplier for Madness onset, distant manic background laughter, kill chuckles, and fade cues (0.0 = mute, 1.0 = default).")
                     .defineInRange("madnessLaughVolume", 1.0D, 0.0D, 1.5D);
+            madnessWords = builder
+                    .comment("If true, words surface all over the screen during Madness.")
+                    .define("madnessWords", true);
+            madnessWordsDensity = builder
+                    .comment("How many Madness words are on the screen at once (0 = none, 70 = default, 100 = crowded).")
+                    .defineInRange("madnessWordsDensity", 70, 0, 100);
+            madnessShake = builder
+                    .comment("If true, the camera shakes lightly during Madness. Also scaled by cameraShakeIntensity and Minecraft's Distortion Effects option.")
+                    .define("madnessShake", true);
             sparkShaderIntensity = builder
                     .comment("Intensity multiplier for native Chromeware psychosis distortion pulses triggered by Spark events (0.0 = disable distortion pulses, 1.0 = full).")
                     .defineInRange("sparkShaderIntensity", 1.0D, 0.0D, 1.0D);

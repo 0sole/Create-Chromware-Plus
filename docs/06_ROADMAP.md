@@ -29,6 +29,7 @@ Proje fazlara bölünerek ilerlemiştir; çekirdek sistemlerin tamamı uygulanm�
 - [x] **Gecikmeli Gizli Akıl Sağlığı & İlaç Bağımlılığı:** Sunucuya özel travma havuzu, dalga yerleşimi, İmmünosüpresan bağımlılığı ve krom sökerek iyileşme yolu
 - [x] **Gizli Akıl Sağlığı ↔ Halüsinasyon Bağlantısı:** Şiddet / İzolasyon / Krom travma ağırlıklarıyla dinamik olay şekillendirme, dinamik gerilim dalgası, 3 olaylık anti-tekrar, ilaç rahatlaması ve Anomali riski
 - [x] **Bağımsız "Delilik" (Madness) Mekaniği:** `%60` altı İnsanlıkta öldürme başına `%0.5`'ten yükselen tetikleme, `8 sn` + öldürme başına `+4 sn`, altın-sarı Fury atmosferi + arka plan kahkaha `.ogg` sesleri, sıfır halüsinasyon & tam kontrol, hız/saldırı hızı/hasar/cooldown/insanlık tüketim bonusları, çöküş bedeli, `/cwplus madness` komutları ve **`Yüksekten Uçan Sert Düşer` (`fly_high_fall_hard`)** bağlantısı
+- [x] **Delilik yazıları:** Delilik boyunca ekranı dolduran çarpık yazılar ve hafif kamera sarsıntısı (istemcide `madnessWords`, `madnessWordsDensity`, `madnessShake`).
 - [x] **35 Cyberpunk / Edgerunners Başarımı + TR/EN Dil Desteği**
 
 ---

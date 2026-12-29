@@ -11,6 +11,7 @@ import com.chromeware.humanity.HumanityState;
 import com.chromeware.surgery.Sockets;
 import com.chromewareplus.ChromewarePlus;
 import com.chromewareplus.client.BaseMotions;
+import com.chromewareplus.client.MadnessWords;
 import com.chromewareplus.client.ScreenProjection;
 import com.chromewareplus.combat.ArmorShred;
 import com.chromewareplus.combat.CombatEvents;
@@ -30,11 +31,14 @@ import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -66,6 +70,8 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -857,6 +863,80 @@ public final class PlusGameTests {
         helper.assertTrue(BaseMotions.addBlades(withoutBase, new JsonObject()).size() == 2,
                 "Without the base clip both inspects are reported, not broken");
         helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void madnessWordsNeverRepeatInARow(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(5L);
+        List<String> general = List.of("A", "B", "C", "D", "E", "F", "G", "H");
+        MadnessWords.Picker picker = new MadnessWords.Picker();
+        String last = null;
+        int memories = 0;
+        for (int i = 0; i < 2000; i++) {
+            String text = picker.next(general, List.of("M"), random);
+            helper.assertTrue(text != null && !text.equals(last), "The word " + text + " came twice in a row");
+            memories += text.equals("M") ? 1 : 0;
+            last = text;
+        }
+        helper.assertTrue(memories > 50, "Memories of installed chrome should come up, but came " + memories + " times");
+        helper.assertTrue(new MadnessWords.Picker().next(List.of(), List.of(), random) == null, "No texts, no word");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void madnessMemoriesNeedTheirChrome(GameTestHelper helper) {
+        helper.assertTrue(MadnessWords.Memory.of(Set.of()).isEmpty(), "No chrome, no memories");
+        helper.assertValueEqual(MadnessWords.Memory.of(Set.of("sandevistan_apogee", "second_heart")),
+                Set.of(MadnessWords.Memory.SPEED, MadnessWords.Memory.HEART), "memories of a Sandevistan and a Second Heart");
+        helper.assertValueEqual(MadnessWords.Memory.of(Set.of("cyber_claws")),
+                Set.of(MadnessWords.Memory.ARMS, MadnessWords.Memory.CLAWS), "memories of Cyber Claws");
+        // Renamed items would silently never match
+        for (String item : List.of("cyber_arm", "gorilla_arms", "mantis_blades", "monowire", "projectile_launch_system",
+                "kiroshi_optics", "sandevistan", "kerenzikov", "second_heart", "cyberdeck")) {
+            helper.assertTrue(BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath("chromeware", item)), "Create: Chromeware has no " + item);
+        }
+        for (String item : List.of("cyber_claws", "smart_link")) {
+            helper.assertTrue(BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, item)), "There is no " + item);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void madnessWordCountFollowsTheSettings(GameTestHelper helper) {
+        helper.assertValueEqual(MadnessWords.wantedCount(0, 1.0F), 0, "words at density 0");
+        helper.assertValueEqual(MadnessWords.wantedCount(70, 1.0F), 21, "words at full intensity");
+        helper.assertTrue(MadnessWords.wantedCount(70, 0.0F) < MadnessWords.wantedCount(70, 1.0F), "Words should build up");
+        helper.assertTrue(MadnessWords.intensity(0, 0) == 0.0F && MadnessWords.intensity(9999, 50) == 1.0F, "Intensity stays between 0 and 1");
+        helper.assertTrue(MadnessWords.onlyLastWord(60) && !MadnessWords.onlyLastWord(61), "Only the last 3 seconds belong to the last question");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void madnessWordsMatchInBothLanguages(GameTestHelper helper) throws IOException {
+        JsonObject turkish = lang("tr_tr");
+        JsonObject english = lang("en_us");
+        List<String> groups = new ArrayList<>(List.of(MadnessWords.GENERAL, MadnessWords.KILL, MadnessWords.LAST));
+        for (MadnessWords.Memory memory : MadnessWords.Memory.values()) {
+            groups.add(memory.group());
+        }
+        int loaded = 0;
+        for (String group : groups) {
+            int count = MadnessWords.load(key -> turkish.has(key) ? turkish.get(key).getAsString() : null, group).size();
+            helper.assertTrue(count > 0, "No Turkish texts for " + group);
+            helper.assertValueEqual(MadnessWords.load(key -> english.has(key) ? english.get(key).getAsString() : null, group).size(), count, "English texts for " + group);
+            loaded += count;
+        }
+        for (JsonObject language : List.of(turkish, english)) {
+            helper.assertValueEqual((int) language.keySet().stream().filter(key -> key.startsWith(MadnessWords.KEY)).count(), loaded, "texts reached by the loader");
+        }
+        helper.assertValueEqual("I\u0130".toLowerCase(Locale.forLanguageTag("tr-tr")), "\u0131i", "Turkish small letters");
+        helper.succeed();
+    }
+
+    private static JsonObject lang(String language) throws IOException {
+        try (InputStream in = ChromewarePlus.class.getResourceAsStream("/assets/" + ChromewarePlus.MOD_ID + "/lang/" + language + ".json")) {
+            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+        }
     }
 
     private static JsonObject clips(String namespace, String file) throws IOException {

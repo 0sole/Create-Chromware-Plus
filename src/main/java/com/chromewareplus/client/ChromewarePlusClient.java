@@ -48,6 +48,11 @@ public final class ChromewarePlusClient {
                 MadnessHudOverlay.INSTANCE
         );
         event.registerAbove(
+                ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "madness_fury_overlay"),
+                ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "madness_words"),
+                MadnessWordsOverlay.INSTANCE
+        );
+        event.registerAbove(
                 VanillaGuiLayers.CROSSHAIR,
                 ResourceLocation.fromNamespaceAndPath(ChromewarePlus.MOD_ID, "spark_glitch_overlay"),
                 SparkHudOverlay.INSTANCE
@@ -120,6 +125,7 @@ public final class ChromewarePlusClient {
     @SubscribeEvent
     public static void onComputeCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         SparkClientHandler.onComputeCameraAngles(event);
+        MadnessWordsOverlay.INSTANCE.onComputeCameraAngles(event);
     }
 
     @SubscribeEvent
